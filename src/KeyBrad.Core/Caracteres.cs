@@ -148,6 +148,7 @@ public static partial class Caracteres
         oiseau=bird|ordinateur=computer|ours=bear|pain=bread|panneau=sign|papillon=butterfly|parapluie=umbrella|pleure=crying|pleurer=crying|pluie=rain,umbrella|poisson=fish|poing=fist,fisted|police=police|pomme=apple|pouce=thumbs|poule=chicken
         priere=folded|radio=radio|renard=fox|reveil=alarm|rire=joy,laughing,grinning|robot=robot|roi=king,crown|route=road,motorway|serpent=snake|singe=monkey|soleil=sun|souris=mouse|sourire=smiling,grinning|telephone=telephone,phone
         tete=face,head|tigre=tiger|tortue=turtle|train=train,railway|triste=disappointed,crying,pensive,frowning|trophee=trophy|vache=cow|velo=bicycle|verre=glass|vin=wine|visage=face|voiture=automobile,car|yeux=eyes,eye|biere=beer|chaud=hot|froid=cold
+        fleche=arrow|droite=right|gauche=left|haut=up|bas=down|noir=black|blanc=white|rouge=red|bleu=blue|vert=green|jaune=yellow|violet=purple|marron=brown
         """);
 
     /// <summary>En anglais, le nom officiel n'est pas toujours le mot qu'on tape : « car » s'appelle « automobile ».</summary>
