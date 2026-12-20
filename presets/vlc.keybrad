@@ -1,0 +1,367 @@
+{
+ "format": "keybrad-preset",
+ "version": 1,
+ "application": "keybrad",
+ "nom": "VLC",
+ "description": "Lecture, déplacement dans la vidéo, son et sous-titres, avec les raccourcis d'origine de VLC.",
+ "programmes": [
+  "vlc"
+ ],
+ "plan": "ISO105",
+ "lettres": "FR",
+ "logiciels": [
+  {
+   "id": "vlc",
+   "nom": "VLC",
+   "description": "Lecture, déplacement dans la vidéo, son et sous-titres, avec les raccourcis d'origine de VLC.",
+   "programmes": [
+    "vlc"
+   ],
+   "defaut": "lecture",
+   "groupes": [
+    {
+     "nom": "Lecture",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "lecture",
+       "nom": "Lecture ou pause",
+       "mods": "Aucun",
+       "vk": 32,
+       "tenir": false
+      },
+      {
+       "id": "arret",
+       "nom": "Arrêter",
+       "mods": "Aucun",
+       "vk": 83,
+       "tenir": false
+      },
+      {
+       "id": "suivant",
+       "nom": "Piste suivante",
+       "mods": "Aucun",
+       "vk": 78,
+       "tenir": false
+      },
+      {
+       "id": "precedent",
+       "nom": "Piste précédente",
+       "mods": "Aucun",
+       "vk": 80,
+       "tenir": false
+      },
+      {
+       "id": "boucle",
+       "nom": "Répéter",
+       "mods": "Aucun",
+       "vk": 76,
+       "tenir": false
+      },
+      {
+       "id": "aleatoire",
+       "nom": "Lecture aléatoire",
+       "mods": "Aucun",
+       "vk": 82,
+       "tenir": false
+      }
+     ]
+    },
+    {
+     "nom": "Se déplacer",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "av3",
+       "nom": "Avancer de 3 secondes",
+       "mods": "Maj",
+       "vk": 39,
+       "tenir": false
+      },
+      {
+       "id": "re3",
+       "nom": "Reculer de 3 secondes",
+       "mods": "Maj",
+       "vk": 37,
+       "tenir": false
+      },
+      {
+       "id": "av10",
+       "nom": "Avancer de 10 secondes",
+       "mods": "Alt",
+       "vk": 39,
+       "tenir": false
+      },
+      {
+       "id": "re10",
+       "nom": "Reculer de 10 secondes",
+       "mods": "Alt",
+       "vk": 37,
+       "tenir": false
+      },
+      {
+       "id": "av60",
+       "nom": "Avancer d'une minute",
+       "mods": "Ctrl",
+       "vk": 39,
+       "tenir": false
+      },
+      {
+       "id": "re60",
+       "nom": "Reculer d'une minute",
+       "mods": "Ctrl",
+       "vk": 37,
+       "tenir": false
+      },
+      {
+       "id": "image",
+       "nom": "Image suivante",
+       "mods": "Aucun",
+       "vk": 69,
+       "tenir": false
+      }
+     ]
+    },
+    {
+     "nom": "Image et son",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "plein",
+       "nom": "Plein écran",
+       "mods": "Aucun",
+       "vk": 70,
+       "tenir": false
+      },
+      {
+       "id": "muet",
+       "nom": "Couper le son",
+       "mods": "Aucun",
+       "vk": 77,
+       "tenir": false
+      },
+      {
+       "id": "plus",
+       "nom": "Plus fort",
+       "mods": "Ctrl",
+       "vk": 38,
+       "tenir": false
+      },
+      {
+       "id": "moins",
+       "nom": "Moins fort",
+       "mods": "Ctrl",
+       "vk": 40,
+       "tenir": false
+      },
+      {
+       "id": "audio",
+       "nom": "Changer de piste audio",
+       "mods": "Aucun",
+       "vk": 66,
+       "tenir": false
+      },
+      {
+       "id": "soustitres",
+       "nom": "Changer de sous-titres",
+       "mods": "Aucun",
+       "vk": 86,
+       "tenir": false
+      },
+      {
+       "id": "temps",
+       "nom": "Afficher le temps",
+       "mods": "Aucun",
+       "vk": 84,
+       "tenir": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "touches": {
+  "L1": {
+   "nom": "Précédent",
+   "icone": "",
+   "couleur": "#4F86D1",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "vlc",
+     "commande": "precedent",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "L2": {
+   "nom": "Lecture",
+   "icone": "",
+   "couleur": "#68A45C",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "vlc",
+     "commande": "lecture",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "L3": {
+   "nom": "Suivant",
+   "icone": "",
+   "couleur": "#4F86D1",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "vlc",
+     "commande": "suivant",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "L4": {
+   "nom": "Arrêter",
+   "icone": "",
+   "couleur": "#D7695A",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "vlc",
+     "commande": "arret",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M1": {
+   "nom": "- 1 min",
+   "icone": "",
+   "couleur": "#D99A3E",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "vlc",
+     "commande": "re60",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M2": {
+   "nom": "- 10 s",
+   "icone": "",
+   "couleur": "#D99A3E",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "vlc",
+     "commande": "re10",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M3": {
+   "nom": "+ 10 s",
+   "icone": "",
+   "couleur": "#D99A3E",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "vlc",
+     "commande": "av10",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M4": {
+   "nom": "+ 1 min",
+   "icone": "",
+   "couleur": "#D99A3E",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "vlc",
+     "commande": "av60",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B1": {
+   "nom": "Moins fort",
+   "icone": "",
+   "couleur": "#8A78CC",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "vlc",
+     "commande": "moins",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B2": {
+   "nom": "Muet",
+   "icone": "",
+   "couleur": "#D7695A",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "vlc",
+     "commande": "muet",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B3": {
+   "nom": "Plus fort",
+   "icone": "",
+   "couleur": "#8A78CC",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "vlc",
+     "commande": "plus",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B4": {
+   "nom": "Plein écran",
+   "icone": "",
+   "couleur": "#7C8694",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "vlc",
+     "commande": "plein",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B5": {
+   "nom": "Sous-titres",
+   "icone": "",
+   "couleur": "#7C8694",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "vlc",
+     "commande": "soustitres",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  }
+ }
+}

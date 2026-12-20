@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KeyBrad.App/KeyBrad.App.csproj" />
+    <Project Path="src/KeyBrad.Core/KeyBrad.Core.csproj" />
+    <Project Path="src/KeyBrad.Extension/KeyBrad.Extension.csproj" />
+    <Project Path="src/KeyBrad.Pilote/KeyBrad.Pilote.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KeyBrad.Tests/KeyBrad.Tests.csproj" />
+  </Folder>
+</Solution>

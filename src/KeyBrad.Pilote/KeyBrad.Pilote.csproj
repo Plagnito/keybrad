@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyTitle>KeyBrad : réserver ou rendre le clavier</AssemblyTitle>
+    <Company>Plagnito</Company>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="KeyBrad.Core.Langue" Static="true" />
+    <ProjectReference Include="..\KeyBrad.Core\KeyBrad.Core.csproj" />
+  </ItemGroup>
+</Project>

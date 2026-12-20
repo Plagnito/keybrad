@@ -1,0 +1,43 @@
+<Window x:Class="KeyBrad.App.FenetreJeu"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:KeyBrad.App"
+        Title="{l:T 'Activer avec un jeu'}" Width="560" Height="600" MinWidth="460" MinHeight="460" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <DockPanel x:Name="Racine" Margin="24,20,24,20">
+    <StackPanel DockPanel.Dock="Top">
+      <TextBlock x:Name="Titre" Style="{StaticResource Titre}"/>
+      <TextBlock Style="{StaticResource Corps}" Margin="0,6,0,14" Text="{l:T 'Ce profil se mettra en service tout seul quand le jeu choisi passera devant. Quand vous quitterez le jeu, KeyBrad reviendra au profil d\'avant.'}"/>
+      <TextBlock x:Name="Deja" Style="{StaticResource Corps}" Foreground="{StaticResource Lampe}" Margin="0,0,0,14"/>
+      <DockPanel Margin="0,0,0,8">
+        <Button DockPanel.Dock="Right" Content="{l:T 'Actualiser'}" Style="{StaticResource Discret}" Click="Actualiser" ToolTip="{l:T 'Le jeu vient d\'être lancé ?'}"/>
+        <TextBlock Text="{l:T 'Programmes ouverts en ce moment'}" Style="{StaticResource Intitule}" VerticalAlignment="Center" Margin="0"/>
+      </DockPanel>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom">
+      <Button Content="{l:T 'Il n\'est pas ouvert : choisir son fichier…'}" Click="Parcourir" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+      <TextBlock Text="{l:T 'Nom du jeu'}" Style="{StaticResource Intitule}" Margin="0,14,0,0"/>
+      <TextBox x:Name="ChampJeu" MaxLength="60" AutomationProperties.Name="{l:T 'Nom du jeu'}" TextChanged="Rafraichir"/>
+      <DockPanel Margin="0,18,0,0" LastChildFill="False">
+        <Button x:Name="BoutonDelier" Content="{l:T 'Ne plus lier'}" Click="Delier"/>
+        <Button Content="{l:T 'Annuler'}" IsCancel="True" MinWidth="100" Margin="10,0,0,0" DockPanel.Dock="Right"/>
+        <Button x:Name="BoutonLier" Content="{l:T 'Lier ce jeu'}" IsDefault="True" MinWidth="130" Click="Lier" DockPanel.Dock="Right"/>
+      </DockPanel>
+    </StackPanel>
+    <Border Background="{StaticResource Plateau}" CornerRadius="10" Padding="6">
+      <Grid>
+        <ListBox x:Name="Liste" Background="Transparent" BorderThickness="0" SelectionChanged="Choisir" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{l:T 'Programmes ouverts'}">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Margin="2,3">
+                <TextBlock Text="{Binding Nom}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Programme, StringFormat={}{0}.exe}" Opacity=".7" FontSize="12" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="Vide" Style="{StaticResource Corps}" Margin="14" VerticalAlignment="Center" TextAlignment="Center" Text="{l:T 'Aucun autre programme n\'est ouvert. Lancez le jeu, revenez ici, puis cliquez sur « Actualiser ».'}"/>
+      </Grid>
+    </Border>
+  </DockPanel>
+</Window>

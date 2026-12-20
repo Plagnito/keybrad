@@ -1,0 +1,280 @@
+{
+ "format": "keybrad-preset",
+ "version": 1,
+ "application": "keybrad",
+ "nom": "Discord",
+ "description": "Micro, casque, salons et messages, avec les raccourcis d'origine de Discord.",
+ "programmes": [
+  "Discord",
+  "DiscordPTB",
+  "DiscordCanary"
+ ],
+ "plan": "ISO105",
+ "lettres": "FR",
+ "logiciels": [
+  {
+   "id": "discord",
+   "nom": "Discord",
+   "description": "Micro, casque, salons et messages, avec les raccourcis d'origine de Discord.",
+   "programmes": [
+    "Discord",
+    "DiscordPTB",
+    "DiscordCanary"
+   ],
+   "defaut": "micro",
+   "groupes": [
+    {
+     "nom": "Vocal",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "micro",
+       "nom": "Couper ou rouvrir le micro",
+       "mods": "Ctrl, Maj",
+       "vk": 77,
+       "tenir": false
+      },
+      {
+       "id": "casque",
+       "nom": "Couper ou rouvrir le casque",
+       "mods": "Ctrl, Maj",
+       "vk": 68,
+       "tenir": false
+      }
+     ]
+    },
+    {
+     "nom": "Salons et serveurs",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "salonhaut",
+       "nom": "Salon du dessus",
+       "mods": "Alt",
+       "vk": 38,
+       "tenir": false
+      },
+      {
+       "id": "salonbas",
+       "nom": "Salon du dessous",
+       "mods": "Alt",
+       "vk": 40,
+       "tenir": false
+      },
+      {
+       "id": "nonluhaut",
+       "nom": "Salon non lu du dessus",
+       "mods": "Alt, Maj",
+       "vk": 38,
+       "tenir": false
+      },
+      {
+       "id": "nonlubas",
+       "nom": "Salon non lu du dessous",
+       "mods": "Alt, Maj",
+       "vk": 40,
+       "tenir": false
+      },
+      {
+       "id": "serveurhaut",
+       "nom": "Serveur du dessus",
+       "mods": "Ctrl, Alt",
+       "vk": 38,
+       "tenir": false
+      },
+      {
+       "id": "serveurbas",
+       "nom": "Serveur du dessous",
+       "mods": "Ctrl, Alt",
+       "vk": 40,
+       "tenir": false
+      },
+      {
+       "id": "aller",
+       "nom": "Aller à un salon ou un ami",
+       "mods": "Ctrl",
+       "vk": 75,
+       "tenir": false
+      }
+     ]
+    },
+    {
+     "nom": "Messages",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "lu",
+       "nom": "Marquer le salon comme lu",
+       "mods": "Aucun",
+       "vk": 27,
+       "tenir": false
+      },
+      {
+       "id": "serveurlu",
+       "nom": "Marquer le serveur comme lu",
+       "mods": "Maj",
+       "vk": 27,
+       "tenir": false
+      },
+      {
+       "id": "chercher",
+       "nom": "Chercher",
+       "mods": "Ctrl",
+       "vk": 70,
+       "tenir": false
+      },
+      {
+       "id": "emoji",
+       "nom": "Choisir un émoji",
+       "mods": "Ctrl",
+       "vk": 69,
+       "tenir": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "touches": {
+  "L1": {
+   "nom": "Micro",
+   "icone": "",
+   "couleur": "#D7695A",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "discord",
+     "commande": "micro",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "L2": {
+   "nom": "Casque",
+   "icone": "",
+   "couleur": "#D7695A",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "discord",
+     "commande": "casque",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M1": {
+   "nom": "Salon haut",
+   "icone": "",
+   "couleur": "#4F86D1",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "discord",
+     "commande": "salonhaut",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M2": {
+   "nom": "Salon bas",
+   "icone": "",
+   "couleur": "#4F86D1",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "discord",
+     "commande": "salonbas",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M3": {
+   "nom": "Non lu haut",
+   "icone": "",
+   "couleur": "#D99A3E",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "discord",
+     "commande": "nonluhaut",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M4": {
+   "nom": "Non lu bas",
+   "icone": "",
+   "couleur": "#D99A3E",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "discord",
+     "commande": "nonlubas",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B1": {
+   "nom": "Aller à…",
+   "icone": "",
+   "couleur": "#68A45C",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "discord",
+     "commande": "aller",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B2": {
+   "nom": "Chercher",
+   "icone": "",
+   "couleur": "#68A45C",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "discord",
+     "commande": "chercher",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B3": {
+   "nom": "Émoji",
+   "icone": "",
+   "couleur": "#8A78CC",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "discord",
+     "commande": "emoji",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B4": {
+   "nom": "Tout lu",
+   "icone": "",
+   "couleur": "#7C8694",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "discord",
+     "commande": "serveurlu",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  }
+ }
+}

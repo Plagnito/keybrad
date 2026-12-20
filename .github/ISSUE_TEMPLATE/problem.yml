@@ -1,0 +1,20 @@
+name: Problem / Problème
+description: Something does not work / Quelque chose ne marche pas
+body:
+  - type: textarea
+    attributes:
+      label: What happens? / Que se passe-t-il ?
+      description: What you did, what you expected, what KeyBrad displayed. / Ce que vous avez fait, ce que vous attendiez, ce que KeyBrad a affiché.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: KeyBrad version / Version de KeyBrad
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Keyboard brand and model / Marque et modèle du clavier
+  - type: input
+    attributes:
+      label: Windows version / Version de Windows

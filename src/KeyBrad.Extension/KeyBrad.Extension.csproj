@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Sans fenêtre ni console. Ne dépend VOLONTAIREMENT pas de KeyBrad.Core : rien ici ne sait lire un clavier ni appuyer sur une touche. -->
+    <OutputType>WinExe</OutputType>
+    <AssemblyTitle>KeyBrad : extensions</AssemblyTitle>
+    <Company>Plagnito</Company>
+    <!-- « KeyBrad.Extension » cacherait la classe du même nom. -->
+    <RootNamespace>KeyBrad.Relais</RootNamespace>
+    <DefineConstants>$(DefineConstants);RELAIS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Les mêmes textes que KeyBrad, sans dépendre de son code. -->
+    <Compile Include="..\KeyBrad.Core\Langue.cs" Link="Langue.cs" />
+    <EmbeddedResource Include="..\KeyBrad.Core\en.json" LogicalName="en.json" />
+    <Using Include="KeyBrad.Relais.Langue" Static="true" />
+    <InternalsVisibleTo Include="KeyBrad.Tests" />
+  </ItemGroup>
+</Project>

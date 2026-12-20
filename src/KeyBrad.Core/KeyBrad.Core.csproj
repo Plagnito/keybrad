@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Using Include="KeyBrad.Core.Langue" Static="true" />
+    <EmbeddedResource Include="en.json" LogicalName="en.json" />
+    <InternalsVisibleTo Include="KeyBrad.Tests" />
+  </ItemGroup>
+</Project>

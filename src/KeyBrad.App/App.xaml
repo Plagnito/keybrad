@@ -1,0 +1,176 @@
+<Application x:Class="KeyBrad.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:KeyBrad.App"
+             ThemeMode="Dark" ShutdownMode="OnExplicitShutdown">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Fond" Color="#16181B"/>
+    <SolidColorBrush x:Key="Plateau" Color="#1E2125"/>
+    <SolidColorBrush x:Key="Carte" Color="#24282D"/>
+    <SolidColorBrush x:Key="Filet" Color="#31363D"/>
+    <SolidColorBrush x:Key="Texte" Color="#E9E7E2"/>
+    <SolidColorBrush x:Key="Sourd" Color="#A3AAB4"/>
+    <SolidColorBrush x:Key="Lampe" Color="#F0B35E"/>
+    <SolidColorBrush x:Key="Vert" Color="#7FBF72"/>
+    <SolidColorBrush x:Key="Rouge" Color="#EC8A7C"/>
+
+    <FontFamily x:Key="Gravure">Bahnschrift SemiCondensed, Bahnschrift, Segoe UI</FontFamily>
+    <FontFamily x:Key="Pictos">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <l:Visible x:Key="Visible"/>
+    <l:NomFichier x:Key="NomFichier"/>
+    <l:VersionPrete x:Key="VersionPrete"/>
+    <l:IconeEtape x:Key="IconeEtape"/>
+    <l:TitreEtape x:Key="TitreEtape"/>
+    <l:CommandesDe x:Key="CommandesDe"/>
+    <l:CommandesExtension x:Key="CommandesExtension"/>
+    <l:ExtensionCoupee x:Key="ExtensionCoupee"/>
+    <l:EtatJeu x:Key="EtatJeu"/>
+    <l:SansToucheJeu x:Key="SansToucheJeu"/>
+
+    <Style x:Key="Intitule" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Sourd}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+    </Style>
+    <Style x:Key="Titre" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+      <Setter Property="FontFamily" Value="{StaticResource Gravure}"/>
+      <Setter Property="FontSize" Value="18"/>
+    </Style>
+    <Style x:Key="Corps" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Sourd}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="LineHeight" Value="19"/>
+    </Style>
+    <Style x:Key="Picto" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource Pictos}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- Petit bouton sans cadre, pour les commandes secondaires -->
+    <Style x:Key="Invite" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="#7F8792"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+      <Setter Property="Margin" Value="12,0,0,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <!-- Une touche du clavier dessiné -->
+    <Style x:Key="Touche" TargetType="Button">
+      <Setter Property="Focusable" Value="True"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid Width="{Binding L}" Height="{Binding H}" Background="Transparent" Opacity="{Binding Opacite}">
+              <Path Data="{Binding Forme}" Fill="#0F1113">
+                <Path.RenderTransform><TranslateTransform Y="3"/></Path.RenderTransform>
+              </Path>
+              <Grid x:Name="Cap">
+                <Grid.RenderTransform><TranslateTransform x:Name="Descente"/></Grid.RenderTransform>
+                <Path x:Name="Dessus" Data="{Binding Forme}" Fill="{Binding Fond}" Stroke="{Binding Contour}" StrokeThickness="{Binding Trait}"/>
+                <Path x:Name="Voile" Data="{Binding Forme}" Fill="White" Opacity="0"/>
+                <Grid Margin="{Binding Marge}">
+                  <TextBlock Text="{Binding Legende}" FontFamily="{StaticResource Gravure}" FontSize="{Binding TailleLegende}"
+                             Foreground="{Binding EncreLegende}" Margin="8,5,4,0" VerticalAlignment="Top" HorizontalAlignment="Left"/>
+                  <TextBlock x:Name="Picto" Text="{Binding Icone}" Style="{StaticResource Picto}" FontSize="20" Foreground="{Binding EncreIcone}" Margin="0,0,0,2"/>
+                  <TextBlock Text="{Binding Nom}" FontFamily="{StaticResource Gravure}" FontSize="11" Foreground="{Binding EncreNom}"
+                             TextTrimming="CharacterEllipsis" TextAlignment="Center" VerticalAlignment="Bottom" Margin="5,0,5,5"/>
+                </Grid>
+              </Grid>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <DataTrigger Binding="{Binding Basse}" Value="True">
+                <Setter TargetName="Picto" Property="FontSize" Value="13"/>
+                <Setter TargetName="Picto" Property="HorizontalAlignment" Value="Right"/>
+                <Setter TargetName="Picto" Property="VerticalAlignment" Value="Top"/>
+                <Setter TargetName="Picto" Property="Margin" Value="0,6,8,0"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding Enfoncee}" Value="True">
+                <Setter TargetName="Cap" Property="RenderTransform"><Setter.Value><TranslateTransform Y="2"/></Setter.Value></Setter>
+              </DataTrigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Voile" Property="Opacity" Value=".06"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Voile" Property="Opacity" Value=".10"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Onglet" TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="{StaticResource Sourd}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="C" Padding="14,7" CornerRadius="7" Margin="0,0,4,0" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="C" Property="Background" Value="#22262B"/></Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="C" Property="Background" Value="#2C3137"/>
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="C" Property="BorderBrush" Value="{StaticResource Lampe}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Discret" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Sourd}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Padding" Value="8,5"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="C" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="Transparent">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="C" Property="Background" Value="#2C3137"/>
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="C" Property="BorderBrush" Value="{StaticResource Lampe}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".35"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Modificateurs : petites touches qui s'allument -->
+    <Style x:Key="Bascule" TargetType="ToggleButton">
+      <Setter Property="Foreground" Value="{StaticResource Sourd}"/>
+      <Setter Property="FontFamily" Value="{StaticResource Gravure}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="MinWidth" Value="46"/>
+      <Setter Property="Margin" Value="0,0,5,0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Border x:Name="C" Background="#2A2E34" BorderBrush="#3A3F47" BorderThickness="1" CornerRadius="6" Padding="9,0">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="C" Property="Background" Value="#343A42"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="C" Property="BorderBrush" Value="{StaticResource Lampe}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="C" Property="Background" Value="{StaticResource Lampe}"/>
+                <Setter TargetName="C" Property="BorderBrush" Value="{StaticResource Lampe}"/>
+                <Setter Property="Foreground" Value="#16181B"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Application.Resources>
+</Application>

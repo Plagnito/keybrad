@@ -1,0 +1,1283 @@
+{
+ "format": "keybrad-preset",
+ "version": 1,
+ "application": "keybrad",
+ "nom": "Euro Truck : au volant",
+ "description": "Moteur, phares, clignotants, régulateur et vues. Chaque commande suit la touche réglée dans le jeu.",
+ "jeu": "Euro Truck Simulator 2",
+ "programmes": [
+  "eurotrucks2"
+ ],
+ "plan": "ISO105",
+ "lettres": "FR",
+ "logiciels": [
+  {
+   "id": "ets2",
+   "nom": "Euro Truck Simulator 2",
+   "description": "Klaxon, phares, régulateur, vues… KeyBrad lit dans le jeu la touche que vous y avez réglée : rien à recopier.",
+   "programmes": [
+    "eurotrucks2"
+   ],
+   "lecteur": {
+    "type": "scs",
+    "dossier": "Euro Truck Simulator 2"
+   },
+   "defaut": "horn",
+   "groupes": [
+    {
+     "nom": "Conduite",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "engine",
+       "nom": "Démarrer ou couper le moteur",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "engineelect",
+       "nom": "Contact électrique",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "parkingbrake",
+       "nom": "Frein de parking",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "handbrake",
+       "nom": "Frein à main",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "motorbrake",
+       "nom": "Frein moteur",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "engbraketog",
+       "nom": "Frein moteur : activer ou couper",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "engbrakeup",
+       "nom": "Frein moteur : plus fort",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "engbrakedwn",
+       "nom": "Frein moteur : moins fort",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "trailerbrake",
+       "nom": "Frein de remorque",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "retarderup",
+       "nom": "Ralentisseur : plus fort",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "retarderdown",
+       "nom": "Ralentisseur : moins fort",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "attach",
+       "nom": "Atteler ou dételer",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "liftaxle",
+       "nom": "Essieu relevable du camion",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "liftaxlet",
+       "nom": "Essieu relevable de la remorque",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "diflock",
+       "nom": "Blocage du différentiel",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "gearup",
+       "nom": "Rapport supérieur",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "geardown",
+       "nom": "Rapport inférieur",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "geardrive",
+       "nom": "Boîte : marche avant",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "gear0",
+       "nom": "Boîte : point mort",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "gearreverse",
+       "nom": "Boîte : marche arrière",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "activate",
+       "nom": "Interagir (péage, station, dépôt)",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "quickpark",
+       "nom": "Stationnement rapide",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      }
+     ]
+    },
+    {
+     "nom": "Éclairage",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "light",
+       "nom": "Phares",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "hblight",
+       "nom": "Feux de route",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "lighthorn",
+       "nom": "Appel de phares",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "lblinker",
+       "nom": "Clignotant gauche",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "rblinker",
+       "nom": "Clignotant droit",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "flasher4way",
+       "nom": "Feux de détresse",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "beacon",
+       "nom": "Gyrophare",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "cabinlight",
+       "nom": "Lumière de cabine",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      }
+     ]
+    },
+    {
+     "nom": "Régulateur et aides",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "cruiectrl",
+       "nom": "Régulateur",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "cruiectrlinc",
+       "nom": "Régulateur : accélérer",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "cruiectrldec",
+       "nom": "Régulateur : ralentir",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "cruiectrlres",
+       "nom": "Régulateur : reprendre",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "accmode",
+       "nom": "Régulateur adaptatif : mode",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "laneassist",
+       "nom": "Aide au maintien de voie",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "embrake",
+       "nom": "Freinage d'urgence automatique",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      }
+     ]
+    },
+    {
+     "nom": "Avertisseurs et voix",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "horn",
+       "nom": "Klaxon",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "airhorn",
+       "nom": "Klaxon à air",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "mpptt",
+       "nom": "Parler (multijoueur)",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "quick_chat",
+       "nom": "Message rapide (multijoueur)",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "chat_act",
+       "nom": "Ouvrir la discussion (multijoueur)",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      }
+     ]
+    },
+    {
+     "nom": "Cabine",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "wipers",
+       "nom": "Essuie-glaces",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "wipersback",
+       "nom": "Essuie-glaces : moins vite",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "lwinopen",
+       "nom": "Vitre gauche : ouvrir",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "lwinclose",
+       "nom": "Vitre gauche : fermer",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "rwinopen",
+       "nom": "Vitre droite : ouvrir",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "rwinclose",
+       "nom": "Vitre droite : fermer",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "display",
+       "nom": "Ordinateur de bord",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "dashmapzoom",
+       "nom": "Carte du tableau de bord : zoom",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "tripreset",
+       "nom": "Remettre le trajet à zéro",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      }
+     ]
+    },
+    {
+     "nom": "Suspension",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "frontsuspup",
+       "nom": "Suspension avant : monter",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "frontsuspdwn",
+       "nom": "Suspension avant : baisser",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "rearsuspup",
+       "nom": "Suspension arrière : monter",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "rearsuspdwn",
+       "nom": "Suspension arrière : baisser",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "suspreset",
+       "nom": "Suspension : remettre à niveau",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "trlrsuspup",
+       "nom": "Suspension de remorque : monter",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "trlrsuspdwn",
+       "nom": "Suspension de remorque : baisser",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      }
+     ]
+    },
+    {
+     "nom": "Vues",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "cam1",
+       "nom": "Vue intérieure",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "cam2",
+       "nom": "Vue de poursuite",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "cam3",
+       "nom": "Vue de dessus",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "cam4",
+       "nom": "Vue du toit",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "cam5",
+       "nom": "Vue penchée à la fenêtre",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "cam6",
+       "nom": "Vue du pare-chocs",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "cam7",
+       "nom": "Vue de la roue",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "cam8",
+       "nom": "Vue du bord de route",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "camcycle",
+       "nom": "Vue suivante",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "lookleft",
+       "nom": "Regarder à gauche",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "lookright",
+       "nom": "Regarder à droite",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "showmirrors",
+       "nom": "Afficher les rétroviseurs",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "showhud",
+       "nom": "Afficher l'interface",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "photo_mode",
+       "nom": "Mode photo",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "screenshot",
+       "nom": "Capture d'écran",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      }
+     ]
+    },
+    {
+     "nom": "Carte et menus",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "navmap",
+       "nom": "Carte",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "adjuster",
+       "nom": "Régler la cabine",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "services",
+       "nom": "Assistance",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "quicksave",
+       "nom": "Sauvegarde rapide",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "pause",
+       "nom": "Pause",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "menu",
+       "nom": "Menu",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      }
+     ]
+    },
+    {
+     "nom": "Radio",
+     "icone": "",
+     "commandes": [
+      {
+       "id": "radio",
+       "nom": "Radio",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "radiotoggle",
+       "nom": "Radio : allumer ou couper",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "radionext",
+       "nom": "Radio : station suivante",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "radioprev",
+       "nom": "Radio : station précédente",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "radioup",
+       "nom": "Radio : plus fort",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      },
+      {
+       "id": "radiodown",
+       "nom": "Radio : moins fort",
+       "mods": "Aucun",
+       "vk": 0,
+       "tenir": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "touches": {
+  "N1": {
+   "nom": "Intérieur",
+   "icone": "",
+   "couleur": "#8A78CC",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "cam1",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "N2": {
+   "nom": "Poursuite",
+   "icone": "",
+   "couleur": "#8A78CC",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "cam2",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "N3": {
+   "nom": "Dessus",
+   "icone": "",
+   "couleur": "#8A78CC",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "cam3",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "N4": {
+   "nom": "Toit",
+   "icone": "",
+   "couleur": "#8A78CC",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "cam4",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "N5": {
+   "nom": "Fenêtre",
+   "icone": "",
+   "couleur": "#8A78CC",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "cam5",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "N6": {
+   "nom": "Pare-chocs",
+   "icone": "",
+   "couleur": "#8A78CC",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "cam6",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "N7": {
+   "nom": "Roue",
+   "icone": "",
+   "couleur": "#8A78CC",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "cam7",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "N8": {
+   "nom": "Route",
+   "icone": "",
+   "couleur": "#8A78CC",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "cam8",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "L1": {
+   "nom": "Cligno G",
+   "icone": "",
+   "couleur": "#D99A3E",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "lblinker",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "L2": {
+   "nom": "Détresse",
+   "icone": "",
+   "couleur": "#D99A3E",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "flasher4way",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "L3": {
+   "nom": "Cligno D",
+   "icone": "",
+   "couleur": "#D99A3E",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "rblinker",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "L4": {
+   "nom": "Phares",
+   "icone": "",
+   "couleur": "#D99A3E",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "light",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "L5": {
+   "nom": "Feux route",
+   "icone": "",
+   "couleur": "#D99A3E",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "hblight",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "L6": {
+   "nom": "Appel",
+   "icone": "",
+   "couleur": "#D99A3E",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "lighthorn",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "L7": {
+   "nom": "Gyrophare",
+   "icone": "",
+   "couleur": "#D99A3E",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "beacon",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M1": {
+   "nom": "Moteur",
+   "icone": "",
+   "couleur": "#68A45C",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "engine",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M2": {
+   "nom": "Parking",
+   "icone": "",
+   "couleur": "#68A45C",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "parkingbrake",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M3": {
+   "nom": "Frein mot.",
+   "icone": "",
+   "couleur": "#68A45C",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "motorbrake",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M4": {
+   "nom": "Frein rem.",
+   "icone": "",
+   "couleur": "#68A45C",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "trailerbrake",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M5": {
+   "nom": "Différentiel",
+   "icone": "",
+   "couleur": "#68A45C",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "diflock",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M6": {
+   "nom": "Essieu",
+   "icone": "",
+   "couleur": "#68A45C",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "liftaxle",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "M7": {
+   "nom": "Atteler",
+   "icone": "",
+   "couleur": "#68A45C",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "attach",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B1": {
+   "nom": "Régulateur",
+   "icone": "",
+   "couleur": "#4F86D1",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "cruiectrl",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B2": {
+   "nom": "Vitesse -",
+   "icone": "",
+   "couleur": "#4F86D1",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "cruiectrldec",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B3": {
+   "nom": "Vitesse +",
+   "icone": "",
+   "couleur": "#4F86D1",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "cruiectrlinc",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B4": {
+   "nom": "Reprendre",
+   "icone": "",
+   "couleur": "#4F86D1",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "cruiectrlres",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B5": {
+   "nom": "Adaptatif",
+   "icone": "",
+   "couleur": "#4F86D1",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "accmode",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "B6": {
+   "nom": "Voie",
+   "icone": "",
+   "couleur": "#4F86D1",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "laneassist",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "Espace": {
+   "nom": "Klaxon",
+   "icone": "",
+   "couleur": "#D7695A",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "horn",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "AltG": {
+   "nom": "Klaxon air",
+   "icone": "",
+   "couleur": "#D7695A",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "airhorn",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "AltD": {
+   "nom": "Parler",
+   "icone": "",
+   "couleur": "#D7695A",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "mpptt",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "Haut": {
+   "nom": "Ralent. +",
+   "icone": "",
+   "couleur": "#3C9F9C",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "retarderup",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "Bas": {
+   "nom": "Ralent. -",
+   "icone": "",
+   "couleur": "#3C9F9C",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "retarderdown",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "F1": {
+   "nom": "Carte",
+   "icone": "",
+   "couleur": "#7C8694",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "navmap",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "F2": {
+   "nom": "Ordinateur",
+   "icone": "",
+   "couleur": "#7C8694",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "display",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "F3": {
+   "nom": "Rétros",
+   "icone": "",
+   "couleur": "#7C8694",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "showmirrors",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "F4": {
+   "nom": "Essuie-gl.",
+   "icone": "",
+   "couleur": "#7C8694",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "wipers",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "F5": {
+   "nom": "Cabine",
+   "icone": "",
+   "couleur": "#7C8694",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "cabinlight",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "F6": {
+   "nom": "Réglages",
+   "icone": "",
+   "couleur": "#7C8694",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "adjuster",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "Entree": {
+   "nom": "Interagir",
+   "icone": "",
+   "couleur": "#7C8694",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "activate",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "F8": {
+   "nom": "Radio <",
+   "icone": "",
+   "couleur": "#C4668F",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "radioprev",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "F9": {
+   "nom": "Radio >",
+   "icone": "",
+   "couleur": "#C4668F",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "radionext",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  },
+  "F10": {
+   "nom": "Radio",
+   "icone": "",
+   "couleur": "#C4668F",
+   "etapes": [
+    {
+     "type": "jeu",
+     "jeu": "ets2",
+     "commande": "radio",
+     "apprendreVk": 124,
+     "apprendreMods": "Aucun"
+    }
+   ]
+  }
+ }
+}

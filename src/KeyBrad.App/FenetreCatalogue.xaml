@@ -1,0 +1,71 @@
+<Window x:Class="KeyBrad.App.FenetreCatalogue"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:KeyBrad.App"
+        Title="{l:T 'Presets en ligne'}" Width="860" Height="720" MinWidth="640" MinHeight="460" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <DockPanel x:Name="Racine" Margin="24,20,16,16">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,8,12">
+      <TextBlock DockPanel.Dock="Left" Text="{l:T 'Presets en ligne'}" Style="{StaticResource Titre}" VerticalAlignment="Center" Margin="0,0,22,0"/>
+      <Grid>
+        <TextBox x:Name="Recherche" MaxLength="60" AutomationProperties.Name="{l:T 'Chercher un preset'}" TextChanged="Filtrer"/>
+        <TextBlock x:Name="Invitation" Text="{l:T 'Chercher : navigateur, musique, jeu…'}" Style="{StaticResource Invite}"/>
+      </Grid>
+    </DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,8,12">
+      <ComboBox x:Name="Tri" DockPanel.Dock="Right" Width="170" SelectedIndex="0" SelectionChanged="Filtrer" AutomationProperties.Name="{l:T 'Trier'}">
+        <ComboBoxItem Content="{l:T 'Les plus installés'}"/>
+        <ComboBoxItem Content="{l:T 'Les mieux notés'}"/>
+        <ComboBoxItem Content="{l:T 'Les plus récents'}"/>
+        <ComboBoxItem Content="{l:T 'Par nom'}"/>
+      </ComboBox>
+      <ComboBox x:Name="Sorte" Width="190" SelectionChanged="Filtrer" AutomationProperties.Name="{l:T 'Catégorie'}"/>
+      <CheckBox x:Name="MonClavier" Margin="18,0,0,0" VerticalAlignment="Center" Content="{l:T 'Toutes les touches existent sur mon clavier'}" Click="Filtrer"/>
+    </DockPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,8,0">
+      <Button DockPanel.Dock="Right" Content="{l:T 'Fermer'}" IsCancel="True" MinWidth="100"/>
+      <Button DockPanel.Dock="Left" Content="{l:T 'Voir ce catalogue dans le navigateur'}" Style="{StaticResource Discret}" Click="Naviguer"/>
+      <TextBlock x:Name="Bilan" Style="{StaticResource Corps}" VerticalAlignment="Center" Margin="12,0,12,0"/>
+    </DockPanel>
+    <Grid>
+      <StackPanel x:Name="BlocEtat" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420">
+        <TextBlock x:Name="Etat" Style="{StaticResource Corps}" TextAlignment="Center"/>
+        <Button x:Name="Reessayer" Content="{l:T 'Réessayer'}" HorizontalAlignment="Center" Margin="0,14,0,0" Visibility="Collapsed" Click="Recharger"/>
+      </StackPanel>
+      <ListBox x:Name="Liste" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
+               VirtualizingPanel.ScrollUnit="Pixel" MouseDoubleClick="RegarderChoisi" KeyDown="Clavier" AutomationProperties.Name="{l:T 'Presets'}">
+        <ListBox.ItemContainerStyle>
+          <Style TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0,0,8,10"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="AutomationProperties.Name" Value="{Binding Fiche.Nom}"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                  <Border x:Name="C" Background="{StaticResource Plateau}" CornerRadius="10" Padding="14" BorderThickness="1" BorderBrush="Transparent"><ContentPresenter/></Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="C" Property="Background" Value="{StaticResource Carte}"/></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="C" Property="BorderBrush" Value="{StaticResource Lampe}"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </ListBox.ItemContainerStyle>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <DockPanel>
+              <l:MiniClavier DockPanel.Dock="Left" Width="236" Plan="{Binding Plan}" Touches="{Binding Fiche.Touches}" VerticalAlignment="Center" Margin="0,0,18,0"/>
+              <Button DockPanel.Dock="Right" Content="{l:T 'Regarder…'}" Click="Regarder" VerticalAlignment="Center" Margin="16,0,0,0" MinWidth="104"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding Fiche.Nom}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Origine}" Foreground="{StaticResource Sourd}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Fiche.Description}" TextWrapping="Wrap" MaxHeight="54" TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
+                <TextBlock Text="{Binding Details}" Foreground="{StaticResource Sourd}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"/>
+              </StackPanel>
+            </DockPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+  </DockPanel>
+</Window>

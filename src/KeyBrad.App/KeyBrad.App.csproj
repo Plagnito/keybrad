@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <!-- Seulement pour l'icône près de l'horloge -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>KeyBrad</AssemblyName>
+    <RootNamespace>KeyBrad.App</RootNamespace>
+    <AssemblyTitle>KeyBrad</AssemblyTitle>
+    <Company>Plagnito</Company>
+    <StartupObject>KeyBrad.App.Programme</StartupObject>
+    <ApplicationIcon>keybrad.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Thème Fluent de WPF, encore marqué expérimental -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="KeyBrad.Core.Langue" Static="true" />
+    <Resource Include="keybrad.ico" />
+    <InternalsVisibleTo Include="KeyBrad.Tests" />
+    <ProjectReference Include="..\KeyBrad.Core\KeyBrad.Core.csproj" />
+    <ProjectReference Include="..\KeyBrad.Extension\KeyBrad.Extension.csproj" />
+    <ProjectReference Include="..\KeyBrad.Pilote\KeyBrad.Pilote.csproj" />
+    <Content Include="Rendre le clavier a Windows.cmd" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\RETOUR-EN-ARRIERE.md" Link="RETOUR-EN-ARRIERE.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\THIRD-PARTY.md" Link="THIRD-PARTY.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

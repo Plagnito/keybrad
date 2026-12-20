@@ -1,0 +1,463 @@
+<Window x:Class="KeyBrad.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:KeyBrad.Core;assembly=KeyBrad.Core"
+        xmlns:l="clr-namespace:KeyBrad.App"
+        Title="KeyBrad" Width="1260" Height="740" MinWidth="1100" MinHeight="600"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Fond}" Foreground="{StaticResource Texte}"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" FontSize="13">
+  <Window.Resources>
+
+    <CollectionViewSource x:Key="TouchesEnvoyables" Source="{x:Static c:TouchesWindows.Toutes}">
+      <CollectionViewSource.GroupDescriptions><PropertyGroupDescription PropertyName="Groupe"/></CollectionViewSource.GroupDescriptions>
+    </CollectionViewSource>
+
+    <!-- Texte d'invite posé sur un champ vide -->
+
+    <!-- Un éditeur par sorte d'action -->
+    <DataTemplate DataType="{x:Type c:EtapeRaccourci}">
+      <StackPanel>
+        <Button Click="Saisir" Tag="Saisie" Content="{Binding Resume}" HorizontalAlignment="Stretch" Height="40" FontFamily="{StaticResource Gravure}" FontSize="16"
+                ToolTip="{l:T 'Cliquez, puis faites le raccourci sur votre clavier habituel'}" AutomationProperties.Name="{l:T 'Raccourci : cliquez, puis faites-le au clavier'}"/>
+        <DockPanel Margin="0,8,0,0">
+          <ToggleButton x:Name="AvecListe" Content="{l:T 'Liste'}" DockPanel.Dock="Right" Style="{StaticResource Bascule}" Margin="0" ToolTip="{l:T 'Pour les touches absentes de votre clavier, comme F13 à F24'}"/>
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Content="{l:T 'Appui bref'}" IsChecked="{Binding Maintenir, Converter={x:Static l:Inverse.Seul}}" Style="{StaticResource Bascule}"/>
+            <RadioButton Content="{l:T 'Tenir tant que j\'appuie'}" IsChecked="{Binding Maintenir}" Style="{StaticResource Bascule}" ToolTip="{l:T 'La touche envoyée reste enfoncée aussi longtemps que la vôtre : klaxon, parler, courir'}"/>
+          </StackPanel>
+        </DockPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding IsChecked, ElementName=AvecListe, Converter={StaticResource Visible}}">
+          <ToggleButton Content="Ctrl" IsChecked="{Binding Ctrl}" Style="{StaticResource Bascule}"/>
+          <ToggleButton Content="Alt" IsChecked="{Binding Alt}" Style="{StaticResource Bascule}"/>
+          <ToggleButton Content="{l:T 'Maj'}" IsChecked="{Binding Maj}" Style="{StaticResource Bascule}"/>
+          <ToggleButton Content="Win" IsChecked="{Binding Win}" Style="{StaticResource Bascule}"/>
+          <ComboBox IsSynchronizedWithCurrentItem="False" Width="170" Margin="1,0,0,0" ItemsSource="{Binding Source={StaticResource TouchesEnvoyables}}" MaxDropDownHeight="420"
+                    SelectedValuePath="Vk" SelectedValue="{Binding VkListe}" DisplayMemberPath="Nom" TextSearch.TextPath="Nom"
+                    AutomationProperties.Name="{l:T 'Touche à envoyer'}">
+            <ComboBox.GroupStyle>
+              <GroupStyle>
+                <GroupStyle.HeaderTemplate>
+                  <DataTemplate><TextBlock Text="{Binding Name}" Foreground="{StaticResource Sourd}" FontSize="11" Margin="10,10,0,4"/></DataTemplate>
+                </GroupStyle.HeaderTemplate>
+              </GroupStyle>
+            </ComboBox.GroupStyle>
+          </ComboBox>
+        </StackPanel>
+        <Button Content="{l:T 'Le jeu la refuse ? En prendre une autre'}" Click="AutreToucheEnPlus" Style="{StaticResource Discret}" HorizontalAlignment="Left" Margin="-8,6,0,-6" Visibility="{Binding EnPlus, Converter={StaticResource Visible}}"/>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type c:EtapeTexte}">
+      <StackPanel>
+        <Grid>
+          <TextBox Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="110" MaxLength="4000" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{l:T 'Texte à écrire'}"/>
+          <TextBlock Text="{l:T 'Bonjour, j\'arrive dans 5 minutes'}" Style="{StaticResource Invite}" Visibility="{Binding Texte, Converter={StaticResource Visible}, ConverterParameter=non}"/>
+        </Grid>
+        <DockPanel Margin="0,6,0,-2">
+          <Button DockPanel.Dock="Right" Click="InsererCaractere" Content="{l:T 'Caractères…'}" Style="{StaticResource Discret}" ToolTip="{l:T 'Insérer n\'importe quel caractère, même absent de votre clavier'}"/>
+          <CheckBox Content="{l:T 'Finir par Entrée, pour envoyer un message'}" IsChecked="{Binding Valider}"/>
+        </DockPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type c:EtapeSon}">
+      <StackPanel>
+        <Button Click="ChoisirSon" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" ToolTip="{Binding Fichier}" Margin="0,0,0,8">
+          <TextBlock Text="{Binding Fichier, Converter={StaticResource NomFichier}}" TextTrimming="CharacterEllipsis"/>
+        </Button>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBlock Text="{l:T 'Volume'}" Foreground="{StaticResource Sourd}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+          <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Volume}" VerticalAlignment="Center" AutoToolTipPlacement="TopLeft" AutomationProperties.Name="{l:T 'Volume'}" Margin="0,0,12,0"/>
+          <ComboBox Grid.Column="2" Width="182" SelectedValue="{Binding Mode}" SelectedValuePath="Tag" AutomationProperties.Name="{l:T 'Si le son joue déjà'}">
+            <ComboBoxItem Content="{l:T 'Reprendre du début'}" Tag="{x:Static c:ModeSon.Recommencer}"/>
+            <ComboBoxItem Content="{l:T 'Superposer'}" Tag="{x:Static c:ModeSon.Superposer}"/>
+            <ComboBoxItem Content="{l:T 'Second appui : arrêter'}" Tag="{x:Static c:ModeSon.MarcheArret}"/>
+          </ComboBox>
+        </Grid>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type c:EtapeOuvrir}">
+      <StackPanel>
+        <Grid>
+          <TextBox Text="{Binding Cible, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:T 'Programme, fichier, dossier ou adresse'}"/>
+          <TextBlock Text="{l:T 'Programme, fichier, dossier ou adresse d\'un site'}" Style="{StaticResource Invite}" Visibility="{Binding Cible, Converter={StaticResource Visible}, ConverterParameter=non}"/>
+        </Grid>
+        <Grid Margin="0,6,0,0" Visibility="{Binding EstProgramme, Converter={StaticResource Visible}}">
+          <TextBox Text="{Binding Arguments, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:T 'Arguments du programme'}"/>
+          <TextBlock Text="{l:T 'Arguments, facultatif'}" Style="{StaticResource Invite}" Visibility="{Binding Arguments, Converter={StaticResource Visible}, ConverterParameter=non}"/>
+        </Grid>
+        <StackPanel Orientation="Horizontal" Margin="-8,4,0,-4">
+          <Button Content="{l:T 'Parcourir les fichiers…'}" Click="ChoisirCible" Style="{StaticResource Discret}"/>
+          <Button Content="{l:T 'Les dossiers…'}" Click="ChoisirDossier" Style="{StaticResource Discret}"/>
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type c:EtapeCommande}">
+      <StackPanel>
+        <Grid>
+          <TextBox Text="{Binding Ligne, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas" AutomationProperties.Name="{l:T 'Ligne de commande'}"/>
+          <TextBlock Text="shutdown /s /t 60" FontFamily="Cascadia Mono, Consolas" Style="{StaticResource Invite}" Visibility="{Binding Ligne, Converter={StaticResource Visible}, ConverterParameter=non}"/>
+        </Grid>
+        <CheckBox Content="{l:T 'Montrer la fenêtre de commande'}" IsChecked="{Binding Montrer}" Margin="0,6,0,-2"/>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type c:EtapeJeu}">
+      <StackPanel>
+        <ComboBox IsSynchronizedWithCurrentItem="False" ItemsSource="{Binding Converter={StaticResource CommandesDe}, Mode=OneTime}" HorizontalAlignment="Stretch" MaxDropDownHeight="420" SelectionChanged="ChoisirCommandeJeu"
+                  SelectedValuePath="Id" SelectedValue="{Binding Commande}" DisplayMemberPath="Nom" TextSearch.TextPath="Nom" AutomationProperties.Name="{l:T 'Commande'}">
+          <ComboBox.GroupStyle>
+            <GroupStyle>
+              <GroupStyle.HeaderTemplate>
+                <DataTemplate><TextBlock Text="{Binding Name}" Foreground="{StaticResource Sourd}" FontSize="11" Margin="10,10,0,4"/></DataTemplate>
+              </GroupStyle.HeaderTemplate>
+            </GroupStyle>
+          </ComboBox.GroupStyle>
+        </ComboBox>
+        <TextBlock Style="{StaticResource Corps}" FontSize="12" LineHeight="17" Margin="0,8,0,0">
+          <TextBlock.Text>
+            <MultiBinding Converter="{StaticResource EtatJeu}">
+              <Binding Path="Commande"/><Binding Path="ApprendreVk"/><Binding Path="ApprendreMods"/><Binding Path="Jeu"/>
+              <Binding Path="DataContext.VersionJeu" RelativeSource="{RelativeSource AncestorType=Window}"/>
+            </MultiBinding>
+          </TextBlock.Text>
+        </TextBlock>
+        <Button Content="{l:T 'Le jeu ne réagit pas ? Changer de touche'}" Click="AutreTouche" Style="{StaticResource Discret}" HorizontalAlignment="Left" Margin="-8,4,0,-6">
+          <Button.Visibility>
+            <MultiBinding Converter="{StaticResource SansToucheJeu}">
+              <Binding Path="Commande"/>
+              <Binding Path="DataContext.VersionJeu" RelativeSource="{RelativeSource AncestorType=Window}"/>
+              <Binding Path="Jeu"/>
+            </MultiBinding>
+          </Button.Visibility>
+        </Button>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type c:EtapeExtension}">
+      <StackPanel>
+        <ComboBox IsSynchronizedWithCurrentItem="False" ItemsSource="{Binding Extension, Converter={StaticResource CommandesExtension}, Mode=OneWay}" HorizontalAlignment="Stretch" MaxDropDownHeight="420"
+                  SelectionChanged="ChangerCommandeExtension" SelectedValuePath="Id" SelectedValue="{Binding Commande}" DisplayMemberPath="Nom" TextSearch.TextPath="Nom" AutomationProperties.Name="{l:T 'Commande'}"/>
+        <StackPanel Visibility="{Binding Choix, Converter={StaticResource Visible}}" Margin="0,10,0,0">
+          <TextBlock Text="{Binding Choix}" Style="{StaticResource Intitule}"/>
+          <ComboBox IsEditable="True" Text="{Binding Valeur, UpdateSourceTrigger=PropertyChanged}" DropDownOpened="OuvrirChoixExtension" HorizontalAlignment="Stretch" MaxDropDownHeight="420"
+                    AutomationProperties.Name="{Binding Choix}" ToolTip="{l:T 'Ouvrez la liste, ou écrivez le nom exact'}"/>
+        </StackPanel>
+        <TextBlock Style="{StaticResource Corps}" FontSize="12" LineHeight="17" Margin="0,8,0,0" Text="{Binding Aide}"/>
+        <StackPanel Margin="0,8,0,0">
+          <StackPanel.Visibility>
+            <MultiBinding Converter="{StaticResource ExtensionCoupee}">
+              <Binding Path="Extension"/>
+              <Binding Path="DataContext.ExtensionsActives" RelativeSource="{RelativeSource AncestorType=Window}"/>
+            </MultiBinding>
+          </StackPanel.Visibility>
+          <TextBlock Style="{StaticResource Corps}" FontSize="12" LineHeight="17" Foreground="{StaticResource Lampe}" Text="{l:T 'Cette extension n\'est pas activée : la touche ne fait rien pour l\'instant.'}"/>
+          <Button Content="{l:T 'Voir les extensions…'}" Click="OuvrirExtensions" Style="{StaticResource Discret}" HorizontalAlignment="Left" Margin="-8,2,0,-6"/>
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type c:EtapeMedia}">
+      <ComboBox Width="230" HorizontalAlignment="Left" VerticalAlignment="Center" SelectedValue="{Binding Commande}" SelectedValuePath="Tag" AutomationProperties.Name="{l:T 'Commande multimédia'}">
+        <ComboBoxItem Content="{l:T 'Lecture / pause'}" Tag="{x:Static c:CommandeMedia.LecturePause}"/>
+        <ComboBoxItem Content="{l:T 'Morceau suivant'}" Tag="{x:Static c:CommandeMedia.Suivant}"/>
+        <ComboBoxItem Content="{l:T 'Morceau précédent'}" Tag="{x:Static c:CommandeMedia.Precedent}"/>
+        <ComboBoxItem Content="{l:T 'Arrêter la lecture'}" Tag="{x:Static c:CommandeMedia.Stop}"/>
+        <ComboBoxItem Content="{l:T 'Monter le volume'}" Tag="{x:Static c:CommandeMedia.VolumePlus}"/>
+        <ComboBoxItem Content="{l:T 'Baisser le volume'}" Tag="{x:Static c:CommandeMedia.VolumeMoins}"/>
+        <ComboBoxItem Content="{l:T 'Couper le son'}" Tag="{x:Static c:CommandeMedia.Muet}"/>
+      </ComboBox>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type c:EtapePause}">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock Text="{l:T 'Attendre'}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <TextBox Width="80" Text="{Binding Millisecondes, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T 'Durée en millisecondes'}"/>
+        <TextBlock Text="{l:T 'ms avant l\'action suivante'}" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{StaticResource Sourd}"/>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type c:EtapeProfil}">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock Text="{l:T 'Passer au profil'}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <ComboBox Width="200" ItemsSource="{Binding DataContext.Profils, RelativeSource={RelativeSource AncestorType=Window}}"
+                  DisplayMemberPath="Nom" SelectedValuePath="Id" SelectedValue="{Binding Profil}" AutomationProperties.Name="{l:T 'Profil'}"/>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type c:EtapeSilence}">
+      <TextBlock Text="{l:T 'Arrêter tous les sons en cours'}" VerticalAlignment="Center"/>
+    </DataTemplate>
+
+  </Window.Resources>
+
+  <Grid x:Name="Racine" Background="{StaticResource Fond}" MouseLeftButtonDown="CliquerAuDehors">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Profils et état du clavier -->
+    <Grid Margin="24,14,24,12">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Text="{l:T 'Profil'}" Foreground="{StaticResource Sourd}" VerticalAlignment="Center" Margin="2,0,12,0"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal">
+        <ListBox ItemsSource="{Binding Profils}" SelectedItem="{Binding ProfilActif}" ItemContainerStyle="{StaticResource Onglet}"
+                 Background="Transparent" BorderThickness="0" Padding="0" MaxWidth="640" AutomationProperties.Name="{l:T 'Profils'}"
+                 ScrollViewer.VerticalScrollBarVisibility="Disabled">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal" ToolTip="{Binding SuiviPar}" ToolTipService.IsEnabled="{Binding SuiviPar.Length}">
+                <TextBlock Text="&#xE7FC;" Style="{StaticResource Picto}" FontSize="13" Margin="0,1,7,0" Visibility="{Binding SuiviPar, Converter={StaticResource Visible}}"/>
+                <TextBlock Text="{Binding Nom}"/>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Style="{StaticResource Discret}" Click="NouveauProfil" ToolTip="{l:T 'Nouveau profil, ou en importer un'}" AutomationProperties.Name="{l:T 'Nouveau profil'}"><TextBlock Text="&#xE710;" Style="{StaticResource Picto}"/></Button>
+        <Button Style="{StaticResource Discret}" Click="MenuProfil" ToolTip="{l:T 'Renommer, lier à un jeu, dupliquer, exporter ou supprimer ce profil'}" AutomationProperties.Name="{l:T 'Gérer ce profil'}"><TextBlock Text="&#xE712;" Style="{StaticResource Picto}"/></Button>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal">
+      <Button Click="InstallerMaj" Padding="14,8" Margin="0,0,8,0" Visibility="{Binding Maj.Prete, Converter={StaticResource Visible}}" ToolTip="{Binding Maj.Prete, Converter={StaticResource VersionPrete}}" ToolTipService.ShowOnDisabled="True" Content="{l:T 'Mettre à jour'}"/>
+      <Button Style="{StaticResource Discret}" Background="{StaticResource Plateau}" Padding="14,8" Click="MenuClaviers" ToolTip="{l:T 'Changer de clavier ou en ajouter un. Appuyer sur une touche d\'un autre clavier suffit aussi.'}">
+        <StackPanel Orientation="Horizontal">
+          <Ellipse Width="9" Height="9" Margin="0,1,10,0" VerticalAlignment="Center">
+            <Ellipse.Style>
+              <Style TargetType="Ellipse">
+                <Setter Property="Fill" Value="#5B626C"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Voyant}" Value="{x:Static l:Voyant.Reserve}"><Setter Property="Fill" Value="{StaticResource Vert}"/></DataTrigger>
+                  <DataTrigger Binding="{Binding Voyant}" Value="{x:Static l:Voyant.Essai}"><Setter Property="Fill" Value="{StaticResource Lampe}"/></DataTrigger>
+                  <DataTrigger Binding="{Binding Voyant}" Value="{x:Static l:Voyant.Alerte}"><Setter Property="Fill" Value="{StaticResource Rouge}"/></DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Ellipse.Style>
+          </Ellipse>
+          <TextBlock Text="{Binding NomClavier}" Foreground="{StaticResource Texte}" MaxWidth="150" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" Visibility="{Binding NomClavier, Converter={StaticResource Visible}}"/>
+          <TextBlock Text="{Binding EtatClavier}"/>
+          <TextBlock Text="&#xE70D;" Style="{StaticResource Picto}" FontSize="10" Margin="12,0,0,0"/>
+        </StackPanel>
+      </Button>
+      <Button Style="{StaticResource Discret}" Background="{StaticResource Plateau}" Padding="11,8" Margin="6,0,0,0" Click="OuvrirClavier" ToolTip="{l:T 'Réserver ou rendre le clavier, et réglages'}" AutomationProperties.Name="{l:T 'Clavier et réglages'}"><TextBlock Text="&#xE713;" Style="{StaticResource Picto}"/></Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- Le clavier -->
+    <Viewbox Grid.Row="1" Margin="24,0,24,16" Stretch="Uniform" MaxWidth="1600">
+      <Border Background="{StaticResource Plateau}" CornerRadius="20" Padding="28,26,28,30" BorderBrush="#2A2E34" BorderThickness="1">
+        <ItemsControl x:Name="Clavier" ItemsSource="{Binding Touches}" Width="{Binding Plan.Largeur}" Height="{Binding Plan.Hauteur}" AutomationProperties.Name="{l:T 'Touches du clavier'}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemContainerStyle>
+            <Style TargetType="ContentPresenter">
+              <Setter Property="Canvas.Left" Value="{Binding X}"/>
+              <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+            </Style>
+          </ItemsControl.ItemContainerStyle>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Style="{StaticResource Touche}" Click="ChoisirTouche" IsEnabled="{Binding Active}" ToolTip="{Binding Infobulle}"
+                      ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="500" AutomationProperties.Name="{Binding Infobulle}"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </Viewbox>
+
+    <!-- Vérification des touches -->
+    <Border Grid.Row="2" Background="#191B1F" BorderBrush="{StaticResource Filet}" BorderThickness="0,1,0,0" Visibility="{Binding Verification, Converter={StaticResource Visible}}">
+      <Grid Margin="24,16,24,16">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="150"/><ColumnDefinition/><ColumnDefinition Width="230"/><ColumnDefinition Width="190"/></Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Text="{l:T 'Touches vérifiées'}" Foreground="{StaticResource Sourd}"/>
+          <TextBlock Text="{Binding Verification.Compte}" FontFamily="{StaticResource Gravure}" FontSize="30" Foreground="{StaticResource Vert}" Margin="0,4,0,0"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Margin="18,0,26,0">
+          <TextBlock Text="{Binding Verification.Consigne}" Style="{StaticResource Titre}"/>
+          <TextBlock Text="{Binding Verification.Avis}" Style="{StaticResource Corps}" Margin="0,5,0,0"/>
+          <Button Click="NommerAjoutee" Focusable="False" HorizontalAlignment="Left" Margin="0,8,0,0" Background="{StaticResource Lampe}" Foreground="#16181B"
+                  Content="{l:T 'Touche imprévue détectée : dire laquelle c\'est…'}" Visibility="{Binding ANommer, Converter={StaticResource Visible}}"/>
+        </StackPanel>
+        <Grid Grid.Column="2">
+          <Grid.Resources><Style TargetType="TextBlock"><Setter Property="Margin" Value="0,0,8,6"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style></Grid.Resources>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="104"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock Text="{l:T 'Dernière'}" Foreground="{StaticResource Sourd}"/>
+          <TextBlock Grid.Column="1" Text="{Binding Verification.Derniere}" ToolTip="{Binding Verification.Derniere}"/>
+          <TextBlock Grid.Row="1" Text="{l:T 'Ensemble'}" ToolTip="{l:T 'Nombre de touches reçues en même temps'}" Foreground="{StaticResource Sourd}"/>
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Verification.Ensemble}"/>
+          <TextBlock Grid.Row="2" Text="{l:T 'Avec Fn'}" Foreground="{StaticResource Sourd}"/>
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Verification.AvecFn}" ToolTip="{Binding Verification.AvecFn}"/>
+          <TextBlock Grid.Row="3" Text="{l:T 'Ajoutées'}" ToolTip="{l:T 'Touches que le plan ne prévoyait pas'}" Foreground="{StaticResource Sourd}"/>
+          <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Verification.Ajoutees}" ToolTip="{Binding Verification.Ajoutees}"/>
+        </Grid>
+        <StackPanel Grid.Column="3">
+          <Button Click="FinirVerification" Focusable="False" HorizontalAlignment="Stretch" Height="34" Margin="0,0,0,7" Content="{Binding Verification.LibelleFinir}">
+            <Button.Style>
+              <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Style.Triggers><DataTrigger Binding="{Binding Verification.Terminee}" Value="True"><Setter Property="Background" Value="{StaticResource Lampe}"/><Setter Property="Foreground" Value="#16181B"/></DataTrigger></Style.Triggers>
+              </Style>
+            </Button.Style>
+          </Button>
+          <Button Click="PasserTouche" Focusable="False" HorizontalAlignment="Stretch" Height="34" Margin="0,0,0,7" Content="{Binding Verification.LibellePasser}" IsEnabled="{Binding Verification.EnCours, FallbackValue=False}"
+                  ToolTip="{l:T 'Pour une touche absente ou cassée'}"/>
+          <StackPanel Orientation="Horizontal" Margin="-8,0,0,0">
+            <Button Click="PasserLeReste" Focusable="False" Style="{StaticResource Discret}" Content="{l:T 'Tout passer'}" ToolTip="{l:T 'Passer toutes les touches restantes'}" IsEnabled="{Binding Verification.EnCours, FallbackValue=False}"/>
+            <Button Click="CopierReleve" Focusable="False" Style="{StaticResource Discret}" Content="{l:T 'Copier le relevé'}"/>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Dernier événement -->
+    <Border Grid.Row="3" Background="{StaticResource Fond}" BorderBrush="{StaticResource Filet}" BorderThickness="0,1,0,0" Padding="24,0" Height="36">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock Text="{Binding MessageTouche}" FontFamily="{StaticResource Gravure}" Foreground="{StaticResource Lampe}" Margin="0,0,10,0" Visibility="{Binding MessageTouche, Converter={StaticResource Visible}}"/>
+        <TextBlock Text="{l:T 'Cliquez une touche pour lui donner une action.'}" Foreground="{StaticResource Sourd}" Visibility="{Binding Message, Converter={StaticResource Visible}, ConverterParameter=non}"/>
+        <TextBlock Text="{Binding Message}" TextTrimming="CharacterEllipsis" MaxWidth="1000">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Setter Property="Foreground" Value="{StaticResource Sourd}"/>
+              <Style.Triggers><DataTrigger Binding="{Binding MessageErreur}" Value="True"><Setter Property="Foreground" Value="{StaticResource Rouge}"/></DataTrigger></Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+      </StackPanel>
+    </Border>
+
+    <!-- La bulle de réglage, posée à côté de la touche par le code -->
+    <Canvas Grid.RowSpan="4">
+      <Border x:Name="Bulle" Width="456" Background="#212429" BorderBrush="#454B55" BorderThickness="1" CornerRadius="14" Padding="16,14,16,12"
+              MouseLeftButtonDown="CliquerDansLaBulle" SizeChanged="BulleChange" Visibility="{Binding Selection, Converter={StaticResource Visible}}">
+        <Border.Effect><DropShadowEffect BlurRadius="34" ShadowDepth="8" Direction="270" Opacity=".6" Color="Black"/></Border.Effect>
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Button Click="ChangerEtiquette" Background="#2A2E34" BorderBrush="{StaticResource Lampe}" BorderThickness="1" Padding="10,0" MinWidth="36" Height="32" VerticalAlignment="Center"
+                    ToolTip="{l:T 'Changer ce qui est écrit sur cette touche'}" AutomationProperties.Name="{l:T 'Changer l\'étiquette de la touche'}">
+              <TextBlock Text="{Binding Selection.Legende}" FontFamily="{StaticResource Gravure}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Button>
+            <Grid Grid.Column="1" Margin="10,0,6,0">
+              <TextBox Text="{Binding Edition.Nom, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" AutomationProperties.Name="{l:T 'Nom de la touche'}"/>
+              <TextBlock Text="{l:T 'Nom de la touche'}" Style="{StaticResource Invite}" Visibility="{Binding Edition.Nom, Converter={StaticResource Visible}, ConverterParameter=non}"/>
+            </Grid>
+            <Button Grid.Column="2" Style="{StaticResource Discret}" Click="FermerBulle" Padding="8" ToolTip="{l:T 'Fermer (Échap)'}" AutomationProperties.Name="{l:T 'Fermer'}"><TextBlock Text="&#xE711;" Style="{StaticResource Picto}" FontSize="12"/></Button>
+          </Grid>
+
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+            <Button x:Name="BoutonIcone" Click="OuvrirIcones" Width="36" Height="32" Padding="0" ToolTip="{l:T 'Choisir une icône'}" AutomationProperties.Name="{l:T 'Choisir une icône'}">
+              <Grid>
+                <TextBlock Text="{Binding Selection.Icone}" Style="{StaticResource Picto}" FontSize="16"/>
+                <TextBlock Text="&#xE790;" Style="{StaticResource Picto}" FontSize="15" Foreground="#6C737E" Visibility="{Binding Selection.Icone, Converter={StaticResource Visible}, ConverterParameter=non}"/>
+              </Grid>
+            </Button>
+            <Popup x:Name="PopupIcones" PlacementTarget="{Binding ElementName=BoutonIcone}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+              <Border Background="{StaticResource Carte}" BorderBrush="#454B55" BorderThickness="1" CornerRadius="10" Padding="8" Margin="8">
+                <StackPanel>
+                  <ItemsControl ItemsSource="{x:Static l:Icones.Toutes}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="12"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate><Button Style="{StaticResource Discret}" Click="PrendreIcone" Width="36" Height="36" Padding="0"><TextBlock Text="{Binding}" Style="{StaticResource Picto}" FontSize="16"/></Button></DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Button Content="{l:T 'Icône automatique, selon l\'action'}" Click="IconeAuto" Style="{StaticResource Discret}" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                </StackPanel>
+              </Border>
+            </Popup>
+            <ListBox ItemsSource="{x:Static l:Teinte.Toutes}" SelectedValuePath="Hexa" SelectedValue="{Binding Edition.Couleur}" VerticalAlignment="Center"
+                     Background="Transparent" BorderThickness="0" Padding="0" Margin="12,0,0,0" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{l:T 'Couleur'}">
+              <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                  <Setter Property="ToolTip" Value="{Binding Nom}"/>
+                  <Setter Property="AutomationProperties.Name" Value="{Binding Nom}"/>
+                  <Setter Property="Template">
+                    <Setter.Value>
+                      <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="A" CornerRadius="9" BorderThickness="2" BorderBrush="Transparent" Padding="2">
+                          <Border Width="24" Height="22" CornerRadius="5" Background="{Binding Pinceau}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="A" Property="BorderBrush" Value="#4A515B"/></Trigger>
+                          <Trigger Property="IsSelected" Value="True"><Setter TargetName="A" Property="BorderBrush" Value="{StaticResource Lampe}"/></Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Setter.Value>
+                  </Setter>
+                </Style>
+              </ListBox.ItemContainerStyle>
+            </ListBox>
+          </StackPanel>
+
+          <Grid Grid.Row="2" Margin="0,14,0,8" MinHeight="30">
+            <TextBlock Text="{l:T 'Quand on enfonce la touche'}" FontFamily="{StaticResource Gravure}" FontSize="16" VerticalAlignment="Center"/>
+            <Button Click="MenuAjouter" Style="{StaticResource Discret}" HorizontalAlignment="Right" Foreground="{StaticResource Lampe}" Margin="0,0,-8,0"
+                    Visibility="{Binding SansEtape, Converter={StaticResource Visible}, ConverterParameter=non}" Content="{l:T 'Ajouter une action'}"/>
+          </Grid>
+
+          <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+              <ItemsControl ItemsSource="{Binding Familles}" Margin="-3,0" Visibility="{Binding SansEtape, Converter={StaticResource Visible}}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Style="{StaticResource Discret}" Background="#2A2E34" Foreground="{StaticResource Texte}" Click="AjouterEtape" Height="44" Margin="3" Padding="12,0" ToolTip="{Binding Aide}">
+                      <StackPanel Orientation="Horizontal" Width="176">
+                        <TextBlock Text="{Binding Icone}" Style="{StaticResource Picto}" FontSize="16" Foreground="{StaticResource Lampe}" Margin="0,0,11,0"/>
+                        <TextBlock Text="{Binding Titre}" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Style="{StaticResource Discret}" Click="OuvrirCatalogue" ToolTip="{l:T 'Le preset d\'un logiciel apporte toutes ses commandes'}" HorizontalAlignment="Left" Margin="0,6,0,0" Content="{l:T 'Commandes d\'un logiciel ou d\'un jeu…'}"
+                      Visibility="{Binding SansEtape, Converter={StaticResource Visible}}"/>
+              <Button Style="{StaticResource Discret}" Click="OuvrirExtensions" ToolTip="{l:T 'Agir dans une application même quand elle n\'est pas devant'}" HorizontalAlignment="Left" Content="{l:T 'Relier une application : OBS, Sillon…'}"
+                      Visibility="{Binding SansEtape, Converter={StaticResource Visible}}"/>
+              <ItemsControl ItemsSource="{Binding Edition.Etapes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Background="#2A2E34" CornerRadius="8" Padding="12,6,12,11" Margin="0,0,0,6">
+                      <StackPanel>
+                        <Grid Margin="0,0,-8,4">
+                          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Converter={StaticResource IconeEtape}}" Style="{StaticResource Picto}" FontSize="14" Foreground="{StaticResource Lampe}" Margin="0,0,9,0"/>
+                            <TextBlock Text="{Binding Converter={StaticResource TitreEtape}}" Foreground="{StaticResource Sourd}"/>
+                          </StackPanel>
+                          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource Discret}" Click="MonterEtape" ToolTip="{l:T 'Monter'}" AutomationProperties.Name="{l:T 'Monter cette action'}" Padding="6"><TextBlock Text="&#xE70E;" Style="{StaticResource Picto}" FontSize="11"/></Button>
+                            <Button Style="{StaticResource Discret}" Click="DescendreEtape" ToolTip="{l:T 'Descendre'}" AutomationProperties.Name="{l:T 'Descendre cette action'}" Padding="6"><TextBlock Text="&#xE70D;" Style="{StaticResource Picto}" FontSize="11"/></Button>
+                            <Button Style="{StaticResource Discret}" Click="RetirerEtape" ToolTip="{l:T 'Retirer'}" AutomationProperties.Name="{l:T 'Retirer cette action'}" Padding="6"><TextBlock Text="&#xE711;" Style="{StaticResource Picto}" FontSize="11"/></Button>
+                          </StackPanel>
+                        </Grid>
+                        <ContentPresenter Content="{Binding}"/>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+
+          <Grid Grid.Row="4" Margin="0,10,0,0">
+            <StackPanel Orientation="Horizontal">
+              <Button Content="{l:T 'Essayer'}" Click="Essayer" Style="{DynamicResource AccentButtonStyle}" Width="96" Height="32" Margin="0,0,6,0"
+                      IsEnabled="{Binding SansEtape, Converter={x:Static l:Inverse.Seul}}"/>
+              <Button Content="{l:T 'Dans 3 s'}" Click="EssayerPlusTard" Style="{StaticResource Discret}" IsEnabled="{Binding SansEtape, Converter={x:Static l:Inverse.Seul}}"
+                      ToolTip="{l:T 'Le temps d\'aller dans une autre fenêtre, par exemple pour que Voicemod enregistre le raccourci'}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,-8,0">
+              <Button Click="Copier" Style="{StaticResource Discret}" Content="{l:T 'Copier'}" ToolTip="Ctrl + C"/>
+              <Button Click="Coller" Style="{StaticResource Discret}" Content="{l:T 'Coller'}" ToolTip="Ctrl + V" IsEnabled="{Binding PeutColler}"/>
+              <Button Click="Vider" Style="{StaticResource Discret}" Content="{l:T 'Vider'}" ToolTip="{l:T 'Ctrl + Z pour revenir'}"/>
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+    </Canvas>
+  </Grid>
+</Window>
