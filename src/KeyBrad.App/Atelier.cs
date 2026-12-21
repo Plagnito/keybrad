@@ -67,7 +67,7 @@ public sealed class ToucheVue(TouchePhysique p) : Observable
 public enum Voyant { Eteint, Essai, Reserve, Alerte }
 
 /// <summary>Relie réglages, moteur, claviers et interface.</summary>
-public sealed class Atelier : Observable, IDisposable
+public sealed partial class Atelier : Observable, IDisposable
 {
     private readonly Stockage _stockage;
     private readonly DispatcherTimer _sauvegarde;
@@ -107,10 +107,11 @@ public sealed class Atelier : Observable, IDisposable
         _profil = Profils.First(p => p.Id == Reglages.ProfilActif);
         DessinerPlan();
         Mixeur.Sortie = Reglages.SortieAudio;
+        _sonsPlanche = new MixeurPlanche(Mixeur);
 
         AccorderExtensions();
         var tenues = new TouchesTenues(new SortieWindows(), materiel ? Gardien.NomPartage(Environment.ProcessId) : null);
-        Moteur = new Moteur(tenues, Mixeur, new LanceurWindows()) { Extensions = Pont };
+        Moteur = new Moteur(tenues, _sonsPlanche, new LanceurWindows()) { Extensions = new PontAvecLocales(Pont, IdPlanche, CommandePlanche) };
         Moteur.Trace += t => _ui.BeginInvoke(() => Dire(t.Touche, t.Texte, t.Erreur));
         Moteur.ProfilDemande += id => _ui.BeginInvoke(() => MettreEnService(id));
 
@@ -249,6 +250,7 @@ public sealed class Atelier : Observable, IDisposable
         _choix.Clear();
         Signaler(nameof(ExtensionsActives));
         Signaler(nameof(Familles));
+        AccorderPlanche();
     }
 
     /// <param name="secret">null : garder celui d'avant.</param>
@@ -262,9 +264,11 @@ public sealed class Atelier : Observable, IDisposable
         await Pont.Arreter(x.Id);
     }
 
-    public IReadOnlyList<string> ChoixConnus(EtapeExtension e) => _choix.GetValueOrDefault(e.Extension + "|" + e.Commande, []);
+    public IReadOnlyList<string> ChoixConnus(EtapeExtension e) => SonsDesProfils.Joue(e) ? Planche.Noms() : _choix.GetValueOrDefault(e.Extension + "|" + e.Commande, []);
     public async Task<IReadOnlyList<string>> Choix(EtapeExtension e)
     {
+        // Les sons de la soundboard sont ici même : rien à demander.
+        if (SonsDesProfils.Joue(e)) return Planche.Noms();
         var cle = e.Extension + "|" + e.Commande;
         return _choix[cle] = await Pont.Choix(e.Extension, e.Commande);
     }
@@ -755,6 +759,7 @@ public sealed class Atelier : Observable, IDisposable
         var t = Touches.First(x => x.Id == p.Id);
         t.Enfoncee = enfonce;
         if (!enfonce) { Moteur.Relacher(t.Id); return; }
+        if (RecevoirPlanche(t)) return;
         if (Devant && !Reglages.AgirDevant)
         {
             if (Selection != t) Selection = t;
@@ -913,6 +918,7 @@ public sealed class Atelier : Observable, IDisposable
     {
         var v = Variante;
         foreach (var t in Touches) t.Legende = Fiche.Etiquettes.GetValueOrDefault(t.Id) ?? Disposition.Legende(t.Id, v);
+        LegendesPlanche();
         Signaler(nameof(ANommer));
     }
 
@@ -982,6 +988,7 @@ public sealed class Atelier : Observable, IDisposable
         _raw?.Dispose();
         foreach (var s in _sources.Values) s.Dispose();
         Moteur.Dispose();
+        FermerPlanche();
         Pont.Dispose();
         _gardien?.Dispose(); // il s'arrête seul dès que ce processus se termine
     }

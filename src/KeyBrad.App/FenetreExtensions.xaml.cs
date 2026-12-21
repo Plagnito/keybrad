@@ -38,6 +38,7 @@ public partial class FenetreExtensions : Window
         // Sans mot de passe, le port prend sa place.
         BlocSecret.Visibility = NoteSecret.Visibility = x.MotDePasse ? Visibility.Visible : Visibility.Collapsed;
         System.Windows.Controls.Grid.SetColumn(BlocPort, x.MotDePasse ? 2 : 0);
+        BlocPort.Visibility = x.Locale ? Visibility.Collapsed : Visibility.Visible;
         Secret.Clear();
         Resultat.Visibility = Visibility.Collapsed;
         Port.Text = (Reglage is { Port: > 0 } r ? r.Port : _x.Port).ToString();
@@ -50,7 +51,7 @@ public partial class FenetreExtensions : Window
     private void Montrer()
     {
         EtatActive.Visibility = BoutonCouper.Visibility = Active ? Visibility.Visible : Visibility.Collapsed;
-        BoutonActiver.Content = Active ? Tr("Essayer la connexion") : Tr("Activer");
+        BoutonActiver.Content = !Active ? Tr("Activer") : _x.Locale ? Tr("Vérifier") : Tr("Essayer la connexion");
         TitreSecret.Text = Reglage is { Secret: not "" } ? Tr("Mot de passe (déjà enregistré, à réécrire pour le changer)") : Tr("Mot de passe du serveur");
         Rafraichir(this, new());
     }
@@ -58,7 +59,7 @@ public partial class FenetreExtensions : Window
     private void Rafraichir(object s, RoutedEventArgs e)
     {
         if (BoutonActiver is null || BoutonCouper is null) return;
-        BoutonActiver.IsEnabled = !_occupe && int.TryParse(Port.Text, out var p) && p is > 0 and < 65536;
+        BoutonActiver.IsEnabled = !_occupe && (_x.Locale || int.TryParse(Port.Text, out var p) && p is > 0 and < 65536);
         BoutonCouper.IsEnabled = Choix.IsEnabled = !_occupe;
     }
 
@@ -71,9 +72,16 @@ public partial class FenetreExtensions : Window
     private async void Activer(object s, RoutedEventArgs e)
     {
         _occupe = true;
-        await _atelier.RegleExtension(_x, true, int.Parse(Port.Text), Secret.Password == "" ? null : Secret.Password);
+        await _atelier.RegleExtension(_x, true, _x.Locale ? 0 : int.Parse(Port.Text), Secret.Password == "" ? null : Secret.Password);
         Secret.Clear();
         Montrer();
+        if (_x.Locale)
+        {
+            Dire(_atelier.EtatPlanche() + "\n" + Tr("Le bouton « Soundboard » est maintenant en haut de la fenêtre de KeyBrad."), _atelier.CableAbsent);
+            _occupe = false;
+            Montrer();
+            return;
+        }
         Dire(Tr("Connexion…"), false);
         try { Dire(await _atelier.Pont.Etat(_x.Id) + TrF($".\nSes commandes sont maintenant dans les actions d'une touche, sous « {_x.Nom} »."), false); }
         catch (ExtensionEnEchec ex) { Dire(Tr("Activée, mais pas encore reliée : ") + ex.Message + ".", true); }

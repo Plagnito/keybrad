@@ -221,6 +221,10 @@
         <Button Style="{StaticResource Discret}" Click="MenuProfil" ToolTip="{l:T 'Renommer, lier à un jeu, dupliquer, exporter ou supprimer ce profil'}" AutomationProperties.Name="{l:T 'Gérer ce profil'}"><TextBlock Text="&#xE712;" Style="{StaticResource Picto}"/></Button>
       </StackPanel>
       <StackPanel Grid.Column="2" Orientation="Horizontal">
+      <ToggleButton IsChecked="{Binding ModePlanche}" Style="{StaticResource Bascule}" Height="34" Margin="0,0,8,0" Visibility="{Binding PlancheActive, Converter={StaticResource Visible}}"
+                    ToolTip="{l:T 'Passer du clavier à la soundboard, ou l\'inverse'}" AutomationProperties.Name="{l:T 'Soundboard'}">
+        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7F5;" Style="{StaticResource Picto}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" Margin="0,0,8,0"/><TextBlock Text="{l:T 'Soundboard'}"/></StackPanel>
+      </ToggleButton>
       <Button Click="InstallerMaj" Padding="14,8" Margin="0,0,8,0" Visibility="{Binding Maj.Prete, Converter={StaticResource Visible}}" ToolTip="{Binding Maj.Prete, Converter={StaticResource VersionPrete}}" ToolTipService.ShowOnDisabled="True" Content="{l:T 'Mettre à jour'}"/>
       <Button Style="{StaticResource Discret}" Background="{StaticResource Plateau}" Padding="14,8" Click="MenuClaviers" ToolTip="{l:T 'Changer de clavier ou en ajouter un. Appuyer sur une touche d\'un autre clavier suffit aussi.'}">
         <StackPanel Orientation="Horizontal">
@@ -245,8 +249,110 @@
       </StackPanel>
     </Grid>
 
+    <!-- La soundboard, à la place du clavier -->
+    <Grid Grid.Row="1" Margin="24,0,24,12" Background="Transparent" AllowDrop="True" DragOver="SurvolerSons" Drop="DeposerSons"
+          Visibility="{Binding ModePlanche, Converter={StaticResource Visible}}">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <Border Background="{StaticResource Plateau}" CornerRadius="12" Padding="18,14" BorderBrush="#2A2E34" BorderThickness="1">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel>
+            <DockPanel>
+              <Ellipse Width="9" Height="9" Margin="0,5,10,0" VerticalAlignment="Top">
+                <Ellipse.Style>
+                  <Style TargetType="Ellipse">
+                    <Setter Property="Fill" Value="{StaticResource Lampe}"/>
+                    <Style.Triggers><DataTrigger Binding="{Binding MicroEnService}" Value="True"><Setter Property="Fill" Value="{StaticResource Vert}"/></DataTrigger></Style.Triggers>
+                  </Style>
+                </Ellipse.Style>
+              </Ellipse>
+              <TextBlock Text="{Binding EtatMicro}" TextWrapping="Wrap" LineHeight="19"/>
+            </DockPanel>
+            <WrapPanel Margin="0,12,0,0">
+              <TextBlock Text="{l:T 'Micro'}" Foreground="{StaticResource Sourd}" VerticalAlignment="Center" Margin="0,0,8,6"/>
+              <ComboBox ItemsSource="{Binding Micros}" SelectedItem="{Binding MicroChoisi}" Width="230" Margin="0,0,18,6" AutomationProperties.Name="{l:T 'Micro'}"/>
+              <TextBlock Text="{l:T 'Vers'}" Foreground="{StaticResource Sourd}" VerticalAlignment="Center" Margin="0,0,8,6"/>
+              <ComboBox ItemsSource="{Binding Cables}" SelectedItem="{Binding CableChoisi}" Width="230" Margin="0,0,18,6" AutomationProperties.Name="{l:T 'Sortie qui sert de micro aux autres'}"
+                        ToolTip="{l:T 'Sortie qui sert de micro aux autres : en général « CABLE Input »'}"/>
+              <ToggleButton IsChecked="{Binding MicroCoupe}" Style="{StaticResource Bascule}" Margin="0,0,0,6" Content="{l:T 'Couper ma voix'}"/>
+            </WrapPanel>
+            <WrapPanel Margin="0,4,0,0">
+              <TextBlock Text="{l:T 'Ma voix'}" Foreground="{StaticResource Sourd}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <Slider Minimum="0" Maximum="100" Value="{Binding VolumeMicro}" Width="140" VerticalAlignment="Center" Margin="0,0,18,0" AutomationProperties.Name="{l:T 'Volume de ma voix'}"/>
+              <TextBlock Text="{l:T 'Les sons, pour les autres'}" Foreground="{StaticResource Sourd}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <Slider Minimum="0" Maximum="100" Value="{Binding VolumeSons}" Width="140" VerticalAlignment="Center" Margin="0,0,18,0" AutomationProperties.Name="{l:T 'Volume des sons pour les autres'}"/>
+              <CheckBox IsChecked="{Binding EcouterSons}" Content="{l:T 'Les entendre aussi dans mon casque'}" VerticalAlignment="Center"/>
+            </WrapPanel>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Top" Visibility="{Binding CableAbsent, Converter={StaticResource Visible}}">
+            <Button Click="InstallerCable" Content="{l:T 'Installer VB-CABLE'}" Padding="16,8" Style="{DynamicResource AccentButtonStyle}"/>
+            <Button Click="OuvrirSiteCable" Content="{l:T 'Son site'}" Style="{StaticResource Discret}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <DockPanel Grid.Row="1" Margin="0,14,0,12">
+        <Button Click="AjouterSons" Padding="14,7" Margin="0,0,8,0">
+          <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Picto}" Margin="0,0,8,0"/><TextBlock Text="{l:T 'Ajouter des sons'}"/></StackPanel>
+        </Button>
+        <Button Click="ImporterVoicemod" Content="{l:T 'Importer depuis Voicemod'}" Padding="14,7" Margin="0,0,8,0"/>
+        <Button Click="ArreterSons" Padding="14,7">
+          <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE71A;" Style="{StaticResource Picto}" Margin="0,0,8,0"/><TextBlock Text="{l:T 'Tout arrêter'}"/></StackPanel>
+        </Button>
+        <TextBlock Text="{l:T 'Clic : écouter. Clic droit : touche, nom, volume. Glissez des fichiers ici pour les ajouter.'}" Foreground="{StaticResource Sourd}"
+                   VerticalAlignment="Center" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Margin="16,0,0,0"/>
+      </DockPanel>
+      <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+        <Grid>
+          <TextBlock Text="{l:T 'Aucun son pour l\'instant. Ajoutez des fichiers audio, glissez-les ici, ou importez ceux de Voicemod.'}" Foreground="{StaticResource Sourd}"
+                     HorizontalAlignment="Center" Margin="0,60,0,0" Visibility="{Binding Planche.Sons.Count, Converter={StaticResource Visible}, ConverterParameter=non}"/>
+          <ItemsControl ItemsSource="{Binding Planche.Sons}" AutomationProperties.Name="{l:T 'Sons'}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border x:Name="Tuile" Width="176" Height="100" Margin="0,0,12,12" CornerRadius="12" Background="{StaticResource Carte}" BorderBrush="#343A42" BorderThickness="1"
+                        Padding="14,12" Cursor="Hand" MouseLeftButtonUp="JouerTuile" ToolTip="{Binding Nom}">
+                  <Border.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="{l:T 'Choisir sa touche…'}" Click="ToucheDuSon"/>
+                      <MenuItem Header="{l:T 'Retirer sa touche'}" Click="RetirerToucheDuSon" IsEnabled="{Binding SansTouche, Converter={x:Static l:Inverse.Seul}}"/>
+                      <MenuItem Header="{l:T 'Renommer…'}" Click="RenommerSon"/>
+                      <MenuItem StaysOpenOnClick="True">
+                        <MenuItem.Header>
+                          <DockPanel><TextBlock Text="{l:T 'Volume'}" Margin="0,0,10,0" VerticalAlignment="Center"/><Slider Minimum="0" Maximum="100" Width="130" Value="{Binding Volume}" AutomationProperties.Name="{l:T 'Volume'}"/></DockPanel>
+                        </MenuItem.Header>
+                      </MenuItem>
+                      <Separator/>
+                      <MenuItem Header="{l:T 'Supprimer'}" Click="SupprimerSon"/>
+                    </ContextMenu>
+                  </Border.ContextMenu>
+                  <Grid>
+                    <TextBlock Text="{Binding Nom}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="40" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Top"/>
+                    <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" CornerRadius="5" Padding="8,2" Background="#33383F" MinWidth="28">
+                      <TextBlock FontFamily="{StaticResource Gravure}" HorizontalAlignment="Center">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock">
+                            <Setter Property="Text" Value="{Binding Legende}"/>
+                            <Setter Property="Foreground" Value="{StaticResource Lampe}"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding SansTouche}" Value="True"><Setter Property="Text" Value="{l:T 'sans touche'}"/><Setter Property="Foreground" Value="{StaticResource Sourd}"/></DataTrigger></Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                    </Border>
+                    <TextBlock Text="&#xE768;" Style="{StaticResource Picto}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Foreground="{StaticResource Sourd}"/>
+                  </Grid>
+                </Border>
+                <DataTemplate.Triggers>
+                  <Trigger SourceName="Tuile" Property="IsMouseOver" Value="True"><Setter TargetName="Tuile" Property="Background" Value="#2C3137"/></Trigger>
+                </DataTemplate.Triggers>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+      </ScrollViewer>
+    </Grid>
+
     <!-- Le clavier -->
-    <Viewbox Grid.Row="1" Margin="24,0,24,16" Stretch="Uniform" MaxWidth="1600">
+    <Viewbox Grid.Row="1" Margin="24,0,24,16" Stretch="Uniform" MaxWidth="1600" Visibility="{Binding ModePlanche, Converter={StaticResource Visible}, ConverterParameter=non}">
       <Border Background="{StaticResource Plateau}" CornerRadius="20" Padding="28,26,28,30" BorderBrush="#2A2E34" BorderThickness="1">
         <ItemsControl x:Name="Clavier" ItemsSource="{Binding Touches}" Width="{Binding Plan.Largeur}" Height="{Binding Plan.Hauteur}" AutomationProperties.Name="{l:T 'Touches du clavier'}">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas/></ItemsPanelTemplate></ItemsControl.ItemsPanel>

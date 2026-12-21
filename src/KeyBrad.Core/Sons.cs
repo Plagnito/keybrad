@@ -53,6 +53,7 @@ public static unsafe partial class Decodeur
 
     public static SonDecode Lire(string fichier)
     {
+        if (Ogg.Format(fichier) is { } ogg) return Ogg.Lire(fichier, ogg);
         Verifier(Demarrage.Value);
         nint lecteur = 0, voulu = 0, obtenu = 0;
         try
@@ -136,7 +137,7 @@ public sealed partial class MixeurWindows : IMixeur
         throw new InvalidOperationException(TrF($"sortie audio « {Sortie} » absente"));
     }
 
-    private SonDecode Charger(string fichier)
+    public SonDecode Charger(string fichier)
     {
         var date = File.GetLastWriteTimeUtc(fichier);
         if (_cache.TryGetValue(fichier, out var c) && c.Modifie == date) return c.Son;
@@ -273,6 +274,54 @@ public sealed partial class MixeurWindows : IMixeur
                 signal.Dispose();
                 Finie?.Invoke();
             }
+        }
+    }
+}
+
+/// <summary>Ogg Vorbis et Ogg Opus, que Media Foundation ne lit pas sans une extension du Microsoft Store.</summary>
+public static class Ogg
+{
+    public enum Codec { Vorbis, Opus }
+
+    public static Codec? Format(string fichier)
+    {
+        var debut = new byte[256];
+        int n;
+        using (var s = File.OpenRead(fichier)) n = s.ReadAtLeast(debut, debut.Length, false);
+        var d = debut.AsSpan(0, n);
+        if (!d.StartsWith("OggS"u8)) return null;
+        return d.IndexOf("OpusHead"u8) >= 0 ? Codec.Opus : d.IndexOf("\u0001vorbis"u8) >= 0 ? Codec.Vorbis : null;
+    }
+
+    public static SonDecode Lire(string fichier, Codec codec)
+    {
+        var max = (long)Decodeur.DureeMax.TotalSeconds;
+        var sortie = new List<short>();
+        try
+        {
+            if (codec == Codec.Vorbis)
+            {
+                using var r = new NVorbis.VorbisReader(fichier);
+                var tampon = new float[r.Channels * 4096];
+                for (int n; (n = r.ReadSamples(tampon, 0, tampon.Length)) > 0;)
+                {
+                    for (var i = 0; i < n; i++) sortie.Add((short)Math.Clamp(tampon[i] * 32767f, short.MinValue, short.MaxValue));
+                    if (sortie.Count > max * r.SampleRate * r.Channels) throw new InvalidOperationException(Tr("son trop long"));
+                }
+                return new([.. sortie], r.Channels, r.SampleRate);
+            }
+            using var flux = File.OpenRead(fichier);
+            var lecteur = new Concentus.Oggfile.OpusOggReadStream(Concentus.OpusCodecFactory.CreateDecoder(48000, 2), flux);
+            while (lecteur.HasNextPacket)
+            {
+                if (lecteur.DecodeNextPacket() is { } paquet) sortie.AddRange(paquet);
+                if (sortie.Count > max * 48000 * 2) throw new InvalidOperationException(Tr("son trop long"));
+            }
+            return new([.. sortie], 2, 48000);
+        }
+        catch (Exception e) when (e is InvalidDataException or ArgumentException or IndexOutOfRangeException or NullReferenceException or EndOfStreamException)
+        {
+            throw new InvalidOperationException(Tr("fichier Ogg abîmé"));
         }
     }
 }

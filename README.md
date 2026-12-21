@@ -17,6 +17,7 @@
 - **Profiles**, which can follow the game or the program in front.
 - **Presets**: ready-made profiles for Discord, VLC, Euro Truck Simulator 2 and others.
 - **OBS Studio and Sillon**, controlled directly, even from behind a full-screen game.
+- **A soundboard**: one key, one sound, that your friends hear with your voice in Discord or in a game. You can import your Voicemod sounds. In a profile, any key can also play a soundboard sound: the key, "Soundboard", then the sound.
 - **Any keyboard shape**: press its keys one by one and KeyBrad draws it.
 
 ## What it changes on your computer
@@ -26,6 +27,7 @@ A program that reads a keyboard should tell you exactly what it does.
 - When you reserve a keyboard, KeyBrad gives its main keys to **WinUSB**, a Microsoft driver already in Windows. It installs no driver of its own and adds no certificate.
 - Administrator rights are requested only for that step, by a small separate program: [`src/KeyBrad.Pilote`](src/KeyBrad.Pilote).
 - It keeps no history of your keystrokes and sends none. It contacts only `plagnito.com`, for updates and for the preset catalogue when you open it.
+- The **Soundboard** extension, off by default, listens to your microphone while it is enabled and sends your voice and the sounds into **VB-CABLE**, a free virtual audio cable by VB-Audio. KeyBrad does not include it: on request, it downloads it from vb-audio.com and runs its installer only if VB-Audio signed it.
 - You can undo everything: in the app, from the Start menu, by uninstalling, or [by hand](RETOUR-EN-ARRIERE.md#give-the-keyboard-back-to-windows).
 
 The installer has no paid certificate, so Windows shows "Unknown publisher". Updates carry their own signature, which KeyBrad checks before opening them.
@@ -35,6 +37,7 @@ The installer has no paid certificate, so Windows shows "Unknown publisher". Upd
 - Keyboards that share a wireless receiver with a mouse, and Corsair keyboards, are refused.
 - Six keys at a time, besides Shift, Ctrl, Alt and Windows.
 - Anti-cheat systems may ignore simulated keys, or forbid them. Check the rules of your game.
+- The soundboard needs KeyBrad to stay open: when it closes, others no longer hear your voice through "CABLE Output". Sounds that Voicemod protects cannot be imported, and imported ones lose their names.
 - There is no American keyboard layout yet: letters are drawn as British QWERTY, German QWERTZ or French AZERTY.
 
 ## Building it

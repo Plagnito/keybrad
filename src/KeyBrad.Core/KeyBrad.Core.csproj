@@ -3,5 +3,9 @@
     <Using Include="KeyBrad.Core.Langue" Static="true" />
     <EmbeddedResource Include="en.json" LogicalName="en.json" />
     <InternalsVisibleTo Include="KeyBrad.Tests" />
+    <!-- Ogg Vorbis et Ogg Opus, que Windows ne décode pas toujours (sons de Voicemod). -->
+    <PackageReference Include="NVorbis" Version="0.10.5" />
+    <PackageReference Include="Concentus" Version="2.2.3" />
+    <PackageReference Include="Concentus.Oggfile" Version="1.0.7" />
   </ItemGroup>
 </Project>

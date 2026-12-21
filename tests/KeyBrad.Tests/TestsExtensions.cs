@@ -245,7 +245,8 @@ public class TestsExtensions
     {
         Assert.All(Extensions.Toutes, x =>
         {
-            Assert.NotNull(Program.Creer(x.Id));
+            // Une extension locale vit dans KeyBrad : aucun programme à part ne la connaît.
+            Assert.Equal(!x.Locale, Program.Creer(x.Id) is not null);
             Assert.NotEmpty(x.Acces);
             Assert.Equal(x.Commandes.Count, x.Commandes.Select(c => c.Id).Distinct().Count());
         });

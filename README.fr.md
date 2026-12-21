@@ -17,6 +17,7 @@
 - **Des profils**, qui peuvent suivre le jeu ou le logiciel au premier plan.
 - **Des presets** : des profils tout faits pour Discord, VLC, Euro Truck Simulator 2 et d'autres.
 - **OBS Studio et Sillon**, commandés directement, même derrière un jeu en plein écran.
+- **Une soundboard** : une touche, un son, que vos amis entendent avec votre voix dans Discord ou en jeu. Vos sons de Voicemod s'importent. Dans un profil, n'importe quelle touche peut aussi jouer un son de la soundboard : la touche, « Soundboard », puis le son.
 - **Toutes les formes de clavier** : appuyez sur ses touches une par une, et KeyBrad le dessine.
 
 ## Ce qu'il change sur votre ordinateur
@@ -26,6 +27,7 @@ Un programme qui lit un clavier doit dire exactement ce qu'il fait.
 - Quand vous réservez un clavier, KeyBrad confie ses touches principales à **WinUSB**, un pilote de Microsoft déjà présent dans Windows. Il n'installe aucun pilote à lui et n'ajoute aucun certificat.
 - Les droits administrateur ne sont demandés que pour cette étape, par un petit programme à part : [`src/KeyBrad.Pilote`](src/KeyBrad.Pilote).
 - Il ne garde aucun historique de vos frappes et n'en envoie aucune. Il ne contacte que `plagnito.com`, pour les mises à jour, et pour le catalogue de presets quand vous l'ouvrez.
+- L'extension **Soundboard**, coupée au départ, écoute votre micro tant qu'elle est activée et envoie votre voix et les sons dans **VB-CABLE**, un câble audio virtuel gratuit de VB-Audio. KeyBrad ne le contient pas : à votre demande, il le télécharge sur vb-audio.com et ne lance son installation que si VB-Audio l'a signée.
 - Tout se défait : dans l'application, depuis le menu Démarrer, en désinstallant, ou [à la main](RETOUR-EN-ARRIERE.md).
 
 L'installeur n'a pas de certificat payant, donc Windows affiche « éditeur inconnu ». Les mises à jour portent leur propre signature, que KeyBrad vérifie avant de les ouvrir.
@@ -35,6 +37,7 @@ L'installeur n'a pas de certificat payant, donc Windows affiche « éditeur inco
 - Les claviers qui partagent un récepteur sans fil avec une souris, et les Corsair, sont refusés.
 - Six touches à la fois, en plus de Maj, Ctrl, Alt et Windows.
 - Les protections anti-triche peuvent ignorer les touches simulées, ou les interdire. Lisez les règles de votre jeu.
+- La soundboard demande que KeyBrad reste ouvert : fermé, les autres n'entendent plus votre voix par « CABLE Output ». Les sons que Voicemod protège ne s'importent pas, et ceux qui s'importent perdent leur nom.
 - Il n'y a pas encore de clavier américain : les lettres sont dessinées en AZERTY français, QWERTZ allemand ou QWERTY britannique.
 
 ## Le compiler

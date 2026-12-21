@@ -377,6 +377,8 @@ public sealed class Reglages
     public string Langue { get; set; } = "";
     /// <summary>Faux dans un fichier d'avant la 0.19.</summary>
     public bool AvecExtensions { get; set; }
+    /// <summary>La soundboard, quand son extension est active.</summary>
+    public ReglagePlanche Planche { get; set; } = new();
 
     // ---------- Raccourcis vers la fiche en service ----------
 
@@ -439,6 +441,7 @@ public sealed class Reglages
         if (!AvecExtensions && (EuroTruck == true || Claviers.Values.SelectMany(f => f.Profils).Any(p => p.AvecJeu))) EuroTruck = true;
         else if (EuroTruck == false) EuroTruck = null;
         AvecExtensions = true;
+        Planche = (Planche ?? new()).Reparer();
         Version = VersionActuelle;
         return this;
     }

@@ -87,12 +87,14 @@ public partial class MainWindow : Window
 
     // ---------- Actions ----------
 
-    private void AjouterEtape(object s, RoutedEventArgs e) => Ajouter(Donnee<Famille>(s));
+    private void AjouterEtape(object s, RoutedEventArgs e) => Ajouter(Donnee<Famille>(s), s as UIElement);
 
-    private void Ajouter(Famille f)
+    /// <param name="depuis">Ce qui a été cliqué : un menu peut s'y ouvrir pour finir le choix.</param>
+    private void Ajouter(Famille f, UIElement? depuis = null)
     {
         if (_atelier.Edition is not { } a) return;
         var etape = f.Creer();
+        if (etape is EtapeExtension { Extension: Atelier.IdPlanche } planche && depuis is not null) { MenuSoundboard(depuis, a, planche); return; }
         if (etape is EtapeSon son && !DemanderSon(son)) return;
         if (etape is EtapeProfil p) p.Profil = _atelier.Profils.FirstOrDefault(x => x != _atelier.ProfilActif)?.Id ?? "";
         if (etape is EtapeJeu j) _atelier.Apprendre(j, false);
@@ -154,7 +156,7 @@ public partial class MainWindow : Window
         foreach (var f in _atelier.Familles)
         {
             var i = new MenuItem { Header = f.Titre, ToolTip = f.Aide };
-            i.Click += (_, _) => Ajouter(f);
+            i.Click += (_, _) => Ajouter(f, (UIElement)s);
             m.Items.Add(i);
         }
         var plus = new MenuItem { Header = Tr("Commandes d'un logiciel ou d'un jeu…"), ToolTip = Tr("Le preset d'un logiciel ajoute ici toutes ses commandes") };
@@ -165,6 +167,40 @@ public partial class MainWindow : Window
         m.Items.Add(plus);
         m.Items.Add(relier);
         m.IsOpen = true;
+    }
+
+    /// <summary>Touche, Soundboard, puis le son : la touche le jouera, soundboard ouverte ou non.</summary>
+    internal ContextMenu MenuSoundboard(UIElement depuis, Affectation a, EtapeExtension x)
+    {
+        var m = new ContextMenu { PlacementTarget = depuis, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, MaxHeight = 520 };
+        // « _ » souligne une lettre dans un menu : le doubler l'écrit tel quel.
+        static string Texte(string t) => t.Replace("_", "__");
+        TextBlock Picto(int c) => new() { Text = ((char)c).ToString(), Style = (Style)FindResource("Picto") };
+        void Finir(string commande, string valeur)
+        {
+            (x.Commande, x.Valeur) = (commande, valeur);
+            if (valeur != "" && a.Nom == "") a.Nom = valeur; // visible sur la touche
+            a.Etapes.Add(x);
+        }
+        // Les commandes d'abord : avec des dizaines de sons, elles resteraient hors de vue en bas.
+        foreach (var c in Extensions.Trouver(Atelier.IdPlanche)!.Commandes.Where(c => c.Id != SonsDesProfils.Commande))
+        {
+            var i = new MenuItem { Header = Texte(c.Nom), ToolTip = c.Aide, Icon = Picto(c.Picto) };
+            i.Click += (_, _) => Finir(c.Id, "");
+            m.Items.Add(i);
+        }
+        m.Items.Add(new Separator());
+        var noms = _atelier.Planche.Noms();
+        if (noms.Count == 0)
+            m.Items.Add(new MenuItem { Header = Tr("Aucun son : ajoutez-en dans la soundboard"), IsEnabled = false });
+        foreach (var nom in noms)
+        {
+            var i = new MenuItem { Header = Texte(nom), Icon = Picto(0xE767) };
+            i.Click += (_, _) => Finir(SonsDesProfils.Commande, nom);
+            m.Items.Add(i);
+        }
+        m.IsOpen = true;
+        return m;
     }
 
     private void Deplacer(object s, int pas)

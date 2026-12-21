@@ -20,12 +20,15 @@ public sealed record CommandeExtension(string Id, string Nom, int Picto, string 
 /// Du code qui relie KeyBrad à une application. Il tourne dans un processus à part, KeyBrad.Extension.exe, sans droits
 /// d'administrateur. Il ne reçoit que la commande d'une touche réglée pour lui, jamais ce qui est tapé, et ne peut que
 /// répondre : aucune demande ne remonte vers KeyBrad. Seules celles fournies avec KeyBrad existent.
+/// Exception : une extension <see cref="Locale"/> tourne dans KeyBrad, car elle ne parle à aucune application.
 /// </summary>
 public sealed record Extension(string Id, string Nom, int Picto, string Description, string Preparer, int Port, IReadOnlyList<string> Acces, IReadOnlyList<string> Limites, IReadOnlyList<CommandeExtension> Commandes)
 {
     public string Icone => ((char)Picto).ToString();
     /// <summary>L'application peut demander un mot de passe.</summary>
     public bool MotDePasse { get; init; }
+    /// <summary>Elle vit dans KeyBrad même, sans autre programme ni connexion : la soundboard.</summary>
+    public bool Locale { get; init; }
     public CommandeExtension? Trouver(string id) => Commandes.FirstOrDefault(c => c.Id == id);
 }
 
@@ -61,6 +64,16 @@ public static class Extensions
                 new("plus", Tr("Monter le volume de Sillon"), 0xE995, Tr("Sillon seulement : le volume de Windows ne change pas.")),
                 new("moins", Tr("Baisser le volume de Sillon"), 0xE993, Tr("Sillon seulement : le volume de Windows ne change pas.")),
             ]),
+        new("soundboard", "Soundboard", 0xE7F5, Tr("Change KeyBrad en soundboard : une touche, un son, que vos amis entendent avec votre voix dans Discord ou en jeu."),
+            Tr("Pour que les autres entendent les sons, il faut un câble audio virtuel : VB-CABLE, gratuit. La soundboard propose de le télécharger depuis son site officiel. Dans Discord ou dans votre jeu, choisissez ensuite le micro « CABLE Output »."), 0,
+            [Tr("Écouter votre micro tant qu'elle est activée, pour mélanger votre voix aux sons : Windows le signale par son icône de micro."), Tr("Envoyer votre voix et les sons dans le câble audio virtuel, qui sert de micro aux autres."), Tr("Copier dans le dossier de KeyBrad les sons que vous ajoutez, y compris ceux que vous importez de Voicemod.")],
+            [Tr("Enregistrer votre voix, ou l'envoyer ailleurs que dans le câble."), Tr("Aller sur Internet, sauf pour télécharger VB-CABLE quand vous le demandez."), Tr("Ouvrir les sons que Voicemod protège.")],
+            [
+                new("jouer", Tr("Jouer un son"), 0xE767, Tr("Joue ce son de la soundboard, même quand elle est fermée : les autres l'entendent avec votre voix."), Tr("Son")),
+                new("mode", Tr("Ouvrir ou fermer la soundboard"), 0xE7F5, Tr("Passe du clavier à la soundboard, ou l'inverse.")),
+                new("silence", Tr("Arrêter les sons"), 0xE71A, Tr("Coupe tous les sons, dans votre casque et dans le micro.")),
+                new("micro", Tr("Couper ou rouvrir ma voix"), 0xE720, Tr("Les autres n'entendent plus votre voix, mais toujours les sons.")),
+            ]) { Locale = true },
     ];
     public static Extension? Trouver(string? id) => Toutes.FirstOrDefault(x => x.Id == id);
 }

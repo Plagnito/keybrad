@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -180,8 +181,43 @@ internal static class Captures
         a.ProfilActif = avant;
         a.RegleExtension(sillon, false, sillon.Port, "").GetAwaiter().GetResult();
         a.RegleExtension(obs, false, 4455, "").GetAwaiter().GetResult();
+        PhotosPlanche(a, f, dossier);
         // Avec un faux OBS déjà lancé : le vrai parcours, des boutons jusqu'à la réponse.
         if (Environment.GetEnvironmentVariable("KEYBRAD_OBS") is { } faux) File.WriteAllText(Path.Combine(dossier, "obs.txt"), ParcoursObs(a, f, dossier, int.Parse(faux)));
+    }
+
+    private static void PhotosPlanche(Atelier a, MainWindow f, string dossier)
+    {
+        var planche = Extensions.Trouver(Atelier.IdPlanche)!;
+        var x = new FenetreExtensions(a, planche.Id);
+        Montrer(x);
+        Photo(x, (FrameworkElement)x.Racine.Content, dossier, "43-extensions-soundboard");
+        x.Close();
+        a.RegleExtension(planche, true, 0, null).GetAwaiter().GetResult();
+        foreach (var (nom, touche) in new[] { (D("Applaudissements", "Applause"), "F1"), (D("Roulement de tambour", "Drum roll"), "F2"), ("Buzzer", "F3"),
+            (D("Rire en boîte", "Laugh track"), "F4"), (D("Victoire !", "Victory!"), "F5"), (D("Corne de brume", "Foghorn"), "F6"), ("Voicemod 1", ""), ("Voicemod 2", "") })
+            a.Planche.Sons.Add(new SonPlanche { Nom = nom, Touche = touche, Fichier = Path.Combine(dossier, nom + ".mp3") });
+        a.ModePlanche = true;
+        a.Dire("F5", D("jouera « Victoire ! ».", "will play “Victory!”."), false);
+        Photo(f, f.Racine, dossier, "44-soundboard");
+        a.ToucheAttendue = a.Planche.Sons[6];
+        Photo(f, f.Racine, dossier, "45-soundboard-touche");
+        a.ToucheAttendue = null;
+        a.ModePlanche = false;
+        // Depuis un profil : la touche, « Soundboard », puis le son.
+        a.Selection = a.Touches.First(t => t.Id == "L6");
+        a.Edition!.Etapes.Clear();
+        a.Edition.Nom = "";
+        var menu = f.MenuSoundboard(f.Racine, a.Edition, (EtapeExtension)Famille.Pour(planche).Creer());
+        Photo(f, menu, dossier, "46-soundboard-menu");
+        menu.Items.OfType<MenuItem>().First(i => (string)i.Header == a.Planche.Sons[4].Nom).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        menu.IsOpen = false;
+        Photo(f, f.Racine, dossier, "47-soundboard-touche-profil");
+        a.Edition.Etapes.Clear();
+        a.Edition.Nom = "";
+        a.Selection = null;
+        a.Planche.Sons.Clear();
+        a.RegleExtension(planche, false, 0, "").GetAwaiter().GetResult();
     }
 
     private static string ParcoursObs(Atelier a, MainWindow f, string dossier, int port)
