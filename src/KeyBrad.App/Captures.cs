@@ -84,6 +84,17 @@ internal static class Captures
         f = new MainWindow(a);
         Montrer(f);
         Photo(f, f.Racine, dossier, "11-complet");
+        // Les plans américains, avec leurs lettres.
+        var lettresAvant = a.Fiche.Legendes;
+        a.Fiche.Legendes = "US";
+        a.ActualiserLegendes();
+        a.ChoisirPlan(PlanClavier.CompletAnsi.Id);
+        Photo(f, f.Racine, dossier, "11-complet-americain");
+        a.ChoisirPlan(PlanClavier.CompactAnsi.Id);
+        Photo(f, f.Racine, dossier, "11-compact-americain");
+        a.Fiche.Legendes = lettresAvant;
+        a.ActualiserLegendes();
+        a.ChoisirPlan(PlanClavier.Complet.Id);
         Choisir("P5");
         a.Edition!.Nom = "Caméra libre";
         a.Edition.Etapes.Add(new EtapeRaccourci { Vk = 0x7C });

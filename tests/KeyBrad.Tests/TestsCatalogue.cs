@@ -7,6 +7,13 @@ namespace KeyBrad.Tests;
 
 public class TestsCatalogue
 {
+    [Fact]
+    public void La_page_du_catalogue_suit_la_langue_de_KeyBrad()
+    {
+        Assert.Equal("https://plagnito.com/marketplace?app=keybrad#publier", Catalogue.PagePour("fr", "#publier").ToString());
+        Assert.Equal("https://plagnito.com/en/keybrad/presets#claviers=x", Catalogue.PagePour("en", "#claviers=x").ToString());
+    }
+
     private sealed class Serveur(Func<string, HttpResponseMessage> repondre) : HttpMessageHandler
     {
         public List<string> Demandes { get; } = [];

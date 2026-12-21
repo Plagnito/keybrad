@@ -421,8 +421,8 @@ public sealed partial class Atelier : Observable, IDisposable
         {
             // Les actions préparées à l'écran, avant tout choix, vont au premier clavier.
             if (Reglages.Actif != "" || !Reglages.Claviers.Remove("", out f)) f = new FicheClavier();
-            (f.Nom, f.Releve, f.Ajoutees, f.Plan) = (nom, null, [], PiloteClavier.EstRaspberry(nom) ? PlanClavier.Compact.Id : "");
-            if (f.Plan == "" && f.Legendes == "AUTO") f.Legendes = Disposition.ParDefaut;
+            (f.Nom, f.Releve, f.Ajoutees, f.Plan) = (nom, null, [], PiloteClavier.EstRaspberry(nom) ? PlanClavier.Raspberry(PiloteClavier.VarianteDepuisNom(nom)).Id : "");
+            if (f.Plan == "" && f.Legendes == "AUTO") (f.Legendes, f.Plan) = (Disposition.ParDefaut, Disposition.PlanPour(Disposition.ParDefaut));
             Reglages.Claviers[cle] = f.Reparer();
         }
         f.Interface = id;

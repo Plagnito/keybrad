@@ -992,5 +992,9 @@
  "Son": "Sound",
  "aucun son choisi": "no sound chosen",
  "aucun son « {0} » dans la soundboard": "no sound \"{0}\" in the soundboard",
- "Aucun son : ajoutez-en dans la soundboard": "No sounds: add some in the soundboard"
+ "Aucun son : ajoutez-en dans la soundboard": "No sounds: add some in the soundboard",
+ "Complet américain, avec pavé numérique (104 touches)": "Full US, with numeric keypad (104 keys)",
+ "Compact américain, sans pavé numérique (clavier Raspberry Pi, 78 touches)": "Compact US, without numeric keypad (Raspberry Pi keyboard, 78 keys)",
+ "QWERTY (américain)": "QWERTY (US)",
+ "Alt": "Alt"
 }

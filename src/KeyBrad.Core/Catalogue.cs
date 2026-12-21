@@ -46,8 +46,10 @@ public sealed partial class Catalogue(HttpClient http, Uri? adresse = null)
         return h;
     }
 
-    /// <summary>Page du catalogue, dans le navigateur.</summary>
-    public static Uri Page(string ancre = "") => new(Adresse, "marketplace?app=keybrad" + ancre);
+    /// <summary>Page du catalogue, dans le navigateur, dans la langue de KeyBrad.</summary>
+    public static Uri Page(string ancre = "") => PagePour(Langue.Code, ancre);
+
+    public static Uri PagePour(string langue, string ancre = "") => new(Adresse, (langue == "en" ? "en/keybrad/presets" : "marketplace?app=keybrad") + ancre);
 
     private Uri Api(string fin) => new(_racine, "api/marketplace/keybrad/" + fin);
 

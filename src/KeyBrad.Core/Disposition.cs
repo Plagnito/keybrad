@@ -45,7 +45,9 @@ public sealed class PlanClavier
         _parUsage = touches.Where(t => !t.Muette).ToDictionary(t => t.Usage);
     }
 
-    public static PlanClavier Compact { get; } = new("RPI79", Tr("Compact, sans pavé numérique (clavier Raspberry Pi, 79 touches)"), 1137, 458, ToucheCompactes(), new()
+    public static PlanClavier Compact { get; } = new("RPI79", Tr("Compact, sans pavé numérique (clavier Raspberry Pi, 79 touches)"), 1137, 458, ToucheCompactes(), AliasCompact(), [], 69, 46);
+
+    private static Dictionary<byte, string> AliasCompact() => new()
     {
         // Codes envoyés par la même touche avec Fn ou le pavé numérique intégré : ramenés à la touche physique.
         [0x44] = "F1", [0x45] = "F2", [0x47] = "F10", [0x4A] = "Gauche", [0x4D] = "Droite", [0x4B] = "Haut", [0x4E] = "Bas",
@@ -54,13 +56,36 @@ public sealed class PlanClavier
         [0x5C] = "L7", [0x5D] = "L8", [0x5E] = "L9", [0x56] = "L10",
         [0x59] = "M7", [0x5A] = "M8", [0x5B] = "M9", [0x57] = "M10",
         [0x62] = "B7", [0x63] = "B9", [0x54] = "B10", [0x58] = "Entree",
-    }, [], 69, 46);
+    };
 
     /// <summary>Plan ISO courant : 105 touches avec pavé numérique. Dessiné d'après la norme, pas d'après un modèle.</summary>
     public static PlanClavier Complet { get; } = new("ISO105", Tr("Complet, avec pavé numérique (105 touches)"), 22.7 * U - Jeu, 5 * U + 50, TouchesCompletes(),
         new() { [0x9A] = "ImprEcran" }, [.. Enumerable.Range(0, 4).Select(i => (Pave + i * U, 0.0))], U - Jeu, 46);
 
-    public static IReadOnlyList<PlanClavier> Tous { get; } = [Complet, Compact];
+    /// <summary>
+    /// Plans américains (ANSI) : pas de touche à gauche de Z, une Entrée droite, et « \ » au-dessus d'elle.
+    /// La touche « \ » garde l'identifiant et le code de la touche ISO voisine d'Entrée (Windows leur donne le même) : ses actions la suivent d'un plan à l'autre.
+    /// </summary>
+    public static PlanClavier CompletAnsi { get; } = new("ANSI104", Tr("Complet américain, avec pavé numérique (104 touches)"), Complet.Largeur, Complet.Hauteur, Ansi(TouchesCompletes()),
+        new() { [0x9A] = "ImprEcran" }, Complet._libres, Complet._ajoutL, 46);
+
+    public static PlanClavier CompactAnsi { get; } = new("RPI78", Tr("Compact américain, sans pavé numérique (clavier Raspberry Pi, 78 touches)"), 1137, 458, Ansi(ToucheCompactes()), AliasCompact(), [], 69, 46);
+
+    public static IReadOnlyList<PlanClavier> Tous { get; } = [Complet, Compact, CompletAnsi, CompactAnsi];
+
+    /// <summary>Plan Raspberry Pi d'après le pays du clavier.</summary>
+    public static PlanClavier Raspberry(string? variante) => variante == "US" ? CompactAnsi : Compact;
+
+    /// <summary>Le même clavier en ANSI : Maj gauche s'étend sur la touche « &lt; », Entrée devient droite, « \ » prend sa moitié haute.</summary>
+    private static List<TouchePhysique> Ansi(List<TouchePhysique> iso)
+    {
+        TouchePhysique Prendre(string id) { var t = iso.Single(x => x.Id == id); iso.Remove(t); return t; }
+        var (maj, inf, entree, diese) = (Prendre("MajG"), Prendre("B0"), Prendre("Entree"), Prendre("M12"));
+        iso.Add(maj with { L = inf.X + inf.L - maj.X });
+        iso.Add(new("M12", diese.Usage, entree.X, entree.Y, entree.L, entree.HautH));
+        iso.Add(new("Entree", 0x28, diese.X, diese.Y, entree.X + entree.L - diese.X, diese.H));
+        return iso;
+    }
     // ---------- Clavier dessiné par l'utilisateur ----------
 
     public const string IdPersonnel = "PERSO";
@@ -250,6 +275,8 @@ public static class Disposition
         ["FR"] = (Tr("AZERTY (français)"), ["² 1 2 3 4 5 6 7 8 9 0 ) =", "A Z E R T Y U I O P ^ $", "Q S D F G H J K L M ù *", "< W X C V B N , ; : !"]),
         ["DE"] = (Tr("QWERTZ (allemand)"), ["^ 1 2 3 4 5 6 7 8 9 0 ß ´", "Q W E R T Z U I O P Ü +", "A S D F G H J K L Ö Ä #", "< Y X C V B N M , . -"]),
         ["UK"] = (Tr("QWERTY (britannique)"), ["` 1 2 3 4 5 6 7 8 9 0 - =", "Q W E R T Y U I O P [ ]", "A S D F G H J K L ; ' #", "\\ Z X C V B N M , . /"]),
+        // Pas de touche à gauche de Z sur un clavier américain ; Windows y range aussi « \ ».
+        ["US"] = (Tr("QWERTY (américain)"), ["` 1 2 3 4 5 6 7 8 9 0 - =", "Q W E R T Y U I O P [ ]", "A S D F G H J K L ; ' \\", "\\ Z X C V B N M , . /"]),
     };
 
     /// <summary>Touche d'un des plans, ou touche ajoutée : les seules qui aient une légende.</summary>
@@ -257,12 +284,21 @@ public static class Disposition
         || id.Length == 3 && id[0] == 'X' && byte.TryParse(id.AsSpan(1), System.Globalization.NumberStyles.HexNumber, null, out _);
 
     /// <summary>Lettres montrées tant que rien ne dit celles du clavier.</summary>
-    public static string ParDefaut => Code == "en" ? "UK" : "FR";
+    public static string ParDefaut => ParDefautPour(Code, System.Globalization.CultureInfo.CurrentCulture.Name);
+
+    /// <summary>En anglais, le clavier britannique au Royaume-Uni et en Irlande ; ailleurs, l'américain, le plus répandu.</summary>
+    public static string ParDefautPour(string langue, string culture) =>
+        langue != "en" ? "FR" : culture.EndsWith("-GB", StringComparison.OrdinalIgnoreCase) || culture.EndsWith("-IE", StringComparison.OrdinalIgnoreCase) ? "UK" : "US";
+
+    /// <summary>Plan d'un clavier ordinaire tant que l'utilisateur n'en a pas choisi : ANSI pour des lettres américaines.</summary>
+    public static string PlanPour(string variante) => variante == "US" ? PlanClavier.CompletAnsi.Id : "";
 
     private static readonly string[] IdsChiffres = ["N00", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N0", "N11", "N12"];
 
     public static string Legende(string id, string variante)
     {
+        // Un clavier américain n'a pas d'Alt Gr : sa touche Alt de droite fait comme celle de gauche.
+        if (id == "AltD" && variante == "US") return Tr("Alt");
         if (Communes.TryGetValue(id, out var c)) return Tr(c);
         var r = Legendes[Legendes.ContainsKey(variante) ? variante : "FR"].Rangees;
         var i = Array.IndexOf(IdsChiffres, id);

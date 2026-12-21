@@ -38,7 +38,7 @@ L'installeur n'a pas de certificat payant, donc Windows affiche « éditeur inco
 - Six touches à la fois, en plus de Maj, Ctrl, Alt et Windows.
 - Les protections anti-triche peuvent ignorer les touches simulées, ou les interdire. Lisez les règles de votre jeu.
 - La soundboard demande que KeyBrad reste ouvert : fermé, les autres n'entendent plus votre voix par « CABLE Output ». Les sons que Voicemod protège ne s'importent pas, et ceux qui s'importent perdent leur nom.
-- Il n'y a pas encore de clavier américain : les lettres sont dessinées en AZERTY français, QWERTZ allemand ou QWERTY britannique.
+- Les lettres sont dessinées en AZERTY français, QWERTZ allemand, QWERTY britannique ou américain ; pour une autre langue, chaque touche se renomme à la main.
 
 ## Le compiler
 

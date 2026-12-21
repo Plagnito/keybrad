@@ -38,7 +38,7 @@ The installer has no paid certificate, so Windows shows "Unknown publisher". Upd
 - Six keys at a time, besides Shift, Ctrl, Alt and Windows.
 - Anti-cheat systems may ignore simulated keys, or forbid them. Check the rules of your game.
 - The soundboard needs KeyBrad to stay open: when it closes, others no longer hear your voice through "CABLE Output". Sounds that Voicemod protects cannot be imported, and imported ones lose their names.
-- There is no American keyboard layout yet: letters are drawn as British QWERTY, German QWERTZ or French AZERTY.
+- Letters are drawn as US or British QWERTY, German QWERTZ or French AZERTY; other languages can rename each key by hand.
 
 ## Building it
 

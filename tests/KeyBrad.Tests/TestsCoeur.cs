@@ -163,6 +163,7 @@ public sealed class TestsClavier
 
     [Theory]
     [InlineData("RPI79", 79, 78, 0)] [InlineData("ISO105", 105, 105, 0)] [InlineData("RPI79", 82, 81, 3)] [InlineData("ISO105", 111, 111, 6)]
+    [InlineData("ANSI104", 104, 104, 0)] [InlineData("RPI78", 78, 77, 0)] [InlineData("ANSI104", 108, 108, 4)]
     public void Plan_complet_sans_code_en_double_ni_chevauchement(string id, int touches, int codes, int ajoutees)
     {
         // Des codes qu'aucun clavier courant n'envoie, dont un déjà présent et un hors plage, à ignorer.
@@ -184,7 +185,48 @@ public sealed class TestsClavier
     [Theory]
     [InlineData("FR", "L1", "A")] [InlineData("FR", "M1", "Q")] [InlineData("FR", "B1", "W")] [InlineData("FR", "M10", "M")]
     [InlineData("DE", "L6", "Z")] [InlineData("DE", "B1", "Y")] [InlineData("UK", "L1", "Q")] [InlineData("FR", "N0", "0")]
+    [InlineData("US", "L1", "Q")] [InlineData("US", "M12", "\\")] [InlineData("US", "M11", "'")] [InlineData("US", "B1", "Z")] [InlineData("US", "AltD", "Alt")] [InlineData("UK", "AltD", "Alt Gr")] [InlineData("US", "N00", "`")]
     public void Legendes(string v, string id, string attendu) => Assert.Equal(attendu, Disposition.Legende(id, v));
+
+    [Theory]
+    [InlineData("ANSI104", "ISO105")] [InlineData("RPI78", "RPI79")]
+    public void Un_plan_américain_est_le_plan_ISO_sans_touche_à_gauche_de_Z_et_avec_une_Entrée_droite(string ansi, string iso)
+    {
+        var (a, i) = (PlanClavier.Trouver(ansi)!, PlanClavier.Trouver(iso)!);
+        Assert.Null(a.Touche("B0"));
+        var entree = a.Touche("Entree")!;
+        Assert.False(entree.EstEntree);
+        Assert.Equal(i.Touche("M1")!.Y, entree.Y);
+        // « \ » au-dessus d'Entrée, alignées à droite ; Maj gauche finit où finissait la touche « < ».
+        var barre = a.Touche("M12")!;
+        Assert.Equal(i.Touche("L1")!.Y, barre.Y);
+        Assert.Equal(entree.X + entree.L, barre.X + barre.L, 3);
+        Assert.Equal(i.Touche("B0")!.X + i.Touche("B0")!.L, a.Touche("MajG")!.L, 3);
+        // Les deux codes que les fabricants donnent à cette touche y mènent.
+        Assert.Equal("M12", a.DepuisUsage(0x31)!.Id);
+        Assert.Equal("M12", a.DepuisUsage(0x32)!.Id);
+        // Le reste ne bouge pas : changer de plan garde les actions et leur place.
+        foreach (var t in a.Touches.Where(t => t.Id is not ("MajG" or "Entree" or "M12")))
+            Assert.Equal((i.Touche(t.Id)!.X, i.Touche(t.Id)!.Y, i.Touche(t.Id)!.Usage), (t.X, t.Y, t.Usage));
+    }
+
+    [Fact]
+    public void Le_clavier_Raspberry_Pi_américain_se_reconnaît_à_son_nom()
+    {
+        Assert.Equal("US", PiloteClavier.VarianteDepuisNom("RPI Wired Keyboard 4"));
+        Assert.Equal("RPI78", PlanClavier.Raspberry("US").Id);
+        Assert.Equal("RPI79", PlanClavier.Raspberry("DE").Id);
+        Assert.Equal("RPI79", PlanClavier.Raspberry(null).Id);
+    }
+
+    [Theory]
+    [InlineData("fr", "fr-FR", "FR")] [InlineData("fr", "en-US", "FR")] [InlineData("en", "en-US", "US")] [InlineData("en", "en-GB", "UK")]
+    [InlineData("en", "en-IE", "UK")] [InlineData("en", "en-AU", "US")] [InlineData("en", "de-DE", "US")]
+    public void Lettres_par_défaut_selon_la_langue_et_le_pays(string langue, string culture, string attendu)
+    {
+        Assert.Equal(attendu, Disposition.ParDefautPour(langue, culture));
+        Assert.Equal(attendu == "US" ? "ANSI104" : "", Disposition.PlanPour(attendu));
+    }
 
     [Fact]
     public void Toutes_les_touches_ont_une_legende_dans_chaque_variante()
@@ -265,7 +307,7 @@ public sealed class TestsPilote
 
     [Theory]
     [InlineData("RPI Wired Keyboard 5", "DE")] [InlineData("RPI Wired Keyboard 2", "FR")] [InlineData("RPI Wired Keyboard 1", "UK")]
-    [InlineData("RPI Wired Keyboard 4", null)] [InlineData("Clavier 5", null)] [InlineData("", null)]
+    [InlineData("RPI Wired Keyboard 4", "US")] [InlineData("Clavier 5", null)] [InlineData("", null)]
     public void Variante_lue_dans_le_nom_USB(string nom, string? attendu) => Assert.Equal(attendu, PiloteClavier.VarianteDepuisNom(nom));
 
     [Fact]

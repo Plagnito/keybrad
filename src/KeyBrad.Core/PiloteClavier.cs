@@ -156,6 +156,7 @@ public static unsafe partial class PiloteClavier
     {
         '1' => "UK",
         '2' => "FR",
+        '4' => "US",
         '5' => "DE",
         _ => null,
     };
