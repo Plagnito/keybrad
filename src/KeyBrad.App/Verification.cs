@@ -10,11 +10,8 @@ public enum EtatVerif { Aucun, Attente, Cible, Vue, Passee }
 /// </summary>
 public sealed class Verification : Observable
 {
-    /// <summary>
-    /// Tant que Windows reçoit aussi le clavier, ces touches ouvriraient un menu, une capture d'écran,
-    /// ou changeraient un verrou : on les met de côté jusqu'à la réservation.
-    /// </summary>
-    public static IReadOnlyList<string> Remuantes { get; } = ["Framboise", "LogoD", "Menu", "ImprEcran", "VerrMaj", "VerrNum", "ArretDefil"];
+    /// <summary>Mises de côté jusqu'à la réservation.</summary>
+    public static IReadOnlyList<string> Remuantes => Disposition.Remuantes;
 
     private readonly string _variante;
     private readonly bool _planSur;

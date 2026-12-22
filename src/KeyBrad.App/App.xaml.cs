@@ -73,7 +73,8 @@ public partial class App : Application
             Atelier.OuvrirPage(KeyBrad.Core.Catalogue.Page("#claviers=" + _atelier.FormesDesClaviers()));
             return;
         }
-        Ouvrir();
+        // Un preset demandé depuis le site passe d'abord : l'assistant se mettrait devant.
+        Ouvrir(assistant: lien is not { Sorte: SorteLien.Preset });
         if (lien is null || MainWindow is not MainWindow f) return;
         if (lien.Sorte == SorteLien.Claviers) { _atelier.Dire("", Tr("Choisissez d'abord votre clavier ici : le site pourra ensuite en reprendre la forme."), true); return; }
         _ = Proposer(f, _atelier, lien);
@@ -108,7 +109,10 @@ public partial class App : Application
         await a.ReprendreEuroTruck(new(http));
     }
 
-    private void Ouvrir()
+    private void Ouvrir() => Ouvrir(assistant: true);
+
+    /// <param name="assistant">Au premier lancement, proposer l'assistant de démarrage.</param>
+    private void Ouvrir(bool assistant)
     {
         if (_atelier is null) return;
         if (MainWindow is MainWindow f)
@@ -130,6 +134,8 @@ public partial class App : Application
         };
         n.Show();
         n.Activate();
+        if (assistant && _atelier.AssistantAOuvrir)
+            Dispatcher.BeginInvoke(() => { if (MainWindow == n && _atelier.AssistantAOuvrir) n.OuvrirAssistant(); }, DispatcherPriority.ContextIdle);
     }
 
     private void Bulle(string titre, string texte, Action auClic)

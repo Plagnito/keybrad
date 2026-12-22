@@ -21,6 +21,13 @@ internal static class Captures
         using var liaisons = new TextWriterTraceListener(Path.Combine(dossier, "liaisons.txt"));
         PresentationTraceSources.DataBindingSource.Listeners.Add(liaisons);
         PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Warning;
+        if (Environment.GetEnvironmentVariable("KEYBRAD_PHOTOS") == "assistant")
+        {
+            // Avant tout exemple : l'assistant part d'un KeyBrad vide.
+            PhotosAssistant(a, dossier);
+            PresentationTraceSources.DataBindingSource.Flush();
+            return;
+        }
         Exemple(a);
         var f = new MainWindow(a);
         Montrer(f);
@@ -182,6 +189,113 @@ internal static class Captures
     }
 
     /// <summary>Les onglets d'appui, puis l'antisèche au-dessus d'un jeu imaginaire.</summary>
+    /// <summary>
+    /// Chaque écran de l'assistant, avec deux claviers inventés : aucun vrai clavier n'est écouté, aucune touche n'est
+    /// envoyée à Windows. Le parcours est aussi vérifié, dans assistant.txt.
+    /// </summary>
+    private static void PhotosAssistant(Atelier a, string dossier)
+    {
+        const string pave = @"USB\VID_AAAA&PID_0001&MI_00\1", ecrire = @"USB\VID_BBBB&PID_0002&MI_00\2";
+        var dit = new List<string>();
+        void Verifier(string quoi, bool oui) => dit.Add((oui ? "oui  " : "NON  ") + quoi);
+        a.LireClavier = id => id == "" ? null : new(id, true, "HidUsb", "{745a17a0-74d3-11d0-b6fe-00a0c90f57da}");
+        Assistant Modele() => new(_ => Tr("Une souris partage cet appareil : KeyBrad n'y touche pas."), (p, q) => p == q, _ => new("USB Keyboard", null, Disposition.ParDefaut), new("", a.Plan, a.Variante) { Touches = a.ProfilActif.Touches });
+        Assistant Deux() => new(_ => null, (p, q) => p == q, _ => new("USB Keyboard", null, Disposition.ParDefaut), new("", a.Plan, a.Variante));
+
+        var f = new MainWindow(a);
+        Montrer(f);
+        a.ActualiserClavier();
+        Verifier("il s'ouvrirait au premier lancement", a.AssistantAOuvrir);
+        Photo(f, f.Racine, dossier, "90-avant-assistant");
+
+        FenetreAssistant Ouvrir(Assistant m) { var x = new FenetreAssistant(a, m); Montrer(x); return x; }
+        void Cliquer(FenetreAssistant x, Button b)
+        {
+            Verifier($"« {b.Content} » est cliquable", b.IsVisible && b.IsEnabled);
+            b.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            x.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        }
+        static void Appuyer(FenetreAssistant x, string clavier, byte usage) { x.Recevoir(new(clavier, usage, true)); x.Recevoir(new(clavier, usage, false)); }
+
+        // Un seul clavier, refusé, puis l'explication et la touche préparée à l'écran.
+        var avant = Stockage.Serialiser(a.Reglages);
+        var m = Modele();
+        var w = Ouvrir(m);
+        Photo(w, w.Racine, dossier, "91-second-clavier");
+        Appuyer(w, pave, 0x14);
+        Photo(w, w.Racine, dossier, "91b-clavier-refuse");
+        Cliquer(w, w.BoutonSeul);
+        Photo(w, w.Racine, dossier, "92-un-seul-clavier");
+        Cliquer(w, w.BoutonSuite);
+        m.ChoisirAction(Assistant.Actions[1]);
+        Cliquer(w, w.BoutonSuite);
+        Photo(w, w.Racine, dossier, "92b-touche-a-l-ecran");
+        w.Close();
+        Verifier("fermé en route, il n'a rien changé d'autre que « déjà vu »", Stockage.Serialiser(a.Reglages) == avant.Replace("\"assistantVu\": false", "\"assistantVu\": true"));
+        Verifier("il ne s'ouvre plus seul", !a.AssistantAOuvrir);
+        a.Dire("", "", false);
+
+        // Deux claviers, jusqu'au bout.
+        m = Deux();
+        w = Ouvrir(m);
+        Appuyer(w, pave, 0x14);
+        Photo(w, w.Racine, dossier, "93-clavier-pour-ecrire");
+        Appuyer(w, pave, 0x1A);
+        Photo(w, w.Racine, dossier, "93b-encore-le-meme");
+        Appuyer(w, ecrire, 0x14);
+        Photo(w, w.Racine, dossier, "94-deux-claviers");
+        Cliquer(w, w.BoutonSuite);
+        Photo(w, w.Racine, dossier, "95-forme");
+        w.FormeGrande.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        Photo(w, w.Racine, dossier, "95b-forme-choisie");
+        Cliquer(w, w.BoutonSuite);
+        Photo(w, w.Racine, dossier, "96-action");
+        ((RadioButton)MainWindow.Dessous(w.EcranAction).First(x => x is RadioButton)).IsChecked = true;
+        Photo(w, w.Racine, dossier, "96b-action-choisie");
+        Cliquer(w, w.BoutonSuite);
+        Photo(w, w.Racine, dossier, "97-touche");
+        Appuyer(w, pave, 0x3E);
+        Photo(w, w.Racine, dossier, "97b-essayer");
+        // L'essai réel couperait le son de cet ordinateur : seule sa réponse est donnée.
+        m.Constater(null);
+        Photo(w, w.Racine, dossier, "97c-elle-repond");
+        Verifier("rien n'est enregistré avant la fin", !a.Claviers.Any() && a.ProfilActif.Touches.Count == 0 && !a.Reglages.ModeEssai);
+        Cliquer(w, w.BoutonSuite);
+        Photo(w, w.Racine, dossier, "98-fin-a-verifier");
+        Verifier("la touche est enregistrée", a.ProfilActif.Touches.ContainsKey("F5") && a.Fiche.Plan != "" && a.Reglages.ModeEssai);
+        Cliquer(w, w.BoutonSuite);
+        Verifier("« Vérifier les touches » mène à la vérification", w.SuiteVoulue == SuiteAssistant.Verifier);
+        a.CommencerVerification(refaire: false);
+        Photo(f, f.Racine, dossier, "98b-verification");
+        a.PasserLeReste();
+        a.FinirVerification();
+        Photo(f, f.Racine, dossier, "98c-ensuite");
+
+        // Rouvert plus tard : le clavier se garde d'un clic. L'action d'essai ne fait qu'attendre une milliseconde.
+        w = Ouvrir(m = a.NouvelAssistant());
+        Photo(w, w.Racine, dossier, "99-rouvert");
+        Cliquer(w, w.BoutonSeul);
+        m.ChoisirAction(new("…", "", () => new() { Etapes = [new EtapePause { Millisecondes = 1 }] }));
+        Cliquer(w, w.BoutonSuite);
+        Appuyer(w, pave, 0x3E);
+        Photo(w, w.Racine, dossier, "99b-deja-prise");
+        // Par le chemin d'un clavier réservé, que Windows n'entend plus.
+        foreach (var bas in new[] { true, false, true, false }) a.RecevoirDe(pave, 0x14, bas);
+        for (var i = 0; i < 40 && !m.Essayee; i++) { Thread.Sleep(25); w.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); }
+        Verifier("le second appui lance l'action, et son résultat revient", m.Essayee);
+        m.ChoisirAction(Assistant.Actions[1]);
+        Cliquer(w, w.BoutonSuite);
+        Photo(w, w.Racine, dossier, "99c-fin-prete");
+        Cliquer(w, w.BoutonAutre);
+        Verifier("« Voir les presets » est transmis", w.SuiteVoulue == SuiteAssistant.Presets);
+        a.Devant = true;
+        a.RecevoirDe(pave, 0x3E, true);
+        a.RecevoirDe(pave, 0x3E, false);
+        Verifier("une fois fermé, les touches du clavier reviennent à KeyBrad", a.Selection?.Id == "F5");
+        f.Close();
+        File.WriteAllLines(Path.Combine(dossier, "assistant.txt"), dit);
+    }
+
     private static void PhotosAppuis(Atelier a, MainWindow f, string dossier)
     {
         void Choisir(string id) => a.Selection = a.Touches.First(t => t.Id == id);

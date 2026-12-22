@@ -275,7 +275,9 @@
     <!-- Ce qui manque pour que le clavier serve, et le bouton pour le faire -->
     <Border Margin="24,0,24,12" Padding="18,10,12,10" CornerRadius="10" Background="#2B2620" BorderBrush="{StaticResource Lampe}" BorderThickness="1" Visibility="{Binding ResteAFaire, Converter={StaticResource Visible}}">
       <DockPanel>
-        <Button DockPanel.Dock="Right" Click="OuvrirClavier" Content="{l:T 'Configurer le clavier'}" Style="{DynamicResource AccentButtonStyle}" Padding="16,7" Margin="16,0,0,0"/>
+        <Button DockPanel.Dock="Right" Click="OuvrirClavier" Content="{l:T 'Configurer le clavier'}" Style="{DynamicResource AccentButtonStyle}" Padding="16,7" Margin="10,0,0,0"/>
+        <!-- Seulement tant qu'aucun clavier n'est choisi -->
+        <Button DockPanel.Dock="Right" Click="OuvrirAssistant" Content="{l:T 'Ouvrir l\'assistant'}" Padding="16,7" Margin="16,0,0,0" Visibility="{Binding NomClavier, Converter={StaticResource Visible}, ConverterParameter=non}"/>
         <TextBlock Text="{Binding ResteAFaire}" TextWrapping="Wrap" VerticalAlignment="Center"/>
       </DockPanel>
     </Border>

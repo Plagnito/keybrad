@@ -141,7 +141,11 @@ public sealed partial class Atelier : Observable, IDisposable
         Logiciels.Change += LogicielsChanges;
         _sauvegarde = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         _sauvegarde.Tick += (_, _) => Enregistrer();
-        if (_stockage.Avertissement is { } w) Dire("", w, true);
+        if (_stockage.Avertissement is { } w)
+        {
+            Dire("", w, true);
+            Reglages.AssistantVu = true; // réglages perdus, pas un premier lancement
+        }
         if (!materiel) return;
 
         try { _gardien = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, ["--gardien", Environment.ProcessId.ToString()]) { UseShellExecute = false }); }
@@ -463,8 +467,12 @@ public sealed partial class Atelier : Observable, IDisposable
             Moteur.ToutRelacher();
             Selection = null;
             Reglages.Actif = cle;
-            Profils.Clear();
-            foreach (var p in Reglages.Profils) Profils.Add(p);
+            // Le premier clavier reprend les profils déjà montrés : vider la liste y perdrait l'onglet allumé.
+            if (!Profils.SequenceEqual(Reglages.Profils))
+            {
+                Profils.Clear();
+                foreach (var p in Reglages.Profils) Profils.Add(p);
+            }
             _profil = Profils.First(p => p.Id == Reglages.ProfilActif);
             Signaler(nameof(ProfilActif));
             DessinerPlan();

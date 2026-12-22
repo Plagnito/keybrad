@@ -32,6 +32,17 @@ Fermer la fenêtre ne ferme pas KeyBrad : le moteur reste actif, avec une icône
 
 Un processus « gardien » relâche les touches encore enfoncées si KeyBrad est arrêté brutalement.
 
+## Assistant de démarrage
+
+Au premier lancement, `FenetreAssistant` mène du second clavier à une première touche qui répond : montrer les deux claviers en
+appuyant dessus, choisir la forme (sauf si le clavier la dit), une action simple, une touche. Il se rouvre depuis le menu du clavier.
+Sa logique est dans `Assistant.cs`, sans WPF ni matériel. Tout y reste en mémoire jusqu'à « Garder cette touche », où
+`Atelier.Adopter` enregistre d'un coup : fermer avant ne laisse que `assistantVu`. Il met le clavier en mode essai et ne change aucun
+pilote. Il ne remplace ni touche réglée, ni plan connu. La vérification reste due ; les touches enfoncées ici y sont déjà cochées.
+
+`Assistant.DoitSOuvrir` : jamais vu, et rien de réglé (ni clavier, ni profil à soi, ni touche, ni extension, ni son). Des réglages
+illisibles, repartis de zéro, ne comptent pas comme un premier lancement ; un preset ouvert depuis le site passe d'abord.
+
 ## Plusieurs claviers
 
 Chacun garde son plan, ses lettres, son relevé, son mode essai et ses actions. Plusieurs peuvent être réservés. Un seul est en service
@@ -183,6 +194,7 @@ KeyBrad.exe --quitter                         # ferme KeyBrad proprement, et att
 KeyBrad.exe --donnees <dossier>               # réglages jetables
 KeyBrad.exe --donnees <dossier> --captures <dossier>   # images de l'interface, sans fenêtre visible
 $env:KEYBRAD_PHOTOS="soundboard"                      # seulement la soundboard : quelques secondes, et clics.txt
+$env:KEYBRAD_PHOTOS="assistant"                       # l'assistant de démarrage, claviers inventés, et assistant.txt
 KeyBrad.Pilote.exe etat                       # état du clavier, en lecture seule
 KeyBrad.Pilote.exe simuler <interface> <clavier pour écrire>   # vérifie tout sans rien modifier
 ```

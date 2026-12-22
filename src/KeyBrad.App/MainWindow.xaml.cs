@@ -436,6 +436,9 @@ public partial class MainWindow : Window
         var ajouter = new MenuItem { Header = Tr("Ajouter un clavier…"), IsEnabled = libre };
         ajouter.Click += (_, _) => new FenetreClavier(_atelier, ajouter: true) { Owner = this }.ShowDialog();
         m.Items.Add(ajouter);
+        var assistant = new MenuItem { Header = Tr("Assistant de démarrage…"), IsEnabled = libre };
+        assistant.Click += OuvrirAssistant;
+        m.Items.Add(assistant);
         if (_atelier.NomClavier != "")
         {
             var nom = new MenuItem { Header = Tr("Renommer ce clavier…") };
@@ -469,6 +472,22 @@ public partial class MainWindow : Window
     private async void InstallerMaj(object s, RoutedEventArgs e) { if (_atelier.Maj is { } m) { await m.Installer(); _atelier.Dire("", m.Etat, true); } }
 
     private void OuvrirClavier(object s, RoutedEventArgs e) => new FenetreClavier(_atelier) { Owner = this }.ShowDialog();
+
+    private void OuvrirAssistant(object s, RoutedEventArgs e) => OuvrirAssistant();
+
+    /// <summary>L'assistant de démarrage, puis ce que l'utilisateur a choisi sur son dernier écran.</summary>
+    internal void OuvrirAssistant()
+    {
+        if (System.Windows.Interop.ComponentDispatcher.IsThreadModal) return;
+        if (_atelier.Verification is not null) { _atelier.Dire("", Tr("Terminez d'abord la vérification en cours."), true); return; }
+        _atelier.Selection = null;
+        _atelier.ModePlanche = false;
+        switch (FenetreAssistant.Ouvrir(this, _atelier))
+        {
+            case SuiteAssistant.Verifier: _atelier.CommencerVerification(refaire: false); break;
+            case SuiteAssistant.Presets: FenetreCatalogue.Ouvrir(this, _atelier); break;
+        }
+    }
 }
 
 /// <summary>Petite demande de nom, sans fichier XAML : un champ et deux boutons.</summary>

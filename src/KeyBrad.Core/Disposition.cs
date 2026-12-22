@@ -295,6 +295,12 @@ public static class Disposition
 
     private static readonly string[] IdsChiffres = ["N00", "N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N0", "N11", "N12"];
 
+    /// <summary>
+    /// Tant que Windows reçoit aussi le clavier, ces touches ouvriraient un menu, une capture d'écran,
+    /// ou changeraient un verrou.
+    /// </summary>
+    public static IReadOnlyList<string> Remuantes { get; } = ["Framboise", "LogoD", "Menu", "ImprEcran", "VerrMaj", "VerrNum", "ArretDefil"];
+
     public static string Legende(string id, string variante)
     {
         // Un clavier américain n'a pas d'Alt Gr : sa touche Alt de droite fait comme celle de gauche.
