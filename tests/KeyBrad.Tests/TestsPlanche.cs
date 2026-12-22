@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Xunit;
+using KeyBrad.App;
 using KeyBrad.Core;
 
 namespace KeyBrad.Tests;
@@ -127,6 +128,217 @@ public class TestsPlanche
         }
         finally { Directory.Delete(dossier, true); }
     }
+
+    private static Reglages AvecSoundboard(params (string Nom, string Touche)[] sons)
+    {
+        var r = Reglages.Initiaux();
+        r.Extensions["soundboard"] = new ReglageExtension { Active = true };
+        foreach (var (nom, touche) in sons) r.Planche.Sons.Add(new SonPlanche { Nom = nom, Fichier = nom + ".mp3", Touche = touche });
+        return r;
+    }
+
+    [Fact]
+    public void Les_anciennes_touches_de_la_soundboard_passent_dans_le_profil()
+    {
+        var r = AvecSoundboard(("Rire", "F1"), ("Buzzer", "F2"), ("rire", "F3"), ("Perdu", "INCONNUE"), ("Libre", ""));
+        var p = r.Fiche.Profils[0];
+        var gardee = p.Touches["F2"] = new Affectation { Etapes = { new EtapePause { Millisecondes = 5 } } };
+        r.Reparer();
+        Assert.True(SonsDesProfils.Joue(p.Touches["F1"].Etapes.Single(), "Rire"));
+        Assert.Same(gardee, p.Touches["F2"]); // une action déjà réglée n'est jamais écrasée
+        Assert.True(SonsDesProfils.Joue(p.Touches["F3"].Etapes.Single(), "rire (2)")); // deux sons du même nom : chacun le sien
+        Assert.Equal(["", "F2", "", "INCONNUE", ""], r.Planche.Sons.Select(s => s.Touche));
+        Assert.Equal(0, SonsDesProfils.Reprendre(r)); // une seule fois
+    }
+
+    [Fact]
+    public void Soundboard_coupée_ses_anciennes_touches_attendent()
+    {
+        var r = AvecSoundboard(("Rire", "F1"));
+        r.Extensions["soundboard"].Active = false;
+        r.Reparer();
+        Assert.Empty(r.Fiche.Profils[0].Touches);
+        Assert.Equal("F1", r.Planche.Sons[0].Touche);
+    }
+
+    [Fact]
+    public void Chercher_un_son_ignore_accents_et_majuscules()
+    {
+        var p = AvecSoundboard(("Un gros éléphant", ""), ("Éléphant", ""), ("Rire en boîte", ""), ("rire EN boite", ""), ("", "")).Planche;
+        Assert.Equal(["Éléphant", "Un gros éléphant"], p.Chercher("ELEPH").Select(s => s.Nom));
+        Assert.Equal(["Rire en boîte"], p.Chercher(" boite  rire ").Select(s => s.Nom).Take(1));
+        Assert.Equal(4, p.Chercher("").Count); // le son sans nom ne peut pas être désigné
+        Assert.Empty(p.Chercher("zèbre"));
+    }
+
+    [Fact]
+    public void Deux_sons_ne_portent_jamais_le_même_nom()
+    {
+        var p = AvecSoundboard(("Rire", ""), ("RIRE", ""), (new string('a', 40), ""), (new string('a', 40), ""), ("", "")).Planche;
+        foreach (var s in p.Sons.Skip(1)) p.NommerSeul(s);
+        Assert.Equal(["Rire", "RIRE (2)"], p.Sons.Take(2).Select(s => s.Nom));
+        Assert.Equal(5, p.Sons.Select(s => s.Nom.ToUpperInvariant()).Distinct().Count());
+        Assert.All(p.Sons, s => Assert.InRange(s.Nom.Length, 1, 40));
+    }
+
+    [Fact]
+    public void Retirer_un_son_libère_ses_touches_et_garde_les_autres_actions()
+    {
+        var r = AvecSoundboard(("Rire", ""), ("Buzzer", ""));
+        var p = r.Fiche.Profils[0];
+        p.Touches["F1"] = SonsDesProfils.Pour(r.Planche.Sons[0]);
+        p.Touches["F2"] = SonsDesProfils.Pour(r.Planche.Sons[0]);
+        p.Touches["F2"].Etapes.Add(new EtapePause());
+        p.Touches["F3"] = SonsDesProfils.Pour(r.Planche.Sons[1]);
+        Assert.Equal(2, SonsDesProfils.Retirer([p], "rire"));
+        Assert.Equal(["F2", "F3"], p.Touches.Keys.Order());
+        Assert.IsType<EtapePause>(p.Touches["F2"].Etapes.Single());
+    }
+
+    // ---------- Dans l'atelier ----------
+
+    private static void AvecAtelier(Action<Atelier, List<string>> faire) => TestsAtelier.SurFilWpf((a, _) =>
+    {
+        a.Planche.Cable = "absent"; // ne jamais ouvrir le vrai câble pendant un essai
+        a.RegleExtension(Extensions.Trouver("soundboard")!, true, 0, null).GetAwaiter().GetResult();
+        a.Planche.Sons.Add(new SonPlanche { Nom = "Rire", Fichier = Absent });
+        a.Planche.Sons.Add(new SonPlanche { Nom = "Buzzer", Fichier = Absent });
+        var traces = new List<string>();
+        a.Moteur.Trace += t => { lock (traces) traces.Add(t.Texte); };
+        faire(a, traces);
+    });
+
+    private const byte F5 = 0x3E, F6 = 0x3F;
+    private static void Appuyer(Atelier a, byte usage) { a.Recevoir(usage, true); a.Recevoir(usage, false); }
+    private static readonly string Absent = Path.Combine(Path.GetTempPath(), "keybrad-son-absent.mp3");
+    /// <summary>Le fichier manque exprès : la plainte prouve que la soundboard a été appelée, sans rien faire entendre.</summary>
+    private static bool AJoue(List<string> traces)
+    {
+        for (var i = 0; i < 100; i++)
+        {
+            lock (traces) if (traces.Any(t => t.Contains("disparu"))) return true;
+            TestsAtelier.Pomper(20); // la commande passe par le fil de l'interface
+        }
+        return false;
+    }
+
+    [Fact]
+    public void Un_son_posé_depuis_la_soundboard_va_dans_le_profil_et_joue_sans_elle() => AvecAtelier((a, traces) =>
+    {
+        a.AjouterProfil("Jeux");
+        var principal = a.Profils[0];
+        a.ModePlanche = true;
+        a.ChoisirToucheDe(a.Planche.Sons[0], principal);
+        Assert.False(a.ModePlanche); // le clavier se montre, dans le bon profil
+        Assert.Same(principal, a.ProfilActif);
+        Assert.Contains("Principal", a.ConsignePoser);
+        a.Devant = true;
+        Appuyer(a, F5);
+        Assert.True(SonsDesProfils.Joue(principal.Touches["F5"].Etapes.Single(), "Rire"));
+        Assert.Empty(a.Profils[1].Touches);
+        Assert.Null(a.SonAPoser);
+        Assert.True(a.ModePlanche); // de retour aux sons, pour le suivant
+        Assert.Equal("F5", a.Planche.Sons[0].Legende);
+        Assert.Empty(traces); // la touche a servi à choisir, pas à jouer
+
+        a.ModePlanche = false;
+        a.Devant = false;
+        Appuyer(a, F5);
+        Assert.True(AJoue(traces));
+
+        a.ProfilActif = a.Profils[1];
+        Assert.Equal("F5 (Principal)", a.Planche.Sons[0].Legende);
+    });
+
+    [Fact]
+    public void KeyBrad_devant_une_touche_de_son_joue_quand_même() => AvecAtelier((a, traces) =>
+    {
+        a.ChoisirToucheDe(a.Planche.Sons[0], a.ProfilActif);
+        a.PoserSon(a.Touches.First(t => t.Id == "F5"));
+        a.Devant = true;
+        Appuyer(a, F5); // soundboard à l'écran
+        Assert.True(AJoue(traces));
+        Assert.Null(a.Selection); // pas de bulle sur un clavier caché
+        lock (traces) traces.Clear();
+        a.ModePlanche = false;
+        Appuyer(a, F5); // clavier à l'écran : choisie, et entendue
+        Assert.True(AJoue(traces));
+        Assert.Equal("F5", a.Selection!.Id);
+    });
+
+    /// <summary>Une demi-seconde de silence, vraiment jouée dans la sortie audio, soundboard jamais ouverte.</summary>
+    [FaitReel]
+    public void Le_son_d_une_touche_sort_vraiment() => AvecAtelier((a, traces) =>
+    {
+        var f = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".wav");
+        using (var w = new BinaryWriter(File.Create(f)))
+        {
+            const int n = 24000;
+            w.Write("RIFF"u8); w.Write(36 + n * 2); w.Write("WAVEfmt "u8); w.Write(16); w.Write((short)1); w.Write((short)1);
+            w.Write(48000); w.Write(96000); w.Write((short)2); w.Write((short)16); w.Write("data"u8); w.Write(n * 2); w.Write(new byte[n * 2]);
+        }
+        try
+        {
+            a.Planche.Sons[0].Fichier = f;
+            a.ProfilActif.Touches["F5"] = SonsDesProfils.Pour(a.Planche.Sons[0]);
+            a.ProfilActif = a.Profils[0];
+            a.AjouterProfil("Copie", a.ProfilActif);
+            Assert.False(a.ModePlanche);
+            Appuyer(a, F5);
+            for (var i = 0; i < 100 && a.Mixeur.EnCours == 0; i++) TestsAtelier.Pomper(10);
+            Assert.Equal(1, a.Mixeur.EnCours);
+            for (var i = 0; i < 200 && a.Mixeur.EnCours > 0; i++) TestsAtelier.Pomper(10);
+            Assert.Equal(0, a.Mixeur.EnCours);
+        }
+        finally { File.Delete(f); }
+    });
+
+    [Fact]
+    public void Poser_un_son_sur_une_touche_prise_se_défait() => AvecAtelier((a, _) =>
+    {
+        a.Selection = a.Touches.First(t => t.Id == "F6");
+        a.Edition!.Etapes.Add(new EtapePause { Millisecondes = 7 });
+        a.ChoisirToucheDe(a.Planche.Sons[1], a.ProfilActif);
+        a.Devant = true;
+        Appuyer(a, F6);
+        Assert.True(SonsDesProfils.Joue(a.ProfilActif.Touches["F6"].Etapes.Single(), "Buzzer"));
+        a.Annuler();
+        Assert.False(a.ModePlanche);
+        Assert.Equal(7, Assert.IsType<EtapePause>(a.ProfilActif.Touches["F6"].Etapes.Single()).Millisecondes);
+        Assert.Equal("", a.Planche.Sons[1].Legende);
+    });
+
+    [Fact]
+    public void Un_son_qui_attend_sa_touche_ne_la_prend_pas_pendant_un_jeu() => AvecAtelier((a, _) =>
+    {
+        a.ChoisirToucheDe(a.Planche.Sons[0], a.ProfilActif);
+        a.Devant = false;
+        Appuyer(a, F5);
+        Assert.Empty(a.ProfilActif.Touches);
+        a.AbandonnerPose();
+        Assert.Null(a.SonAPoser);
+        Assert.True(a.ModePlanche);
+    });
+
+    [Fact]
+    public void Supprimer_un_son_libère_ses_touches_dans_tous_les_profils() => AvecAtelier((a, _) =>
+    {
+        a.ChoisirToucheDe(a.Planche.Sons[0], a.ProfilActif);
+        a.PoserSon(a.Touches.First(t => t.Id == "F5"));
+        a.AjouterProfil("Jeux", a.ProfilActif);
+        Assert.False(a.ModePlanche);
+        Assert.Equal(2, a.TouchesDe(a.Planche.Sons[0]));
+        a.SupprimerSon(a.Planche.Sons[0]);
+        Assert.All(a.Profils, p => Assert.Empty(p.Touches));
+        Assert.All(a.Touches, t => Assert.False(t.Garnie));
+    });
+
+    [Fact]
+    public void Sans_clavier_la_première_étape_est_dite() => TestsAtelier.SurFilWpf((a, _) =>
+    {
+        a.ActualiserClavier();
+        Assert.StartsWith("Première étape", a.ResteAFaire);
+    });
 
     [Fact]
     public void Un_ancien_fichier_de_réglages_a_une_soundboard_vide()

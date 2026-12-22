@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Text.Json.Serialization;
 
 namespace KeyBrad.Core;
@@ -13,13 +14,16 @@ public sealed class SonPlanche : Observable
     public string Nom { get => _nom; set => Poser(ref _nom, Presets.Couper(value ?? "", 40)); }
     /// <summary>Copie gardée dans le dossier de KeyBrad : l'original peut disparaître.</summary>
     public string Fichier { get => _fichier; set => Poser(ref _fichier, value ?? ""); }
-    /// <summary>Identifiant de touche de <see cref="Disposition"/> ; vide = sans touche.</summary>
-    public string Touche { get => _touche; set { if (Poser(ref _touche, value ?? "")) Signaler(nameof(SansTouche)); } }
+    /// <summary>
+    /// Avant la 0.29, une touche à part des profils, qui ne répondait que soundboard ouverte. Ne reste que si le profil
+    /// avait déjà une action sur cette touche ; voir <see cref="SonsDesProfils.Reprendre"/>.
+    /// </summary>
+    public string Touche { get => _touche; set => Poser(ref _touche, value ?? ""); }
     public int Volume { get => _volume; set => Poser(ref _volume, Math.Clamp(value, 0, 100)); }
 
-    /// <summary>Ce qui est imprimé sur la touche, pour l'affichage.</summary>
-    [JsonIgnore] public string Legende { get => _legende; set => Poser(ref _legende, value ?? ""); }
-    [JsonIgnore] public bool SansTouche => Touche == "";
+    /// <summary>Les touches qui le jouent, pour l'affichage ; vide = aucune.</summary>
+    [JsonIgnore] public string Legende { get => _legende; set { if (Poser(ref _legende, value ?? "")) Signaler(nameof(SansTouche)); } }
+    [JsonIgnore] public bool SansTouche => Legende == "";
 }
 
 /// <summary>La soundboard : ses sons, et où vont votre voix et les sons.</summary>
@@ -59,6 +63,30 @@ public sealed class ReglagePlanche
     /// <summary>Les noms à proposer, dans l'ordre de la soundboard.</summary>
     public List<string> Noms() => [.. Sons.Select(s => s.Nom).Where(n => n.Trim() != "").Distinct(StringComparer.CurrentCultureIgnoreCase)];
 
+    /// <summary>Les sons dont le nom contient tous ces mots, accents et majuscules ignorés ; ceux qui commencent ainsi d'abord.</summary>
+    public List<SonPlanche> Chercher(string texte)
+    {
+        const CompareOptions souple = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
+        var c = CultureInfo.CurrentCulture.CompareInfo;
+        var mots = texte.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        // Une touche désigne un son par son nom : un doublon ou un son sans nom ne pourrait pas être choisi.
+        var tous = Sons.Where(s => s.Nom.Trim() != "").DistinctBy(s => s.Nom.Trim(), StringComparer.CurrentCultureIgnoreCase);
+        return [.. tous.Where(s => mots.All(m => c.IndexOf(s.Nom, m, souple) >= 0))
+            .OrderBy(s => mots.Length > 0 && !c.IsPrefix(s.Nom.Trim(), mots[0], souple))];
+    }
+
+    /// <summary>Donne à ce son un nom que nul autre ne porte : « Rire », puis « Rire (2) ».</summary>
+    public void NommerSeul(SonPlanche s)
+    {
+        var nom = s.Nom.Trim() is { Length: > 0 } n ? n : Tr("Son");
+        s.Nom = nom;
+        for (var i = 2; Sons.Any(x => x != s && MemeNom(x.Nom, s.Nom)); i++)
+        {
+            var fin = $" ({i})";
+            s.Nom = Presets.Couper(nom, 40 - fin.Length).TrimEnd() + fin;
+        }
+    }
+
     public static bool MemeNom(string? a, string? b) => string.Equals((a ?? "").Trim(), (b ?? "").Trim(), StringComparison.CurrentCultureIgnoreCase);
 
     /// <summary>Gain à partir d'un volume de 0 à 100 : une courbe au carré suit mieux l'oreille.</summary>
@@ -71,6 +99,48 @@ public static class SonsDesProfils
     public const string Extension = "soundboard", Commande = "jouer";
 
     public static bool Joue(Etape e) => e is EtapeExtension { Extension: Extension, Commande: Commande };
+    public static bool Joue(Etape e, string nom) => Joue(e) && ReglagePlanche.MemeNom(((EtapeExtension)e).Valeur, nom);
+
+    /// <summary>Ce qu'on pose sur une touche pour qu'elle joue ce son.</summary>
+    public static Affectation Pour(SonPlanche s) => new() { Nom = s.Nom, Etapes = { new EtapeExtension { Extension = Extension, Commande = Commande, Valeur = s.Nom } } };
+
+    /// <summary>
+    /// Les touches données aux sons avant la 0.29 passent dans le profil en service : elles répondent alors soundboard
+    /// ouverte ou non. Une touche qui a déjà une action dans ce profil la garde. Rend le nombre de touches reprises.
+    /// </summary>
+    public static int Reprendre(Reglages r)
+    {
+        if (r.Extensions.GetValueOrDefault(Extension) is not { Active: true }) return 0;
+        var f = r.Fiche;
+        var p = f.Profils.First(x => x.Id == f.ProfilActif);
+        var plan = (f.PlanNomme(f.Plan) ?? PlanClavier.Complet).Avec(f.Ajoutees, f.Codes);
+        var n = 0;
+        foreach (var s in r.Planche.Sons.Where(s => s.Touche != "").ToList())
+        {
+            if (plan.Touche(s.Touche) is null || p.Touches.GetValueOrDefault(s.Touche) is { EstVide: false }) continue;
+            if (r.Planche.Trouver(s.Nom) != s || s.Nom.Trim() == "") r.Planche.NommerSeul(s);
+            p.Touches[s.Touche] = Pour(s);
+            s.Touche = "";
+            n++;
+        }
+        return n;
+    }
+
+    /// <summary>Retire ce son des touches de ces profils ; une touche qui ne faisait que ça redevient libre. Rend le nombre de touches changées.</summary>
+    public static int Retirer(IEnumerable<Profil> profils, string nom)
+    {
+        var n = 0;
+        foreach (var p in profils)
+            foreach (var (id, a) in p.Touches.ToList())
+            {
+                var siennes = a.Etapes.Where(e => Joue(e, nom)).ToList();
+                if (siennes.Count == 0) continue;
+                foreach (var e in siennes) a.Etapes.Remove(e);
+                if (a.Etapes.Count == 0) p.Touches.Remove(id);
+                n++;
+            }
+        return n;
+    }
 
     /// <summary>
     /// Un son renommé garde ses touches : elles prennent le nouveau nom, et leur étiquette aussi quand c'était celle du son.

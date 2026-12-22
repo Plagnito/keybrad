@@ -137,7 +137,7 @@ public sealed class TestsAtelier
         if (erreur is not null) throw new Xunit.Sdk.XunitException(erreur.ToString());
     }
 
-    private static void Pomper(int ms)
+    internal static void Pomper(int ms)
     {
         var f = new DispatcherFrame();
         var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };

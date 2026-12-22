@@ -17,7 +17,7 @@
 - **Des profils**, qui peuvent suivre le jeu ou le logiciel au premier plan.
 - **Des presets** : des profils tout faits pour Discord, VLC, Euro Truck Simulator 2 et d'autres.
 - **OBS Studio et Sillon**, commandés directement, même derrière un jeu en plein écran.
-- **Une soundboard** : une touche, un son, que vos amis entendent avec votre voix dans Discord ou en jeu. Vos sons de Voicemod s'importent. Dans un profil, n'importe quelle touche peut aussi jouer un son de la soundboard : la touche, « Soundboard », puis le son.
+- **Une soundboard** : une touche, un son, que vos amis entendent avec votre voix dans Discord ou en jeu. Vos sons de Voicemod s'importent. Un son se donne à une touche d'un profil, depuis la soundboard ou depuis la touche, et joue que la soundboard soit à l'écran ou non.
 - **Toutes les formes de clavier** : appuyez sur ses touches une par une, et KeyBrad le dessine.
 
 ## Ce qu'il change sur votre ordinateur

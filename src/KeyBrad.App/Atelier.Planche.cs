@@ -3,20 +3,20 @@ using KeyBrad.Core;
 
 namespace KeyBrad.App;
 
-/// <summary>La soundboard : quand elle est ouverte, chaque touche réglée joue son son, et le câble le porte aux autres.</summary>
+/// <summary>La soundboard : les touches des profils jouent ses sons, qu'elle soit à l'écran ou non, et le câble les porte aux autres.</summary>
 public sealed partial class Atelier
 {
     public const string IdPlanche = "soundboard";
 
     private readonly MixeurPlanche _sonsPlanche;
     private TableMicro? _table;
-    private SonPlanche? _attente;
+    private SonPlanche? _aPoser;
 
     public ReglagePlanche Planche => Reglages.Planche;
     public string DossierSons => Path.Combine(Dossier, "sons");
     public bool PlancheActive => ExtensionsActives.Contains(IdPlanche);
 
-    /// <summary>La fenêtre montre la soundboard au lieu du clavier, et les touches jouent ses sons.</summary>
+    /// <summary>La fenêtre montre la soundboard au lieu du clavier. Les touches, elles, ne changent pas de rôle.</summary>
     public bool ModePlanche
     {
         get => PlancheActive && Planche.Ouverte;
@@ -25,8 +25,7 @@ public sealed partial class Atelier
             if (value == ModePlanche || value && !PlancheActive) return;
             Planche.Ouverte = value;
             if (value) Selection = null;
-            ToucheAttendue = null;
-            LegendesPlanche();
+            SonAPoser = null;
             Signaler();
             Planifier();
         }
@@ -89,6 +88,7 @@ public sealed partial class Atelier
         if (!PlancheActive)
         {
             (EtatMicro, CableAbsent) = ("", false);
+            SonAPoser = null;
             Signaler(null);
             return;
         }
@@ -141,8 +141,23 @@ public sealed partial class Atelier
 
     public void LegendesPlanche()
     {
-        foreach (var s in Planche.Sons) s.Legende = s.Touche == "" ? "" : Touches.FirstOrDefault(t => t.Id == s.Touche)?.Legende is { Length: > 0 } l ? l : s.Touche;
+        var touches = new Dictionary<string, List<string>>(StringComparer.CurrentCultureIgnoreCase);
+        // Le profil en service d'abord : ce sont les touches qui répondent maintenant.
+        foreach (var p in Profils.OrderBy(p => p != _profil))
+            foreach (var (id, a) in p.Touches)
+                foreach (var nom in a.Etapes.Where(SonsDesProfils.Joue).Select(e => ((EtapeExtension)e).Valeur.Trim()).Distinct(StringComparer.CurrentCultureIgnoreCase))
+                {
+                    if (!touches.TryGetValue(nom, out var l)) touches[nom] = l = [];
+                    l.Add(LegendeDe(id) + (p == _profil ? "" : $" ({p.Nom})"));
+                }
+        foreach (var s in Planche.Sons)
+            s.Legende = string.Join(", ", touches.GetValueOrDefault(s.Nom.Trim(), []).Concat(s.Touche == "" ? [] : [LegendeDe(s.Touche)]));
     }
+
+    private string LegendeDe(string id) => Touches.FirstOrDefault(t => t.Id == id)?.Legende is { Length: > 0 } l ? l : id;
+
+    /// <summary>La touche joue un son de la soundboard : l'entendre ne dérange rien, même KeyBrad devant.</summary>
+    private bool JoueUnSon(ToucheVue t) => PlancheActive && t.Affectation is { } a && a.Etapes.Count > 0 && a.Etapes.All(SonsDesProfils.Joue);
 
     /// <summary>Copie les fichiers dans le dossier de KeyBrad. Rend le nombre de sons ajoutés.</summary>
     public int AjouterSons(IEnumerable<(string Fichier, string Nom)> sons)
@@ -160,13 +175,14 @@ public sealed partial class Atelier
                 File.Copy(fichier, copie, true);
                 s.Fichier = copie;
                 Planche.Sons.Add(s);
+                Planche.NommerSeul(s);
                 n++;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { panne = e.Message; }
         }
         Planifier();
         if (panne is not null) Dire("", Tr("Un son n'a pas pu être ajouté : ") + panne, true);
-        else if (n > 0) Dire("", n == 1 ? Tr("Son ajouté. Clic droit dessus pour lui donner une touche.") : TrF($"{n} sons ajoutés. Clic droit sur un son pour lui donner une touche."), false);
+        else if (n > 0) Dire("", n == 1 ? Tr("Son ajouté. Cliquez sur « Choisir une touche » pour le jouer depuis votre clavier.") : TrF($"{n} sons ajoutés. Cliquez sur « Choisir une touche » pour en jouer un depuis votre clavier."), false);
         return n;
     }
 
@@ -181,7 +197,9 @@ public sealed partial class Atelier
     public void SupprimerSon(SonPlanche s)
     {
         Planche.Sons.Remove(s);
-        if (_attente == s) ToucheAttendue = null;
+        // Un autre son du même nom répondrait encore à ces touches.
+        if (Planche.Trouver(s.Nom) is null) SonsDesProfils.Retirer(Reglages.Claviers.Values.SelectMany(f => f.Profils), s.Nom);
+        ChargerProfil();
         // Seulement notre copie, jamais un fichier de l'utilisateur.
         if (Path.GetDirectoryName(s.Fichier) is { } d && string.Equals(Path.GetFullPath(d), Path.GetFullPath(DossierSons), StringComparison.OrdinalIgnoreCase))
             try { File.Delete(s.Fichier); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
@@ -192,39 +210,85 @@ public sealed partial class Atelier
     {
         var ancien = s.Nom;
         s.Nom = nom;
+        Planche.NommerSeul(s);
         SonsDesProfils.Renommer(Reglages, ancien, s.Nom);
         Planifier();
     }
 
-    public void RetirerTouche(SonPlanche s) { s.Touche = ""; LegendesPlanche(); Planifier(); }
+    /// <summary>Nombre de touches qui jouent ce son, sur tous les claviers.</summary>
+    public int TouchesDe(SonPlanche s) => Reglages.Claviers.Values.SelectMany(f => f.Profils).SelectMany(p => p.Touches.Values).Count(a => a.Etapes.Any(e => SonsDesProfils.Joue(e, s.Nom)));
 
-    /// <summary>Son qui attend la prochaine touche appuyée sur le second clavier.</summary>
-    public SonPlanche? ToucheAttendue
+    /// <summary>Retire ce son de toutes les touches de ce clavier.</summary>
+    public void RetirerTouches(SonPlanche s)
     {
-        get => _attente;
-        set
+        var avant = s.Legende;
+        SonsDesProfils.Retirer(Profils, s.Nom);
+        s.Touche = "";
+        ChargerProfil();
+        Planifier();
+        Dire(avant, TrF($"ne joue plus « {s.Nom} »."), false);
+    }
+
+    // ---------- Donner une touche à un son ----------
+
+    /// <summary>Son qui attend sa touche : la prochaine cliquée à l'écran, ou enfoncée sur le second clavier, le jouera.</summary>
+    public SonPlanche? SonAPoser
+    {
+        get => _aPoser;
+        private set
         {
-            _attente = value;
+            if (_aPoser == value) return;
+            _aPoser = value;
             Signaler();
-            if (value is not null) Dire(value.Nom, Tr("Appuyez sur la touche du second clavier qui jouera ce son."), false);
+            Signaler(nameof(ConsignePoser));
         }
+    }
+
+    public string ConsignePoser => _aPoser is null ? "" : TrF($"Quelle touche jouera « {_aPoser.Nom} » dans le profil « {_profil.Nom} » ?");
+
+    /// <summary>Montre le clavier dans ce profil et attend la touche.</summary>
+    public void ChoisirToucheDe(SonPlanche s, Profil p)
+    {
+        if (Verification is not null) { Dire("", Tr("Terminez d'abord la vérification en cours."), true); return; }
+        if (!Profils.Contains(p)) return;
+        ModePlanche = false;
+        Selection = null;
+        ProfilActif = p;
+        SonAPoser = s;
+    }
+
+    public void AbandonnerPose()
+    {
+        if (SonAPoser is null) return;
+        SonAPoser = null;
+        ModePlanche = true;
+    }
+
+    /// <summary>Pose le son sur cette touche du profil en service, puis revient aux sons pour régler le suivant.</summary>
+    public void PoserSon(ToucheVue t)
+    {
+        if (_aPoser is not { } s || !t.Active) return;
+        // Une touche désigne son son par son nom : il doit n'en désigner qu'un.
+        if (Planche.Trouver(s.Nom) != s || s.Nom.Trim() == "") Planche.NommerSeul(s);
+        var avant = _profil.Touches.GetValueOrDefault(t.Id);
+        _retour = (_profil, t.Id, avant);
+        t.Affectation = _profil.Touches[t.Id] = SonsDesProfils.Pour(s);
+        s.Touche = "";
+        SonAPoser = null;
+        ModePlanche = true;
+        Planifier();
+        Dire(t.Legende, avant is { EstVide: false }
+            ? TrF($"jouera « {s.Nom} » dans le profil « {_profil.Nom} », à la place de son ancienne action. Ctrl + Z pour revenir.")
+            : TrF($"jouera « {s.Nom} » dans le profil « {_profil.Nom} », soundboard ouverte ou non."), false);
     }
 
     private static EtapeSon EtapeDe(SonPlanche s) => new() { Fichier = s.Fichier, Volume = s.Volume, Mode = ModeSon.Recommencer };
 
-    /// <summary>Vrai si la touche a servi à la soundboard.</summary>
+    /// <summary>Vrai si la touche a servi à la soundboard, en dehors des profils.</summary>
     private bool RecevoirPlanche(ToucheVue t)
     {
-        if (_attente is { } choisi)
-        {
-            foreach (var autre in Planche.Sons.Where(x => x.Touche == t.Id && x != choisi)) autre.Touche = "";
-            choisi.Touche = t.Id;
-            ToucheAttendue = null;
-            LegendesPlanche();
-            Planifier();
-            Dire(t.Legende, TrF($"jouera « {choisi.Nom} »."), false);
-            return true;
-        }
+        if (_aPoser is not null && Devant) { PoserSon(t); return true; }
+        // Touches d'avant la 0.29, quand le profil avait déjà une action au même endroit.
         if (!ModePlanche || Planche.Sons.FirstOrDefault(x => x.Touche == t.Id) is not { } s) return false;
         if (!File.Exists(s.Fichier)) { Dire(t.Legende, Tr("le fichier de ce son a disparu"), true); return true; }
         Moteur.Enfoncer(t.Id, new Affectation { Nom = s.Nom, Etapes = { EtapeDe(s) } }, t.Legende);

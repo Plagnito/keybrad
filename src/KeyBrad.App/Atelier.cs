@@ -152,6 +152,7 @@ public sealed partial class Atelier : Observable, IDisposable
             _profil = value;
             Reglages.ProfilActif = value.Id;
             Signaler();
+            Signaler(nameof(ConsignePoser));
             ChargerProfil();
             Planifier();
         }
@@ -352,6 +353,7 @@ public sealed partial class Atelier : Observable, IDisposable
         Reglages.Profils.Add(p);
         Profils.Add(p);
         ProfilActif = p;
+        ModePlanche = false; // un nouveau profil se règle sur le clavier
     }
 
     /// <summary>Ajoute un profil tout prêt, sans toucher aux autres.</summary>
@@ -364,6 +366,7 @@ public sealed partial class Atelier : Observable, IDisposable
         Reglages.Profils.Add(p);
         Profils.Add(p);
         ProfilActif = p;
+        ModePlanche = false;
         // Montré pour être relu ; on reviendra au profil d'avant en quittant le jeu.
         if (p.Programmes.Count > 0) (Fiche.ProfilAvant, _programmeVu) = (avant, null);
         Planifier();
@@ -598,7 +601,7 @@ public sealed partial class Atelier : Observable, IDisposable
         get => _selection;
         set
         {
-            if (value is { Active: false }) return;
+            if (value is { Active: false } || value is not null && ModePlanche) return; // la bulle se pose à côté d'une touche visible
             if (_selection is not null) _selection.Selectionnee = false;
             Debrancher();
             _selection = value;
@@ -697,6 +700,7 @@ public sealed partial class Atelier : Observable, IDisposable
     {
         if (_retour is not { } r || !Profils.Contains(r.Profil)) return;
         _retour = null;
+        ModePlanche = false;
         ProfilActif = r.Profil;
         var t = Touches.First(x => x.Id == r.Touche);
         PoserAffectation(t, r.Avant);
@@ -724,7 +728,7 @@ public sealed partial class Atelier : Observable, IDisposable
     {
         if (Verification is null && VerificationRequise)
         {
-            if (enfonce) Dire("", Tr("Les touches de ce clavier n'ont pas encore été vérifiées : cliquez sur l'état du clavier, en haut à droite."), true);
+            if (enfonce) Dire("", Tr("Les touches de ce clavier n'ont pas encore été vérifiées : cliquez sur « Configurer le clavier », en haut."), true);
             return;
         }
         Recevoir(usage, enfonce);
@@ -762,8 +766,11 @@ public sealed partial class Atelier : Observable, IDisposable
         if (RecevoirPlanche(t)) return;
         if (Devant && !Reglages.AgirDevant)
         {
+            // Une fenêtre ouverte parle de la touche choisie : ne pas en changer dessous.
+            if (System.Windows.Interop.ComponentDispatcher.IsThreadModal) return;
             if (Selection != t) Selection = t;
-            if (t.Garnie) Dire(t.Legende, Tr("Touche choisie. Elle agira dès que vous serez dans une autre fenêtre."), false);
+            if (JoueUnSon(t)) { Moteur.Enfoncer(t.Id, t.Affectation, t.Legende); return; }
+            if (t.Garnie && !ModePlanche) Dire(t.Legende, Tr("Touche choisie. Elle agira dès que vous serez dans une autre fenêtre."), false);
             return;
         }
         Moteur.Enfoncer(t.Id, t.Affectation, t.Legende);
@@ -877,7 +884,18 @@ public sealed partial class Atelier : Observable, IDisposable
         Signaler(nameof(EtatClavier));
         Signaler(nameof(ClavierReserve));
         Signaler(nameof(NomClavier));
+        // Tant que le clavier ne sert à rien, dire quoi faire, et où.
+        ResteAFaire = Verification is not null || _capture is not null ? ""
+            : Reglages.Clavier == "" ? Tr("Première étape : dites à KeyBrad quel clavier servira de pavé d'actions.")
+            : !PlanChoisi ? Tr("Il reste à choisir la forme de ce clavier.")
+            : VerificationRequise && (ClavierLu || essai) ? Tr("Il reste à vérifier les touches de ce clavier, une seule fois.")
+            : !ClavierReserve && !Reglages.ModeEssai && normal ? Tr("Ce clavier est choisi, mais ses touches ne déclenchent encore rien : réservez-le à KeyBrad, ou passez en mode essai.")
+            : "";
+        Signaler(nameof(ResteAFaire));
     }
+
+    /// <summary>Prochaine étape de la configuration du clavier ; vide quand il est en service.</summary>
+    public string ResteAFaire { get; private set; } = "";
 
     /// <summary>Nom du clavier en service ; vide avant tout choix.</summary>
     public string NomClavier => Reglages.Actif == "" ? "" : Fiche.NomAffiche;
@@ -969,7 +987,13 @@ public sealed partial class Atelier : Observable, IDisposable
         Signaler(nameof(MessageErreur));
     }
 
-    public void Planifier() { _sauvegarde.Stop(); _sauvegarde.Start(); AccorderSuivi(); }
+    public void Planifier()
+    {
+        _sauvegarde.Stop();
+        _sauvegarde.Start();
+        AccorderSuivi();
+        if (PlancheActive) LegendesPlanche(); // une touche a pu gagner ou perdre un son
+    }
 
     public void EnregistrerMaintenant() { if (_sauvegarde.IsEnabled) Enregistrer(); }
 

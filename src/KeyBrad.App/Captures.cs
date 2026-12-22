@@ -23,6 +23,14 @@ internal static class Captures
         Exemple(a);
         var f = new MainWindow(a);
         Montrer(f);
+        if (Environment.GetEnvironmentVariable("KEYBRAD_PHOTOS") == "soundboard")
+        {
+            // Quelques secondes au lieu de plusieurs minutes.
+            PhotosPlanche(a, f, dossier);
+            f.Close();
+            PresentationTraceSources.DataBindingSource.Flush();
+            return;
+        }
         Photo(f, f.Racine, dossier, "1-vide");
         void Choisir(string id) => a.Selection = a.Touches.First(t => t.Id == id);
         Choisir("L4");
@@ -204,31 +212,86 @@ internal static class Captures
         Montrer(x);
         Photo(x, (FrameworkElement)x.Racine.Content, dossier, "43-extensions-soundboard");
         x.Close();
+        a.Planche.Cable = "CABLE"; // absent : rien ne part dans le vrai câble pendant les photos
         a.RegleExtension(planche, true, 0, null).GetAwaiter().GetResult();
         foreach (var (nom, touche) in new[] { (D("Applaudissements", "Applause"), "F1"), (D("Roulement de tambour", "Drum roll"), "F2"), ("Buzzer", "F3"),
             (D("Rire en boîte", "Laugh track"), "F4"), (D("Victoire !", "Victory!"), "F5"), (D("Corne de brume", "Foghorn"), "F6"), ("Voicemod 1", ""), ("Voicemod 2", "") })
             a.Planche.Sons.Add(new SonPlanche { Nom = nom, Touche = touche, Fichier = Path.Combine(dossier, nom + ".mp3") });
+        SonsDesProfils.Reprendre(a.Reglages);
+        a.Planifier();
         a.ModePlanche = true;
         a.Dire("F5", D("jouera « Victoire ! ».", "will play “Victory!”."), false);
         Photo(f, f.Racine, dossier, "44-soundboard");
-        a.ToucheAttendue = a.Planche.Sons[6];
+        // Donner une touche à un son : le profil s'il y en a plusieurs, puis la touche.
+        if (f.DemanderProfil(a.Planche.Sons[6], f.Racine) is { } profils) { profils.IsOpen = true; Photo(f, profils, dossier, "44b-soundboard-profil"); profils.IsOpen = false; }
+        a.ChoisirToucheDe(a.Planche.Sons[6], a.ProfilActif);
         Photo(f, f.Racine, dossier, "45-soundboard-touche");
-        a.ToucheAttendue = null;
+        a.PoserSon(a.Touches.First(t => t.Id == "F7"));
+        Photo(f, f.Racine, dossier, "45b-soundboard-posee");
+        File.WriteAllText(Path.Combine(dossier, "clics.txt"), ParcoursClics(a, f));
         a.ModePlanche = false;
         // Depuis un profil : la touche, « Soundboard », puis le son.
         a.Selection = a.Touches.First(t => t.Id == "L6");
         a.Edition!.Etapes.Clear();
         a.Edition.Nom = "";
-        var menu = f.MenuSoundboard(f.Racine, a.Edition, (EtapeExtension)Famille.Pour(planche).Creer());
-        Photo(f, menu, dossier, "46-soundboard-menu");
-        menu.Items.OfType<MenuItem>().First(i => (string)i.Header == a.Planche.Sons[4].Nom).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-        menu.IsOpen = false;
+        var sons = new FenetreSons(a, "", commandes: true);
+        Montrer(sons);
+        Photo(sons, sons.Racine, dossier, "46-soundboard-choix");
+        sons.Chercher(D("vic", "vic"));
+        Photo(sons, sons.Racine, dossier, "46b-soundboard-recherche");
+        sons.Close();
+        a.Edition.Etapes.Add(SonsDesProfils.Pour(a.Planche.Sons[4]).Etapes[0]);
+        a.Edition.Nom = a.Planche.Sons[4].Nom;
         Photo(f, f.Racine, dossier, "47-soundboard-touche-profil");
         a.Edition.Etapes.Clear();
         a.Edition.Nom = "";
         a.Selection = null;
+        // Aucun clavier choisi, dans la plus petite fenêtre : la première étape est dite.
+        var (l, h) = (f.Width, f.Height);
+        (f.Width, f.Height) = (1100, 600);
+        a.ActualiserClavier();
+        Photo(f, f.Racine, dossier, "48-premiere-etape");
+        (f.Width, f.Height) = (l, h);
+        foreach (var s in a.Planche.Sons) SonsDesProfils.Retirer(a.Profils, s.Nom);
         a.Planche.Sons.Clear();
         a.RegleExtension(planche, false, 0, "").GetAwaiter().GetResult();
+    }
+
+    /// <summary>De vrais événements de souris sur la fenêtre : ce que les essais de l'atelier ne voient pas.</summary>
+    private static string ParcoursClics(Atelier a, MainWindow f)
+    {
+        var dit = new List<string>();
+        void Verifier(string quoi, bool oui) => dit.Add((oui ? "oui  " : "NON  ") + quoi);
+        void Tourner() => f.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        T Trouver<T>(Func<T, bool> bon) where T : FrameworkElement => MainWindow.Dessous(f.Racine).OfType<T>().First(bon);
+        void Relacher(UIElement x)
+        {
+            // Ceux que Windows envoie : WPF en tire lui-même « bouton gauche », élément par élément.
+            foreach (var ev in new[] { System.Windows.Input.Mouse.PreviewMouseUpEvent, System.Windows.Input.Mouse.MouseUpEvent })
+                x.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = ev });
+            Tourner();
+        }
+        void Cliquer(Button b) { b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Tourner(); }
+
+        var profil = a.ProfilActif;
+        a.ModePlanche = true;
+        Tourner();
+        Relacher(Trouver<ListBoxItem>(i => i.DataContext == profil));
+        Verifier("cliquer le profil déjà en service ferme la soundboard", !a.ModePlanche && a.ProfilActif == profil);
+
+        a.ModePlanche = true;
+        Tourner();
+        var son = a.Planche.Sons[7];
+        Cliquer(Trouver<Button>(b => b.DataContext == son));
+        Verifier("plusieurs profils : rien n'est choisi d'office", a.SonAPoser is null && a.ModePlanche);
+        a.ChoisirToucheDe(son, profil);
+        Tourner();
+        Cliquer(Trouver<Button>(b => b.DataContext is ToucheVue { Id: "F9" }));
+        Verifier("la touche cliquée à l'écran joue le son", profil.Touches.GetValueOrDefault("F9")?.Etapes.Any(e => SonsDesProfils.Joue(e, son.Nom)) == true && a.Selection is null);
+        Verifier("la tuile montre sa touche", son.Legende.StartsWith("F9"));
+        a.RetirerTouches(son);
+        Verifier("retirée, elle redevient libre", !profil.Touches.ContainsKey("F9") && son.SansTouche);
+        return string.Join("\n", dit);
     }
 
     private static string ParcoursObs(Atelier a, MainWindow f, string dossier, int port)
@@ -396,7 +459,8 @@ internal static class Captures
         using (var d = v.RenderOpen())
         {
             d.DrawRectangle((Brush)f.FindResource("Fond"), null, new Rect(0, 0, e.ActualWidth, e.ActualHeight));
-            d.DrawRectangle(new VisualBrush(e) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, null, new Rect(0, 0, e.ActualWidth, e.ActualHeight));
+            // Sans cadre fixe, l'ombre de la bulle de réglage décale toute l'image.
+            d.DrawRectangle(new VisualBrush(e) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(VisualTreeHelper.GetOffset(e).X, VisualTreeHelper.GetOffset(e).Y, e.ActualWidth, e.ActualHeight), Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top }, null, new Rect(0, 0, e.ActualWidth, e.ActualHeight));
         }
         r.Render(v);
         var png = new PngBitmapEncoder();

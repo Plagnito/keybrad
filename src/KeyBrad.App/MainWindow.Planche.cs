@@ -19,8 +19,37 @@ public partial class MainWindow
 
     private void AjouterSons(object s, RoutedEventArgs e)
     {
+        DemanderSons(this, _atelier);
+    }
+
+    /// <summary>Rend le nombre de sons ajoutés.</summary>
+    internal static int DemanderSons(Window parent, Atelier atelier)
+    {
         var d = new OpenFileDialog { Title = Tr("Ajouter des sons"), Multiselect = true, Filter = Tr("Sons|*.mp3;*.wav;*.m4a;*.aac;*.flac;*.wma;*.ogg;*.opus|Tous les fichiers|*.*") };
-        if (d.ShowDialog(this) == true) _atelier.AjouterSons(d.FileNames.Select(f => (f, "")));
+        return d.ShowDialog(parent) == true ? atelier.AjouterSons(d.FileNames.Select(f => (f, ""))) : 0;
+    }
+
+    // ---------- Du profil à la soundboard, et retour ----------
+
+    /// <summary>Cliquer un profil montre son clavier, même si c'est déjà celui en service.</summary>
+    private void CliquerProfil(object s, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is DependencyObject o && ItemsControl.ContainerFromElement((ItemsControl)s, o) is not null) _atelier.ModePlanche = false;
+    }
+
+    private void ToucheProfil(object s, KeyEventArgs e)
+    {
+        if (e.Key is Key.Left or Key.Right or Key.Enter or Key.Space) _atelier.ModePlanche = false;
+    }
+
+    private void ChangerSonDeTouche(object s, RoutedEventArgs e)
+    {
+        var x = Donnee<EtapeExtension>(s);
+        var a = _atelier.Edition;
+        var avant = x.Valeur;
+        if (FenetreSons.Demander(this, _atelier, avant, commandes: false) is not { } c) return;
+        x.Valeur = c.Valeur;
+        if (a is not null && (a.Nom == "" || ReglagePlanche.MemeNom(a.Nom, avant))) a.Nom = c.Valeur; // visible sur la touche
     }
 
     private static string[] Audio(DragEventArgs e) => e.Data.GetData(DataFormats.FileDrop) is string[] f
@@ -47,9 +76,30 @@ public partial class MainWindow
         if (SonDe(s) is { } son) _atelier.JouerSon(son);
     }
 
-    private void ToucheDuSon(object s, RoutedEventArgs e) { if (SonDe(s) is { } son) _atelier.ToucheAttendue = son; }
+    private void ToucheDuSon(object s, RoutedEventArgs e) { if (SonDe(s) is { } son) DemanderProfil(son, s as Button); }
 
-    private void RetirerToucheDuSon(object s, RoutedEventArgs e) { if (SonDe(s) is { } son) _atelier.RetirerTouche(son); }
+    /// <summary>Un seul profil : on passe au choix de la touche. Plusieurs : on demande d'abord lequel.</summary>
+    internal ContextMenu? DemanderProfil(SonPlanche son, UIElement? depuis)
+    {
+        if (_atelier.Profils.Count == 1) { _atelier.ChoisirToucheDe(son, _atelier.ProfilActif); return null; }
+        var m = new ContextMenu { Placement = depuis is null ? System.Windows.Controls.Primitives.PlacementMode.MousePoint : System.Windows.Controls.Primitives.PlacementMode.Bottom, PlacementTarget = depuis ?? this, MaxHeight = 520 };
+        m.Items.Add(new MenuItem { Header = Tr("Dans quel profil ?"), IsEnabled = false });
+        foreach (var p in _atelier.Profils.OrderBy(p => p != _atelier.ProfilActif))
+        {
+            var i = new MenuItem { Header = p.Nom.Replace("_", "__"), InputGestureText = p == _atelier.ProfilActif ? Tr("en service") : "" };
+            i.Click += (_, _) => _atelier.ChoisirToucheDe(son, p);
+            m.Items.Add(i);
+        }
+        // Ouvert depuis un autre menu, il attend que celui-ci soit refermé.
+        Dispatcher.BeginInvoke(() => m.IsOpen = true, System.Windows.Threading.DispatcherPriority.Input);
+        return m;
+    }
+
+    private void AbandonnerPose(object s, RoutedEventArgs e) => _atelier.AbandonnerPose();
+
+    private void GarderSons(object s, RoutedEventArgs e) => _atelier.Planifier(); // le volume se règle dans ce menu
+
+    private void RetirerToucheDuSon(object s, RoutedEventArgs e) { if (SonDe(s) is { } son) _atelier.RetirerTouches(son); }
 
     private void RenommerSon(object s, RoutedEventArgs e)
     {
@@ -58,7 +108,9 @@ public partial class MainWindow
 
     private void SupprimerSon(object s, RoutedEventArgs e)
     {
-        if (SonDe(s) is { } son && MessageBox.Show(this, TrF($"Supprimer « {son.Nom} » de la soundboard ?"), "KeyBrad", MessageBoxButton.OKCancel) == MessageBoxResult.OK)
+        if (SonDe(s) is not { } son) return;
+        var n = _atelier.TouchesDe(son);
+        if (MessageBox.Show(this, TrF($"Supprimer « {son.Nom} » de la soundboard ?") + (n == 0 ? "" : TrF($"\n\nTouches de vos profils qui ne le joueront plus : {n}.")), "KeyBrad", MessageBoxButton.OKCancel) == MessageBoxResult.OK)
             _atelier.SupprimerSon(son);
     }
 

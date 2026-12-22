@@ -172,11 +172,14 @@ public sealed class EtapeExtension : Etape
 
     private CommandeExtension? Connue => Extensions.Trouver(Extension)?.Trouver(Commande);
     [JsonIgnore] public string Choix => Connue?.Choix ?? "";
+    /// <summary>Le son se choisit dans une fenêtre où l'on cherche, pas dans une liste.</summary>
+    [JsonIgnore] public bool JoueUnSon => SonsDesProfils.Joue(this);
+    [JsonIgnore] public bool ChoixEnListe => Choix != "" && !JoueUnSon;
     [JsonIgnore] public string Aide => Connue?.Aide ?? Tr("Cette version de KeyBrad ne connaît pas cette commande.");
     public override string Resume => Connue is not { } c ? TrF($"Commande « {Commande} » inconnue de KeyBrad")
         : c.Choix == "" ? c.Nom : Valeur == "" ? c.Nom + Tr(" (à choisir)") : TrF($"{c.Choix} « {Valeur} »");
 
-    private void Redire() { Signaler(nameof(Resume)); Signaler(nameof(Choix)); Signaler(nameof(Aide)); }
+    private void Redire() { Signaler(nameof(Resume)); Signaler(nameof(Choix)); Signaler(nameof(JoueUnSon)); Signaler(nameof(ChoixEnListe)); Signaler(nameof(Aide)); }
 }
 
 public sealed class EtapeMedia : Etape
@@ -442,6 +445,7 @@ public sealed class Reglages
         else if (EuroTruck == false) EuroTruck = null;
         AvecExtensions = true;
         Planche = (Planche ?? new()).Reparer();
+        SonsDesProfils.Reprendre(this);
         Version = VersionActuelle;
         return this;
     }

@@ -182,6 +182,7 @@ dotnet publish src/KeyBrad.App -c Release -o dist/KeyBrad
 KeyBrad.exe --quitter                         # ferme KeyBrad proprement, et attend
 KeyBrad.exe --donnees <dossier>               # réglages jetables
 KeyBrad.exe --donnees <dossier> --captures <dossier>   # images de l'interface, sans fenêtre visible
+$env:KEYBRAD_PHOTOS="soundboard"                      # seulement la soundboard : quelques secondes, et clics.txt
 KeyBrad.Pilote.exe etat                       # état du clavier, en lecture seule
 KeyBrad.Pilote.exe simuler <interface> <clavier pour écrire>   # vérifie tout sans rien modifier
 ```
