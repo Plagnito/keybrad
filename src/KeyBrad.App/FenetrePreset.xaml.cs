@@ -89,7 +89,7 @@ public partial class FenetrePreset : Window
         Montrer();
     }
 
-    private int Compter(Preset p, Risque r) => p.Touches.Values.SelectMany(a => a.Etapes).Count(e => Presets.Evaluer(e, Trouver) == r);
+    private int Compter(Preset p, Risque r) => p.Touches.Values.SelectMany(a => a.Toutes).Count(e => Presets.Evaluer(e, Trouver) == r);
 
     private void Refaire(object s, RoutedEventArgs e) => Montrer();
 
@@ -139,11 +139,12 @@ public partial class FenetrePreset : Window
         var ordre = PlanClavier.Complet.Touches.Select((t, i) => (t.Id, i)).ToDictionary(t => t.Id, t => t.i);
         Liste.ItemsSource = _preset.Touches.OrderBy(t => ordre.GetValueOrDefault(t.Key, 999)).Select(t =>
         {
-            var lignes = t.Value.Etapes.Select(e =>
+            var lignes = Presets.ParAppui(t.Value).Select(x =>
             {
+                var e = x.Etape;
                 var r = Presets.Evaluer(e, Trouver);
                 var ecartee = sans.Contains(t.Key) || _recu is not null && !complet && r == Risque.Execute;
-                return new LignePreset(Presets.Detailler(e, Trouver), Encre(r), ecartee ? TextDecorations.Strikethrough : null);
+                return new LignePreset(Presets.Prefixe(x.Geste) + Presets.Detailler(e, Trouver), Encre(r), ecartee ? TextDecorations.Strikethrough : null);
             }).ToList();
             return new TouchePreset(Nommer(t.Key) + (deplacees.TryGetValue(t.Key, out var vers) ? " → " + Nommer(vers) : ""), t.Value.Nom, lignes);
         }).ToList();

@@ -71,8 +71,86 @@ public partial class MainWindow
 
     private void ArreterSons(object s, RoutedEventArgs e) => _atelier.ArreterSons();
 
+    // ---------- Ranger les sons ----------
+
+    private void CliquerEtoile(object s, RoutedEventArgs e) { if (SonDe(s) is { } son) _atelier.BasculerFavori(son); }
+
+    private void MenuRanger(object s, RoutedEventArgs e)
+    {
+        if (s is not MenuItem m || SonDe(s) is not { } son || e.OriginalSource != s) return;
+        m.Items.Clear();
+        void Entree(string titre, bool coche, Action faire)
+        {
+            var i = new MenuItem { Header = titre.Replace("_", "__"), IsChecked = coche };
+            i.Click += (_, _) => faire();
+            m.Items.Add(i);
+        }
+        foreach (var c in _atelier.Planche.Categories()) Entree(c, ReglagePlanche.MemeNom(c, son.Categorie), () => _atelier.RangerSon(son, c));
+        if (m.Items.Count > 0) m.Items.Add(new Separator());
+        Entree(Tr("Nouvelle catégorie…"), false, () => { if (FenetreNom.Demander(this, Tr("Nouvelle catégorie"), "") is { } n) _atelier.RangerSon(son, n); });
+        if (son.Categorie != "") Entree(Tr("Retirer de sa catégorie"), false, () => _atelier.RangerSon(son, ""));
+    }
+
+    private void MenuMode(object s, RoutedEventArgs e)
+    {
+        if (s is not MenuItem m || SonDe(s) is not { } son || e.OriginalSource != s) return;
+        m.Items.Clear();
+        foreach (var (mode, titre) in new[] { (ModeSon.Recommencer, Tr("Reprendre du début")), (ModeSon.MarcheArret, Tr("Arrêter le son")), (ModeSon.Superposer, Tr("Superposer")) })
+        {
+            var i = new MenuItem { Header = titre, IsChecked = son.Mode == mode };
+            i.Click += (_, _) => { son.Mode = mode; _atelier.Planifier(); };
+            m.Items.Add(i);
+        }
+    }
+
+    private void MenuCategorie(object s, ContextMenuEventArgs e)
+    {
+        if (s is not FrameworkElement { DataContext: FiltreSons { EstCategorie: true } f, ContextMenu: { } m }) { e.Handled = true; return; }
+        m.Items.Clear();
+        var nom = new MenuItem { Header = Tr("Renommer…") };
+        nom.Click += (_, _) => { if (FenetreNom.Demander(this, Tr("Renommer la catégorie"), f.Nom) is { } n) _atelier.RenommerCategorie(f.Nom, n); };
+        var suppr = new MenuItem { Header = Tr("Supprimer la catégorie, garder ses sons") };
+        suppr.Click += (_, _) => _atelier.RenommerCategorie(f.Nom, "");
+        m.Items.Add(nom);
+        m.Items.Add(suppr);
+    }
+
+    // Glisser une tuile sur une catégorie : plus rapide que le menu quand il y en a des dizaines.
+    private const string FormatSon = "KeyBrad.Son";
+    private (SonPlanche Son, Point Depart)? _saisi;
+
+    private void SaisirTuile(object s, MouseButtonEventArgs e) => _saisi = SonDe(s) is { } son ? (son, e.GetPosition(this)) : null;
+
+    private void GlisserTuile(object s, MouseEventArgs e)
+    {
+        if (_saisi is not { } x || e.LeftButton != MouseButtonState.Pressed) return;
+        var d = e.GetPosition(this) - x.Depart;
+        if (Math.Abs(d.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(d.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        _saisi = null; // relâché ailleurs, il ne doit pas jouer
+        DragDrop.DoDragDrop((DependencyObject)s, new DataObject(FormatSon, x.Son.Id), DragDropEffects.Move);
+    }
+
+    private SonPlanche? SonGlisse(DragEventArgs e) => e.Data.GetData(FormatSon) is string id ? _atelier.Planche.Sons.FirstOrDefault(x => x.Id == id) : null;
+
+    private void SurvolerCategorie(object s, DragEventArgs e)
+    {
+        if (SonGlisse(e) is null) return; // des fichiers : la soundboard s'en charge
+        e.Effects = s is FrameworkElement { DataContext: FiltreSons { Genre: not GenreFiltre.Tous } } ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void DeposerDansCategorie(object s, DragEventArgs e)
+    {
+        if (SonGlisse(e) is not { } son || s is not FrameworkElement { DataContext: FiltreSons f }) return;
+        e.Handled = true;
+        if (f.EstCategorie) _atelier.RangerSon(son, f.Nom);
+        else if (f.EstFavoris && !son.Favori) _atelier.BasculerFavori(son);
+    }
+
     private void JouerTuile(object s, MouseButtonEventArgs e)
     {
+        if (_saisi is null) return; // elle vient d'être glissée
+        _saisi = null;
         if (SonDe(s) is { } son) _atelier.JouerSon(son);
     }
 

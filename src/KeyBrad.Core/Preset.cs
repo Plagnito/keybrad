@@ -78,6 +78,12 @@ public static partial class Presets
         _ => e.Resume,
     };
 
+    /// <summary>Toutes les actions d'une touche, avec l'appui qui les lance.</summary>
+    public static IEnumerable<(Geste Geste, Etape Etape)> ParAppui(Affectation a) => Enum.GetValues<Geste>().SelectMany(g => a.Pour(g).Select(e => (g, e)));
+
+    /// <summary>Devant une action : « Appui long : ». Rien pour l'appui court.</summary>
+    public static string Prefixe(Geste g) => g switch { Geste.Long => Tr("Appui long : "), Geste.Double => Tr("Double appui : "), _ => "" };
+
     // ---------- Vers un fichier ----------
 
     /// <param name="complet">Garder sons, programmes et commandes : pour soi, car leurs chemins disent des choses de l'ordinateur.</param>
@@ -93,8 +99,8 @@ public static partial class Presets
         {
             var copie = Stockage.Copier(a);
             // Un autre profil est désigné par un numéro propre à cet ordinateur.
-            ecartees += Retirer(copie, e => e is EtapeProfil || !complet && Local(e));
-            if (copie.Etapes.Count > 0 || a.Etapes.Count == 0) r.Touches[id] = copie;
+            ecartees += copie.Retirer(e => e is EtapeProfil || !complet && Local(e));
+            if (copie.Toutes.Any() || !a.Toutes.Any()) r.Touches[id] = copie;
         }
         var siens = Employes(r.Touches).Select(Logiciels.Trouver).OfType<Logiciel>().ToList();
         if (siens.Count > 0) r.Logiciels = siens;
@@ -102,14 +108,7 @@ public static partial class Presets
     }
 
     public static IEnumerable<string> Employes(Dictionary<string, Affectation> touches) =>
-        touches.Values.SelectMany(a => a.Etapes).OfType<EtapeJeu>().Select(e => e.Jeu).Distinct();
-
-    private static int Retirer(Affectation a, Func<Etape, bool> quoi)
-    {
-        var l = a.Etapes.Where(quoi).ToList();
-        foreach (var e in l) a.Etapes.Remove(e);
-        return l.Count;
-    }
+        touches.Values.SelectMany(a => a.Toutes).OfType<EtapeJeu>().Select(e => e.Jeu).Distinct();
 
     // ---------- Depuis un fichier ----------
 
@@ -153,6 +152,8 @@ public static partial class Presets
             if (!Teinte().IsMatch(a.Couleur)) a.Couleur = "";
             if (a.Icone.Length != 1) a.Icone = "";
             a.Etapes = [.. (a.Etapes ?? []).Where(Valable).Take(EtapesMax)];
+            a.LonguesEcrites = [.. a.Longues.Where(Valable).Take(EtapesMax)];
+            a.DoublesEcrites = [.. a.Doubles.Where(Valable).Take(EtapesMax)];
             if (!a.EstVide) touches[id] = a;
         }
         return touches;
@@ -166,7 +167,7 @@ public static partial class Presets
     public static Preset AnalyserEnLigne(string json)
     {
         var p = Analyser(json);
-        foreach (var (id, a) in p.Touches.ToList()) if (Retirer(a, e => Evaluer(e) == Risque.Execute) > 0 && a.Etapes.Count == 0) p.Touches.Remove(id);
+        foreach (var (id, a) in p.Touches.ToList()) if (a.Retirer(e => Evaluer(e) == Risque.Execute) > 0 && !a.Toutes.Any()) p.Touches.Remove(id);
         return p.Touches.Count > 0 ? p : throw new PresetInvalide(Tr("Ce preset ne contient aucune touche réglée."));
     }
 
@@ -209,7 +210,7 @@ public static partial class Presets
         foreach (var (id, a) in p.Touches)
         {
             var copie = Stockage.Copier(a);
-            if (!complet && Retirer(copie, e => Evaluer(e) == Risque.Execute) > 0 && copie.Etapes.Count == 0) continue;
+            if (!complet && copie.Retirer(e => Evaluer(e) == Risque.Execute) > 0 && !copie.Toutes.Any()) continue;
             if (plan.Touche(id) is { Muette: false }) r.Touches[id] = copie;
             else orphelines.Add((id, copie));
         }

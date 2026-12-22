@@ -151,6 +151,7 @@ public partial class App : Application
             foreach (var p in a.Profils)
                 menu.Items.Add(new Forms.ToolStripMenuItem(Tr("Profil ") + p.Nom.Replace("&", "&&"), null, (_, _) => a.ProfilActif = p) { Checked = p == a.ProfilActif });
             menu.Items.Add(new Forms.ToolStripSeparator());
+            menu.Items.Add(new Forms.ToolStripMenuItem(Tr("Montrer l'antisèche"), null, (_, _) => { if (a.Antiseche.Visible) a.Antiseche.Cacher(); else a.Antiseche.Montrer(); }) { Checked = a.Antiseche.Visible });
             if (a.Reglages.Administrateur && !Environment.IsPrivilegedProcess)
                 menu.Items.Add(Tr("Passer en administrateur…"), null, (_, _) =>
                 {

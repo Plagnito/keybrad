@@ -87,6 +87,7 @@ public sealed record Famille(string Titre, string Icone, string Aide, Func<Etape
         new(Tr("Commande"), G(0xE756), Tr("Exécuter une ligne de commande Windows"), () => new EtapeCommande()),
         new(Tr("Multimédia"), G(0xE768), Tr("Lecture, pause, morceau suivant, volume"), () => new EtapeMedia()),
         new(Tr("Changer de profil"), G(0xE8F1), Tr("Passer à un autre jeu de touches"), () => new EtapeProfil()),
+        new(Tr("Antisèche à l'écran"), G(0xE765), Tr("Montrer le clavier et ses actions par-dessus le jeu : tenez la touche, ou un appui pour l'afficher et un autre pour l'enlever"), () => new EtapeAntiseche()),
         new(Tr("Arrêter les sons"), G(0xE71A), Tr("Couper tous les sons lancés par KeyBrad"), () => new EtapeSilence()),
         new(Tr("Attendre"), G(0xE916), Tr("Faire une pause entre deux actions"), () => new EtapePause()),
     ];

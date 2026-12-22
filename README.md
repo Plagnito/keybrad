@@ -17,7 +17,9 @@
 - **Profiles**, which can follow the game or the program in front.
 - **Presets**: ready-made profiles for Discord, VLC, Euro Truck Simulator 2 and others.
 - **OBS Studio and Sillon**, controlled directly, even from behind a full-screen game.
-- **A soundboard**: one key, one sound, that your friends hear with your voice in Discord or in a game. You can import your Voicemod sounds. You give a sound to a key of a profile, from the soundboard or from the key, and it plays whether the soundboard is on screen or not.
+- **Three presses per key**: tap, long and double, each with its own actions.
+- **A cheat sheet**: one key shows the keyboard and its actions over your game, without taking the mouse or keyboard from it.
+- **A soundboard**: one key, one sound, that your friends hear with your voice in Discord or in a game. You can import your Voicemod sounds. You give a sound to a key of a profile, from the soundboard or from the key, and it plays whether the soundboard is on screen or not. Favorites, categories and search keep them tidy.
 - **Any keyboard shape**: press its keys one by one and KeyBrad draws it.
 
 ## What it changes on your computer

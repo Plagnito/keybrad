@@ -40,6 +40,7 @@ public enum ModeSon { Recommencer, Superposer, MarcheArret }
 [JsonDerivedType(typeof(EtapePause), "pause")]
 [JsonDerivedType(typeof(EtapeProfil), "profil")]
 [JsonDerivedType(typeof(EtapeSilence), "silence")]
+[JsonDerivedType(typeof(EtapeAntiseche), "antiseche")]
 public abstract class Etape : Observable
 {
     /// <summary>Phrase courte pour le journal et les infobulles.</summary>
@@ -220,6 +221,15 @@ public sealed class EtapeSilence : Etape
     public override string Resume => Tr("Arrêter tous les sons");
 }
 
+/// <summary>Montre le clavier et ses actions par-dessus le jeu : le temps de l'appui, ou jusqu'au suivant après un appui bref.</summary>
+public sealed class EtapeAntiseche : Etape
+{
+    public override string Resume => Tr("Antisèche à l'écran");
+}
+
+/// <summary>Les trois façons d'appuyer sur une touche.</summary>
+public enum Geste { Court, Long, Double }
+
 public sealed class Affectation : Observable
 {
     private string _nom = "";
@@ -231,9 +241,34 @@ public sealed class Affectation : Observable
     public string Icone { get => _icone; set => Poser(ref _icone, value ?? ""); }
     /// <summary>« #RRGGBB » ; vide = teinte neutre.</summary>
     public string Couleur { get => _couleur; set => Poser(ref _couleur, value ?? ""); }
+    /// <summary>Appui court ; le seul, sur la plupart des touches.</summary>
     public ObservableCollection<Etape> Etapes { get; set; } = [];
+    [JsonIgnore] public ObservableCollection<Etape> Longues { get; private set; } = [];
+    [JsonIgnore] public ObservableCollection<Etape> Doubles { get; private set; } = [];
 
-    [JsonIgnore] public bool EstVide => Nom == "" && Icone == "" && Couleur == "" && Etapes.Count == 0;
+    // Absents du fichier quand ils sont vides : un preset ordinaire ne change pas, et les versions d'avant la 0.31 les ignorent.
+    [JsonPropertyName("longues"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ObservableCollection<Etape>? LonguesEcrites { get => Longues.Count == 0 ? null : Longues; set => Longues = value ?? []; }
+    [JsonPropertyName("doubles"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ObservableCollection<Etape>? DoublesEcrites { get => Doubles.Count == 0 ? null : Doubles; set => Doubles = value ?? []; }
+
+    public ObservableCollection<Etape> Pour(Geste g) => g switch { Geste.Long => Longues, Geste.Double => Doubles, _ => Etapes };
+    [JsonIgnore] public IEnumerable<ObservableCollection<Etape>> Listes => [Etapes, Longues, Doubles];
+    /// <summary>Les actions des trois appuis : ce qu'il faut lire pour savoir tout ce que la touche peut faire.</summary>
+    [JsonIgnore] public IEnumerable<Etape> Toutes => Etapes.Concat(Longues).Concat(Doubles);
+    /// <summary>La touche distingue plusieurs appuis : l'appui court attend alors de savoir.</summary>
+    [JsonIgnore] public bool AvecGestes => Longues.Count > 0 || Doubles.Count > 0;
+
+    /// <summary>Retire les actions désignées, dans les trois appuis. Rend leur nombre.</summary>
+    public int Retirer(Func<Etape, bool> quoi)
+    {
+        var n = 0;
+        foreach (var l in Listes)
+            foreach (var e in l.Where(quoi).ToList()) { l.Remove(e); n++; }
+        return n;
+    }
+
+    [JsonIgnore] public bool EstVide => Nom == "" && Icone == "" && Couleur == "" && !Toutes.Any();
 }
 
 public sealed class Profil : Observable
@@ -251,7 +286,7 @@ public sealed class Profil : Observable
     public bool Suit(string programme) => Programmes.Contains(programme, StringComparer.OrdinalIgnoreCase);
     [JsonIgnore] public string SuiviPar => Programmes.Count == 0 ? "" : Tr("S'active avec ") + (Jeu is { Length: > 0 } j ? j : string.Join(", ", Programmes));
     public override string ToString() => Nom;
-    [JsonIgnore] public bool AvecJeu => Touches.Values.SelectMany(a => a.Etapes).Any(e => e is EtapeJeu);
+    [JsonIgnore] public bool AvecJeu => Touches.Values.SelectMany(a => a.Toutes).Any(e => e is EtapeJeu);
 }
 
 /// <summary>Ce que la vérification a appris d'un clavier.</summary>
@@ -341,7 +376,11 @@ public sealed class FicheClavier
             p.Programmes.RemoveAll(string.IsNullOrWhiteSpace);
             p.Jeu ??= "";
             foreach (var cle in p.Touches.Where(t => t.Value is null).Select(t => t.Key).ToList()) p.Touches.Remove(cle);
-            foreach (var a in p.Touches.Values) a.Etapes ??= [];
+            foreach (var a in p.Touches.Values)
+            {
+                a.Etapes ??= [];
+                a.Retirer(e => e is null);
+            }
         }
         if (Profils.All(p => p.Id != ProfilActif)) ProfilActif = Profils[0].Id;
         if (Profils.All(p => p.Id != ProfilAvant)) ProfilAvant = "";

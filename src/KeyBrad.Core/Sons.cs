@@ -173,6 +173,15 @@ public sealed partial class MixeurWindows : IMixeur
 
     public int EnCours { get { lock (_verrou) return _voix.Count; } }
 
+    /// <summary>Arrête ce son. Vrai s'il jouait.</summary>
+    public bool Arreter(string cle)
+    {
+        List<Voix> siennes;
+        lock (_verrou) siennes = _voix.Where(v => v.Cle == cle && !v.Arretee).ToList();
+        foreach (var v in siennes) v.Arreter();
+        return siennes.Count > 0;
+    }
+
     public void ToutArreter()
     {
         lock (_verrou) foreach (var v in _voix) v.Arreter();

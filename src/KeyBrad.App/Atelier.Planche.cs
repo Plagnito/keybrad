@@ -119,6 +119,7 @@ public sealed partial class Atelier
             catch (InvalidOperationException e) { EtatMicro = Tr("Le micro des autres ne marche pas : ") + e.Message + "."; }
         }
         LegendesPlanche();
+        ActualiserSons();
         Signaler(null);
     }
 
@@ -145,7 +146,7 @@ public sealed partial class Atelier
         // Le profil en service d'abord : ce sont les touches qui répondent maintenant.
         foreach (var p in Profils.OrderBy(p => p != _profil))
             foreach (var (id, a) in p.Touches)
-                foreach (var nom in a.Etapes.Where(SonsDesProfils.Joue).Select(e => ((EtapeExtension)e).Valeur.Trim()).Distinct(StringComparer.CurrentCultureIgnoreCase))
+                foreach (var nom in a.Toutes.Where(SonsDesProfils.Joue).Select(e => ((EtapeExtension)e).Valeur.Trim()).Distinct(StringComparer.CurrentCultureIgnoreCase))
                 {
                     if (!touches.TryGetValue(nom, out var l)) touches[nom] = l = [];
                     l.Add(LegendeDe(id) + (p == _profil ? "" : $" ({p.Nom})"));
@@ -157,11 +158,76 @@ public sealed partial class Atelier
     private string LegendeDe(string id) => Touches.FirstOrDefault(t => t.Id == id)?.Legende is { Length: > 0 } l ? l : id;
 
     /// <summary>La touche joue un son de la soundboard : l'entendre ne dérange rien, même KeyBrad devant.</summary>
-    private bool JoueUnSon(ToucheVue t) => PlancheActive && t.Affectation is { } a && a.Etapes.Count > 0 && a.Etapes.All(SonsDesProfils.Joue);
+    private bool JoueUnSon(ToucheVue t) => PlancheActive && t.Affectation is { } a && a.Toutes.Any() && a.Toutes.All(SonsDesProfils.Joue);
+
+    // ---------- Rangement ----------
+
+    private FiltreSons _filtre = FiltreSons.Tous;
+    private string _recherche = "";
+
+    /// <summary>Tous, Favoris, puis une entrée par catégorie.</summary>
+    public IReadOnlyList<FiltreSons> Filtres { get; private set; } = [FiltreSons.Tous, FiltreSons.Favoris];
+    public IReadOnlyList<SonPlanche> SonsMontres { get; private set; } = [];
+    /// <summary>Pourquoi aucun son n'est à l'écran ; vide s'il y en a.</summary>
+    public string AucunSon { get; private set; } = "";
+
+    public FiltreSons Filtre
+    {
+        get => _filtre;
+        // Null : la liste vient d'être remplacée, ce n'est pas un choix de l'utilisateur.
+        set { if (value is null || value == _filtre) return; _filtre = value; Signaler(); ActualiserSons(); }
+    }
+
+    public string RechercheSons
+    {
+        get => _recherche;
+        set { if (Poser(ref _recherche, value ?? "")) ActualiserSons(); }
+    }
+
+    /// <summary>Refait les listes seulement si elles changent : redessiner des centaines de tuiles se verrait.</summary>
+    private void ActualiserSons()
+    {
+        List<FiltreSons> filtres = [FiltreSons.Tous, FiltreSons.Favoris, .. Planche.Categories().Select(c => new FiltreSons(GenreFiltre.Categorie, c))];
+        if (!filtres.SequenceEqual(Filtres))
+        {
+            Filtres = filtres;
+            Signaler(nameof(Filtres));
+            // Catégorie renommée d'une majuscule, ou disparue avec son dernier son.
+            _filtre = filtres.Find(f => f.Genre == _filtre.Genre && ReglagePlanche.MemeNom(f.Nom, _filtre.Nom)) ?? FiltreSons.Tous;
+            Signaler(nameof(Filtre));
+        }
+        var sons = Planche.Montrer(_filtre, _recherche);
+        if (!sons.SequenceEqual(SonsMontres)) { SonsMontres = sons; Signaler(nameof(SonsMontres)); }
+        var dit = sons.Count > 0 ? ""
+            : Planche.Sons.Count == 0 ? Tr("Aucun son pour l'instant. Ajoutez des fichiers audio, glissez-les ici, ou importez ceux de Voicemod.")
+            : _recherche.Trim() != "" ? TrF($"Aucun son ne s'appelle « {_recherche.Trim()} ».")
+            : Tr("Aucun favori. Cliquez sur l'étoile d'un son pour le retrouver ici.");
+        if (dit != AucunSon) { AucunSon = dit; Signaler(nameof(AucunSon)); }
+    }
+
+    public void BasculerFavori(SonPlanche s) { s.Favori = !s.Favori; Planifier(); }
+
+    public void RangerSon(SonPlanche s, string categorie)
+    {
+        Planche.Ranger(s, categorie);
+        Planifier();
+        Dire(s.Nom, s.Categorie == "" ? Tr("n'a plus de catégorie.") : TrF($"rangé dans « {s.Categorie} »."), false);
+    }
+
+    public void RenommerCategorie(string ancienne, string nouvelle)
+    {
+        var montree = _filtre.EstCategorie && ReglagePlanche.MemeNom(_filtre.Nom, ancienne);
+        Planche.RenommerCategorie(ancienne, nouvelle);
+        if (montree && nouvelle.Trim() != "") _filtre = new(GenreFiltre.Categorie, Planche.Categories().Find(c => ReglagePlanche.MemeNom(c, nouvelle)) ?? "");
+        Planifier();
+        Signaler(nameof(Filtre));
+    }
 
     /// <summary>Copie les fichiers dans le dossier de KeyBrad. Rend le nombre de sons ajoutés.</summary>
-    public int AjouterSons(IEnumerable<(string Fichier, string Nom)> sons)
+    /// <param name="categorie">Où les ranger ; sinon dans la catégorie à l'écran.</param>
+    public int AjouterSons(IEnumerable<(string Fichier, string Nom)> sons, string categorie = "")
     {
+        if (categorie == "" && _filtre.EstCategorie) categorie = _filtre.Nom;
         Directory.CreateDirectory(DossierSons);
         var n = 0;
         string? panne = null;
@@ -176,10 +242,13 @@ public sealed partial class Atelier
                 s.Fichier = copie;
                 Planche.Sons.Add(s);
                 Planche.NommerSeul(s);
+                Planche.Ranger(s, categorie);
                 n++;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { panne = e.Message; }
         }
+        // Un son qu'on vient d'ajouter doit se voir.
+        if (n > 0) { RechercheSons = ""; if (_filtre.EstFavoris) Filtre = FiltreSons.Tous; }
         Planifier();
         if (panne is not null) Dire("", Tr("Un son n'a pas pu être ajouté : ") + panne, true);
         else if (n > 0) Dire("", n == 1 ? Tr("Son ajouté. Cliquez sur « Choisir une touche » pour le jouer depuis votre clavier.") : TrF($"{n} sons ajoutés. Cliquez sur « Choisir une touche » pour en jouer un depuis votre clavier."), false);
@@ -216,7 +285,7 @@ public sealed partial class Atelier
     }
 
     /// <summary>Nombre de touches qui jouent ce son, sur tous les claviers.</summary>
-    public int TouchesDe(SonPlanche s) => Reglages.Claviers.Values.SelectMany(f => f.Profils).SelectMany(p => p.Touches.Values).Count(a => a.Etapes.Any(e => SonsDesProfils.Joue(e, s.Nom)));
+    public int TouchesDe(SonPlanche s) => Reglages.Claviers.Values.SelectMany(f => f.Profils).SelectMany(p => p.Touches.Values).Count(a => a.Toutes.Any(e => SonsDesProfils.Joue(e, s.Nom)));
 
     /// <summary>Retire ce son de toutes les touches de ce clavier.</summary>
     public void RetirerTouches(SonPlanche s)
@@ -282,7 +351,7 @@ public sealed partial class Atelier
             : TrF($"jouera « {s.Nom} » dans le profil « {_profil.Nom} », soundboard ouverte ou non."), false);
     }
 
-    private static EtapeSon EtapeDe(SonPlanche s) => new() { Fichier = s.Fichier, Volume = s.Volume, Mode = ModeSon.Recommencer };
+    private static EtapeSon EtapeDe(SonPlanche s) => new() { Fichier = s.Fichier, Volume = s.Volume, Mode = s.Mode };
 
     /// <summary>Vrai si la touche a servi à la soundboard, en dehors des profils.</summary>
     private bool RecevoirPlanche(ToucheVue t)

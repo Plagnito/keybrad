@@ -6,6 +6,14 @@ public interface IMixeur : IDisposable
     void ToutArreter();
 }
 
+/// <summary>L'image du clavier par-dessus le jeu.</summary>
+public interface IAntiseche
+{
+    bool Visible { get; }
+    void Montrer();
+    void Cacher();
+}
+
 public sealed record Trace(DateTime Quand, string Touche, string Texte, bool Erreur);
 
 /// <summary>Exécute ce qui est affecté aux touches. Ne connaît ni l'interface, ni le clavier réel.</summary>
@@ -13,6 +21,21 @@ public sealed class Moteur(TouchesTenues tenues, IMixeur mixeur, ILanceur lanceu
 {
     /// <summary>Durée d'un appui bref : assez longue pour qu'un jeu à 30 images/s la voie.</summary>
     public int DureeAppuiMs { get; init; } = 45;
+
+    /// <summary>Au-delà, un appui est long.</summary>
+    public int AppuiLongMs { get; init; } = 450;
+    /// <summary>Temps laissé pour appuyer une seconde fois.</summary>
+    public int DoubleAppuiMs { get; init; } = 280;
+
+    /// <summary>Un appui dont on ne sait pas encore s'il est court, long ou double.</summary>
+    private sealed class Attente(string libelle, Affectation a)
+    {
+        public readonly string Libelle = libelle;
+        // Copies : changer de profil pendant l'appui ne change rien à la suite en cours.
+        public readonly Etape[] Court = [.. a.Etapes], Long = [.. a.Longues], Double = [.. a.Doubles];
+        public CancellationTokenSource Delai = new();
+        public bool Relachee;
+    }
 
     private sealed class Execution
     {
@@ -24,12 +47,15 @@ public sealed class Moteur(TouchesTenues tenues, IMixeur mixeur, ILanceur lanceu
     private readonly object _verrou = new();
     private readonly HashSet<string> _enfoncees = [];
     private readonly Dictionary<string, Execution> _enCours = [];
+    private readonly Dictionary<string, Attente> _attentes = [];
 
     /// <summary>Le jeu doit être devant : ailleurs, ses touches s'écriraient dans un texte. Réglable pour les essais.</summary>
     public Func<Logiciel, bool> JeuDevant { get; init; } = x => x.Devant;
 
     /// <summary>Vers les extensions ; sans lui, leurs commandes le disent.</summary>
     public IPont? Extensions { get; init; }
+
+    public IAntiseche? Antiseche { get; init; }
 
     public event Action<Trace>? Trace;
     public event Action<string>? ProfilDemande;
@@ -40,13 +66,53 @@ public sealed class Moteur(TouchesTenues tenues, IMixeur mixeur, ILanceur lanceu
         lock (_verrou)
         {
             if (!_enfoncees.Add(touche)) return false;
-            if (a is null || a.Etapes.Count == 0 || _enCours.ContainsKey(touche)) return false;
-            var etapes = a.Etapes.ToArray(); // copie : changer de profil pendant l'appui ne change rien à la suite en cours
-            var ex = new Execution();
-            _enCours[touche] = ex;
-            ex.Tache = Task.Run(() => Derouler(touche, libelle, etapes, ex));
+            if (_attentes.TryGetValue(touche, out var seconde))
+            {
+                // Le second appui, à temps.
+                Oublier(touche, seconde);
+                return Lancer(touche, seconde.Libelle, seconde.Double);
+            }
+            if (a is null || _enCours.ContainsKey(touche)) return false;
+            if (!a.AvecGestes) return Lancer(touche, libelle, [.. a.Etapes]);
+            var attente = _attentes[touche] = new Attente(libelle, a);
+            // Sans appui long réglé, tenir la touche tient l'appui court : un klaxon doit rester possible.
+            Apres(touche, attente, AppuiLongMs, () => Lancer(touche, libelle, attente.Long.Length > 0 ? attente.Long : attente.Court));
             return true;
         }
+    }
+
+    /// <summary>Sous le verrou. Faux si la touche n'a rien à faire, ou si sa suite précédente n'est pas finie.</summary>
+    private bool Lancer(string touche, string libelle, Etape[] etapes)
+    {
+        if (etapes.Length == 0 || _enCours.ContainsKey(touche)) return false;
+        var ex = new Execution();
+        _enCours[touche] = ex;
+        if (!_enfoncees.Contains(touche)) ex.Relachee.TrySetResult(); // l'appui court se décide une fois la touche levée
+        ex.Tache = Task.Run(() => Derouler(touche, libelle, etapes, ex));
+        return true;
+    }
+
+    /// <summary>Fait ceci à la fin du délai, sauf si un autre appui en a décidé autrement.</summary>
+    private void Apres(string touche, Attente x, int ms, Action faire)
+    {
+        x.Delai = new();
+        var arret = x.Delai.Token;
+        _ = Task.Run(async () =>
+        {
+            try { await Task.Delay(ms, arret); } catch (OperationCanceledException) { return; }
+            lock (_verrou)
+            {
+                if (arret.IsCancellationRequested || _attentes.GetValueOrDefault(touche) != x) return;
+                Oublier(touche, x);
+                faire();
+            }
+        });
+    }
+
+    private void Oublier(string touche, Attente x)
+    {
+        x.Delai.Cancel();
+        _attentes.Remove(touche);
     }
 
     public void Relacher(string touche)
@@ -54,6 +120,14 @@ public sealed class Moteur(TouchesTenues tenues, IMixeur mixeur, ILanceur lanceu
         lock (_verrou)
         {
             _enfoncees.Remove(touche);
+            if (_attentes.TryGetValue(touche, out var x) && !x.Relachee)
+            {
+                x.Relachee = true;
+                x.Delai.Cancel();
+                if (x.Double.Length > 0) Apres(touche, x, DoubleAppuiMs, () => Lancer(touche, x.Libelle, x.Court));
+                else { Oublier(touche, x); Lancer(touche, x.Libelle, x.Court); }
+                return;
+            }
             if (_enCours.TryGetValue(touche, out var ex)) ex.Relachee.TrySetResult();
         }
     }
@@ -140,6 +214,14 @@ public sealed class Moteur(TouchesTenues tenues, IMixeur mixeur, ILanceur lanceu
             case EtapeSilence:
                 mixeur.ToutArreter();
                 break;
+            case EtapeAntiseche:
+                if (Antiseche is not { } vue) break;
+                var deja = vue.Visible;
+                vue.Montrer();
+                // Un appui bref la laisse, le suivant l'enlève ; tenue, elle part avec la touche.
+                if (await Task.WhenAny(ex.Relachee.Task, Task.Delay(AppuiLongMs, ex.Arret.Token)) == ex.Relachee.Task) { if (deja) vue.Cacher(); break; }
+                try { await ex.Relachee.Task.WaitAsync(ex.Arret.Token); } finally { vue.Cacher(); }
+                break;
         }
         return null;
     }
@@ -203,6 +285,7 @@ public sealed class Moteur(TouchesTenues tenues, IMixeur mixeur, ILanceur lanceu
         lock (_verrou)
         {
             _enfoncees.Clear();
+            foreach (var (touche, x) in _attentes.ToList()) Oublier(touche, x);
             foreach (var ex in _enCours.Values) ex.Arret.Cancel();
             taches = [.. _enCours.Values.Select(e => e.Tache)];
         }

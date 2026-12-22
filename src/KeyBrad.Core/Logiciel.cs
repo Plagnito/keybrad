@@ -181,7 +181,7 @@ public static partial class Logiciels
             var (ancien, nom) = (l.Id, l.Nom);
             for (var i = 2; Trouver(l.Id) is { } la && !la.ContenuDans(l) && !l.ContenuDans(la); i++) (l.Id, l.Nom) = ($"{(ancien.Length > 27 ? ancien[..27] : ancien)}-{i}", $"{nom} ({i})");
             if (l.Id == ancien) continue;
-            foreach (var e in p.Touches.Values.SelectMany(a => a.Etapes).OfType<EtapeJeu>().Where(e => e.Jeu == ancien)) e.Jeu = l.Id;
+            foreach (var e in p.Touches.Values.SelectMany(a => a.Toutes).OfType<EtapeJeu>().Where(e => e.Jeu == ancien)) e.Jeu = l.Id;
         }
     }
 

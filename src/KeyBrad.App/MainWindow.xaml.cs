@@ -92,13 +92,14 @@ public partial class MainWindow : Window
 
     private void Ajouter(Famille f)
     {
-        if (_atelier.Edition is not { } a) return;
+        if (_atelier.Edition is not { } a || _atelier.Etapes is not { } etapes) return;
+        var court = etapes == a.Etapes;
         var etape = f.Creer();
         if (etape is EtapeExtension { Extension: Atelier.IdPlanche } planche)
         {
             if (FenetreSons.Demander(this, _atelier, "", commandes: true) is not { } c) return;
             (planche.Commande, planche.Valeur) = c;
-            if (c.Valeur != "" && a.Nom == "") a.Nom = c.Valeur; // visible sur la touche
+            if (c.Valeur != "" && a.Nom == "" && court) a.Nom = c.Valeur; // visible sur la touche
         }
         if (etape is EtapeSon son && !DemanderSon(son)) return;
         if (etape is EtapeProfil p) p.Profil = _atelier.Profils.FirstOrDefault(x => x != _atelier.ProfilActif)?.Id ?? "";
@@ -107,9 +108,9 @@ public partial class MainWindow : Window
         {
             if (FenetreCaracteres.Demander(this, _atelier) is not { } c) return;
             x.Texte = c;
-            if (a.Nom == "") a.Nom = c; // visible sur la touche
+            if (a.Nom == "" && court) a.Nom = c; // visible sur la touche
         }
-        a.Etapes.Add(etape);
+        etapes.Add(etape);
         if (etape is EtapeRaccourci r) SaisirDesQueVisible(r);
     }
 
@@ -176,14 +177,14 @@ public partial class MainWindow : Window
 
     private void Deplacer(object s, int pas)
     {
-        if (_atelier.Edition?.Etapes is not { } l) return;
+        if (_atelier.Etapes is not { } l) return;
         var i = l.IndexOf(Donnee<Etape>(s));
         if (i >= 0 && i + pas >= 0 && i + pas < l.Count) l.Move(i, i + pas);
     }
 
     private void MonterEtape(object s, RoutedEventArgs e) => Deplacer(s, -1);
     private void DescendreEtape(object s, RoutedEventArgs e) => Deplacer(s, 1);
-    private void RetirerEtape(object s, RoutedEventArgs e) => _atelier.Edition?.Etapes.Remove(Donnee<Etape>(s));
+    private void RetirerEtape(object s, RoutedEventArgs e) => _atelier.Etapes?.Remove(Donnee<Etape>(s));
 
     private bool DemanderSon(EtapeSon son)
     {

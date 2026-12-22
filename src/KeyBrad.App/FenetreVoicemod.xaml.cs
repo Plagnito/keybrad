@@ -72,7 +72,7 @@ public partial class FenetreVoicemod : Window
 
     private void Importer(object s, RoutedEventArgs e)
     {
-        _atelier.AjouterSons(_sons.Where(x => x.Garder).Select(x => (x.Son.Fichier, x.Nom)));
+        _atelier.AjouterSons(_sons.Where(x => x.Garder).Select(x => (x.Son.Fichier, x.Nom)), "Voicemod");
         DialogResult = true;
     }
 }

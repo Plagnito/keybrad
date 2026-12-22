@@ -1,0 +1,51 @@
+<Window x:Class="KeyBrad.App.FenetreAntiseche"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:KeyBrad.App"
+        Title="{l:T 'Antisèche de KeyBrad'}" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
+        Topmost="True" IsHitTestVisible="False" Focusable="False" WindowStartupLocation="Manual" UseLayoutRounding="False">
+  <!-- Taille naturelle, mise à l'échelle de l'écran par le code. -->
+  <Viewbox Stretch="Uniform" VerticalAlignment="Bottom">
+    <Border x:Name="Racine" Background="#EE16181B" BorderBrush="#454B55" BorderThickness="1" CornerRadius="20" Padding="26,18,26,24">
+      <StackPanel>
+        <TextBlock Text="{Binding ProfilActif.Nom}" FontFamily="{StaticResource Gravure}" FontSize="24" Foreground="{StaticResource Texte}" Margin="2,0,0,14"/>
+        <ItemsControl ItemsSource="{Binding Touches}" Width="{Binding Plan.Largeur}" Height="{Binding Plan.Hauteur}" HorizontalAlignment="Left">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemContainerStyle>
+            <Style TargetType="ContentPresenter">
+              <Setter Property="Canvas.Left" Value="{Binding X}"/>
+              <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+            </Style>
+          </ItemsControl.ItemContainerStyle>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <!-- Le nom prend la place : ici on lit, on ne règle rien. -->
+              <Grid x:Name="Touche" Width="{Binding L}" Height="{Binding H}">
+                <Path Data="{Binding Forme}" Fill="{Binding Fond}" Stroke="{Binding Contour}" StrokeThickness="1"/>
+                <Grid Margin="{Binding Marge}">
+                  <TextBlock Text="{Binding Legende}" FontFamily="{StaticResource Gravure}" FontSize="11" Foreground="{Binding EncreLegende}" Margin="7,4,4,0" VerticalAlignment="Top" HorizontalAlignment="Left"/>
+                  <TextBlock Text="{Binding Marques}" FontSize="9" Foreground="{StaticResource Lampe}" Margin="0,4,7,0" VerticalAlignment="Top" HorizontalAlignment="Right"/>
+                  <TextBlock Text="{Binding Nom}" FontSize="12" LineHeight="13" LineStackingStrategy="BlockLineHeight" Foreground="{Binding EncreNom}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                             TextAlignment="Center" VerticalAlignment="Center" Margin="4,17,4,3"/>
+                </Grid>
+              </Grid>
+              <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Garnie}" Value="False"><Setter TargetName="Touche" Property="Opacity" Value=".45"/></DataTrigger>
+              </DataTemplate.Triggers>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ItemsControl x:Name="Autres" Margin="0,16,0,0">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal" Margin="0,0,28,6">
+                <TextBlock Text="{Binding Legende}" FontFamily="{StaticResource Gravure}" FontSize="16" Foreground="{StaticResource Lampe}" Margin="2,0,9,0"/>
+                <TextBlock Text="{Binding AutresAppuis}" FontSize="15" Foreground="{StaticResource Texte}"/>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+  </Viewbox>
+</Window>

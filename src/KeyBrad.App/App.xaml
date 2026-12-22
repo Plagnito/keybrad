@@ -74,6 +74,7 @@
                 <Grid Margin="{Binding Marge}">
                   <TextBlock Text="{Binding Legende}" FontFamily="{StaticResource Gravure}" FontSize="{Binding TailleLegende}"
                              Foreground="{Binding EncreLegende}" Margin="8,5,4,0" VerticalAlignment="Top" HorizontalAlignment="Left"/>
+                  <TextBlock x:Name="Marques" Text="{Binding Marques}" FontSize="9" Foreground="{StaticResource Lampe}" Margin="0,5,8,0" VerticalAlignment="Top" HorizontalAlignment="Right"/>
                   <TextBlock x:Name="Picto" Text="{Binding Icone}" Style="{StaticResource Picto}" FontSize="20" Foreground="{Binding EncreIcone}" Margin="0,0,0,2"/>
                   <TextBlock Text="{Binding Nom}" FontFamily="{StaticResource Gravure}" FontSize="11" Foreground="{Binding EncreNom}"
                              TextTrimming="CharacterEllipsis" TextAlignment="Center" VerticalAlignment="Bottom" Margin="5,0,5,5"/>
@@ -86,6 +87,7 @@
                 <Setter TargetName="Picto" Property="HorizontalAlignment" Value="Right"/>
                 <Setter TargetName="Picto" Property="VerticalAlignment" Value="Top"/>
                 <Setter TargetName="Picto" Property="Margin" Value="0,6,8,0"/>
+                <Setter TargetName="Marques" Property="Margin" Value="0,5,25,0"/>
               </DataTrigger>
               <DataTrigger Binding="{Binding Enfoncee}" Value="True">
                 <Setter TargetName="Cap" Property="RenderTransform"><Setter.Value><TranslateTransform Y="2"/></Setter.Value></Setter>

@@ -7,8 +7,10 @@ namespace KeyBrad.Core;
 /// <summary>Un son de la soundboard.</summary>
 public sealed class SonPlanche : Observable
 {
-    private string _nom = "", _fichier = "", _touche = "", _legende = "";
+    private string _nom = "", _fichier = "", _touche = "", _legende = "", _categorie = "";
     private int _volume = 80;
+    private ModeSon _mode;
+    private bool _favori;
 
     public string Id { get; set; } = Guid.NewGuid().ToString("N")[..8];
     public string Nom { get => _nom; set => Poser(ref _nom, Presets.Couper(value ?? "", 40)); }
@@ -20,10 +22,32 @@ public sealed class SonPlanche : Observable
     /// </summary>
     public string Touche { get => _touche; set => Poser(ref _touche, value ?? ""); }
     public int Volume { get => _volume; set => Poser(ref _volume, Math.Clamp(value, 0, 100)); }
+    /// <summary>Ce que fait un second appui pendant que le son joue.</summary>
+    public ModeSon Mode { get => _mode; set => Poser(ref _mode, Enum.IsDefined(value) ? value : ModeSon.Recommencer); }
+    public bool Favori { get => _favori; set => Poser(ref _favori, value); }
+    /// <summary>Rangement choisi par l'utilisateur ; vide = aucun.</summary>
+    public string Categorie { get => _categorie; set => Poser(ref _categorie, Presets.Couper(value ?? "", 30).Trim()); }
 
     /// <summary>Les touches qui le jouent, pour l'affichage ; vide = aucune.</summary>
     [JsonIgnore] public string Legende { get => _legende; set { if (Poser(ref _legende, value ?? "")) Signaler(nameof(SansTouche)); } }
     [JsonIgnore] public bool SansTouche => Legende == "";
+}
+
+public enum GenreFiltre { Tous, Favoris, Categorie }
+
+/// <summary>Les sons à montrer : tous, les favoris, ou une catégorie.</summary>
+public sealed record FiltreSons(GenreFiltre Genre, string Nom)
+{
+    public static FiltreSons Tous { get; } = new(GenreFiltre.Tous, Tr("Tous"));
+    public static FiltreSons Favoris { get; } = new(GenreFiltre.Favoris, Tr("Favoris"));
+    public bool EstCategorie => Genre == GenreFiltre.Categorie;
+    public bool EstFavoris => Genre == GenreFiltre.Favoris;
+    public bool Garde(SonPlanche s) => Genre switch
+    {
+        GenreFiltre.Favoris => s.Favori,
+        GenreFiltre.Categorie => ReglagePlanche.MemeNom(s.Categorie, Nom),
+        _ => true,
+    };
 }
 
 /// <summary>La soundboard : ses sons, et où vont votre voix et les sons.</summary>
@@ -63,16 +87,44 @@ public sealed class ReglagePlanche
     /// <summary>Les noms à proposer, dans l'ordre de la soundboard.</summary>
     public List<string> Noms() => [.. Sons.Select(s => s.Nom).Where(n => n.Trim() != "").Distinct(StringComparer.CurrentCultureIgnoreCase)];
 
-    /// <summary>Les sons dont le nom contient tous ces mots, accents et majuscules ignorés ; ceux qui commencent ainsi d'abord.</summary>
+    /// <summary>
+    /// Les sons dont le nom ou la catégorie contient tous ces mots, accents et majuscules ignorés. Ceux qui commencent
+    /// ainsi d'abord, puis les favoris.
+    /// </summary>
     public List<SonPlanche> Chercher(string texte)
     {
-        const CompareOptions souple = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
         var c = CultureInfo.CurrentCulture.CompareInfo;
-        var mots = texte.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var mots = Mots(texte);
         // Une touche désigne un son par son nom : un doublon ou un son sans nom ne pourrait pas être choisi.
         var tous = Sons.Where(s => s.Nom.Trim() != "").DistinctBy(s => s.Nom.Trim(), StringComparer.CurrentCultureIgnoreCase);
-        return [.. tous.Where(s => mots.All(m => c.IndexOf(s.Nom, m, souple) >= 0))
-            .OrderBy(s => mots.Length > 0 && !c.IsPrefix(s.Nom.Trim(), mots[0], souple))];
+        return [.. tous.Where(s => Contient(s, mots)).OrderBy(s => mots.Length > 0 && !c.IsPrefix(s.Nom.Trim(), mots[0], souple)).ThenBy(s => !s.Favori)];
+    }
+
+    private const CompareOptions souple = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
+    private static string[] Mots(string texte) => texte.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+    private static bool Contient(SonPlanche s, string[] mots) => mots.All(m => CultureInfo.CurrentCulture.CompareInfo.IndexOf(s.Nom + " " + s.Categorie, m, souple) >= 0);
+
+    // ---------- Rangement ----------
+
+    /// <summary>Les catégories employées, par ordre alphabétique : une catégorie vide n'existe plus.</summary>
+    public List<string> Categories() => [.. Sons.Select(s => s.Categorie).Where(c => c != "").Distinct(StringComparer.CurrentCultureIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase)];
+
+    /// <summary>Les sons à montrer, dans l'ordre de la soundboard.</summary>
+    public List<SonPlanche> Montrer(FiltreSons filtre, string texte)
+    {
+        var mots = Mots(texte);
+        return [.. Sons.Where(s => filtre.Garde(s) && Contient(s, mots))];
+    }
+
+    /// <summary>Range un son. « rires » rejoint « Rires » plutôt que d'ouvrir une seconde catégorie.</summary>
+    public void Ranger(SonPlanche s, string categorie) => s.Categorie = Categories().Find(c => MemeNom(c, categorie)) ?? categorie;
+
+    /// <summary>Renomme une catégorie ; vide = ses sons n'en ont plus. Les sons restent.</summary>
+    public void RenommerCategorie(string ancienne, string nouvelle)
+    {
+        var siens = Sons.Where(s => MemeNom(s.Categorie, ancienne)).ToList();
+        foreach (var s in siens) s.Categorie = "";
+        if (nouvelle.Trim() != "") foreach (var s in siens) Ranger(s, nouvelle);
     }
 
     /// <summary>Donne à ce son un nom que nul autre ne porte : « Rire », puis « Rire (2) ».</summary>
@@ -133,10 +185,8 @@ public static class SonsDesProfils
         foreach (var p in profils)
             foreach (var (id, a) in p.Touches.ToList())
             {
-                var siennes = a.Etapes.Where(e => Joue(e, nom)).ToList();
-                if (siennes.Count == 0) continue;
-                foreach (var e in siennes) a.Etapes.Remove(e);
-                if (a.Etapes.Count == 0) p.Touches.Remove(id);
+                if (a.Retirer(e => Joue(e, nom)) == 0) continue;
+                if (!a.Toutes.Any()) p.Touches.Remove(id);
                 n++;
             }
         return n;
@@ -153,7 +203,7 @@ public static class SonsDesProfils
         foreach (var a in r.Claviers.Values.SelectMany(f => f.Profils).SelectMany(p => p.Touches.Values))
         {
             var suivie = false;
-            foreach (var e in a.Etapes.OfType<EtapeExtension>().Where(e => Joue(e) && ReglagePlanche.MemeNom(e.Valeur, ancien)))
+            foreach (var e in a.Toutes.OfType<EtapeExtension>().Where(e => Joue(e) && ReglagePlanche.MemeNom(e.Valeur, ancien)))
             {
                 e.Valeur = nouveau;
                 suivie = true;
@@ -186,6 +236,8 @@ public sealed class Melangeur
     public volatile bool MicroCoupe;
 
     public int EnCours { get { lock (_verrou) return _voix.Count; } }
+    /// <summary>Arrête ce son. Vrai s'il jouait.</summary>
+    public bool Arreter(string cle) { lock (_verrou) return _voix.RemoveAll(v => v.Cle == cle) > 0; }
 
     /// <param name="stereo">Déjà en 48 kHz stéréo : voir <see cref="VersTable"/>.</param>
     public void Jouer(string cle, short[] stereo, float gain, ModeSon mode)
@@ -382,6 +434,14 @@ public sealed class MixeurPlanche(MixeurWindows casque) : IMixeur
     public void Jouer(string cle, EtapeSon son)
     {
         var t = Table;
+        if (son.Mode == ModeSon.MarcheArret)
+        {
+            // Le casque et le câble ne finissent pas au même instant : une seule décision pour les deux, sinon l'un
+            // s'arrêterait pendant que l'autre repart.
+            var jouait = casque.Arreter(cle);
+            jouait |= t?.Melangeur.Arreter(cle) == true;
+            if (jouait) return;
+        }
         if (Ecouter || t is null) casque.Jouer(cle, son);
         if (t is not null) t.Melangeur.Jouer(cle, Stereo(son.Fichier), ReglagePlanche.Gain(son.Volume) * GainSons, son.Mode);
     }

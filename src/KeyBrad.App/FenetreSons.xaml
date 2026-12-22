@@ -54,7 +54,8 @@
               <Button Click="Ecouter" Style="{StaticResource Discret}" Width="34" Height="32" Padding="0" Margin="0,0,8,0" ToolTip="{l:T 'Écouter'}" AutomationProperties.Name="{l:T 'Écouter'}"><TextBlock Text="&#xE768;" Style="{StaticResource Picto}" Foreground="{StaticResource Lampe}"/></Button>
               <TextBlock DockPanel.Dock="Right" Text="{Binding Legende}" FontFamily="{StaticResource Gravure}" Foreground="{StaticResource Sourd}" VerticalAlignment="Center" Margin="12,0,6,0" MaxWidth="170" TextTrimming="CharacterEllipsis"
                          ToolTip="{l:T 'Touches qui jouent déjà ce son'}"/>
-              <TextBlock Text="{Binding Nom}" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              <TextBlock DockPanel.Dock="Right" Text="&#xE735;" Style="{StaticResource Picto}" FontSize="12" Foreground="{StaticResource Lampe}" Margin="10,0,0,0" Visibility="{Binding Favori, Converter={StaticResource Visible}}"/>
+              <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis"><Run Text="{Binding Nom, Mode=OneWay}" FontSize="14"/><Run Text="  "/><Run Text="{Binding Categorie, Mode=OneWay}" Foreground="{StaticResource Sourd}"/></TextBlock>
             </DockPanel>
           </DataTemplate>
         </ListBox.ItemTemplate>

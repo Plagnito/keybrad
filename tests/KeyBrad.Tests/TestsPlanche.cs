@@ -195,6 +195,57 @@ public class TestsPlanche
         Assert.IsType<EtapePause>(p.Touches["F2"].Etapes.Single());
     }
 
+    [Fact]
+    public void Ranger_les_sons_par_catégorie()
+    {
+        var p = AvecSoundboard(("Rire", ""), ("Buzzer", ""), ("Klaxon", ""), ("Pluie", "")).Planche;
+        p.Ranger(p.Sons[0], " Drôle ");
+        p.Ranger(p.Sons[1], "drôle"); // rejoint la première, sans en ouvrir une seconde
+        p.Ranger(p.Sons[2], "Alertes");
+        p.Sons[3].Favori = true;
+        Assert.Equal(["Alertes", "Drôle"], p.Categories());
+        Assert.Equal(["Rire", "Buzzer"], p.Montrer(new(GenreFiltre.Categorie, "Drôle"), "").Select(s => s.Nom));
+        Assert.Equal(["Buzzer"], p.Montrer(new(GenreFiltre.Categorie, "Drôle"), "BUZ").Select(s => s.Nom));
+        Assert.Equal(["Pluie"], p.Montrer(FiltreSons.Favoris, "").Select(s => s.Nom));
+        Assert.Equal(["Rire", "Buzzer"], p.Montrer(FiltreSons.Tous, "drole").Select(s => s.Nom)); // la catégorie se cherche aussi
+        Assert.Equal("Pluie", p.Chercher("")[0].Nom); // favori d'abord, dans la fenêtre de choix
+        p.RenommerCategorie("DRÔLE", "Alertes");
+        Assert.Equal(["Alertes"], p.Categories());
+        p.RenommerCategorie("Alertes", "");
+        Assert.Empty(p.Categories());
+        Assert.Equal(4, p.Sons.Count);
+    }
+
+    [Fact]
+    public void Rangement_et_second_appui_sont_gardés_et_un_ancien_fichier_se_lit()
+    {
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        var ancien = JsonSerializer.Deserialize<SonPlanche>("""{"nom":"Rire","fichier":"a.mp3","volume":60}""", options)!;
+        Assert.Equal((ModeSon.Recommencer, false, ""), (ancien.Mode, ancien.Favori, ancien.Categorie)); // rien ne change pour lui
+        var dossier = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            var r = AvecSoundboard(("Rire", ""));
+            (r.Planche.Sons[0].Mode, r.Planche.Sons[0].Favori, r.Planche.Sons[0].Categorie) = (ModeSon.MarcheArret, true, "Drôle");
+            new Stockage(dossier).Ecrire(r);
+            var lu = new Stockage(dossier).Lire().Planche.Sons.Single();
+            Assert.Equal((ModeSon.MarcheArret, true, "Drôle"), (lu.Mode, lu.Favori, lu.Categorie));
+        }
+        finally { Directory.Delete(dossier, true); }
+    }
+
+    [Fact]
+    public void Arrêter_un_son_laisse_les_autres()
+    {
+        var m = new Melangeur();
+        m.Jouer("a", Plat(100, 1), 1, ModeSon.Superposer);
+        m.Jouer("a", Plat(100, 1), 1, ModeSon.Superposer);
+        m.Jouer("b", Plat(100, 1), 1, ModeSon.Superposer);
+        Assert.True(m.Arreter("a"));
+        Assert.Equal(1, m.EnCours);
+        Assert.False(m.Arreter("a"));
+    }
+
     // ---------- Dans l'atelier ----------
 
     private static void AvecAtelier(Action<Atelier, List<string>> faire) => TestsAtelier.SurFilWpf((a, _) =>
@@ -289,6 +340,17 @@ public class TestsPlanche
             Assert.Equal(1, a.Mixeur.EnCours);
             for (var i = 0; i < 200 && a.Mixeur.EnCours > 0; i++) TestsAtelier.Pomper(10);
             Assert.Equal(0, a.Mixeur.EnCours);
+            // « Arrêter le son » : le second appui le coupe bien avant sa fin.
+            a.Planche.Sons[0].Mode = ModeSon.MarcheArret;
+            Appuyer(a, F5);
+            for (var i = 0; i < 100 && a.Mixeur.EnCours == 0; i++) TestsAtelier.Pomper(10);
+            Assert.Equal(1, a.Mixeur.EnCours);
+            var t = System.Diagnostics.Stopwatch.StartNew();
+            Appuyer(a, F5);
+            for (var i = 0; i < 100 && a.Mixeur.EnCours > 0; i++) TestsAtelier.Pomper(5);
+            Assert.InRange(t.ElapsedMilliseconds, 0, 300);
+            TestsAtelier.Pomper(100);
+            Assert.Equal(0, a.Mixeur.EnCours); // coupé, pas relancé
         }
         finally { File.Delete(f); }
     });

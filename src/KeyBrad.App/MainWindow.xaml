@@ -198,6 +198,9 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type c:EtapeAntiseche}">
+      <TextBlock Text="{l:T 'Montre ce clavier et ses actions par-dessus le jeu tant que vous tenez la touche. Un appui bref l\'affiche, le suivant l\'enlève. Un jeu en plein écran exclusif la cache : choisissez « fenêtré sans bordure » dans ses options.'}" TextWrapping="Wrap" Foreground="{StaticResource Sourd}"/>
+    </DataTemplate>
     <DataTemplate DataType="{x:Type c:EtapeSilence}">
       <TextBlock Text="{l:T 'Arrêter tous les sons en cours'}" VerticalAlignment="Center"/>
     </DataTemplate>
@@ -281,7 +284,7 @@
     <!-- La soundboard, à la place du clavier -->
     <Grid Grid.Row="1" Margin="24,0,24,12" Background="Transparent" AllowDrop="True" DragOver="SurvolerSons" Drop="DeposerSons"
           Visibility="{Binding ModePlanche, Converter={StaticResource Visible}}">
-      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
       <Border Background="{StaticResource Plateau}" CornerRadius="12" Padding="18,14" BorderBrush="#2A2E34" BorderThickness="1">
         <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -327,23 +330,47 @@
         <Button Click="ArreterSons" Padding="14,7">
           <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE71A;" Style="{StaticResource Picto}" Margin="0,0,8,0"/><TextBlock Text="{l:T 'Tout arrêter'}"/></StackPanel>
         </Button>
-        <TextBlock Text="{l:T 'Clic : écouter. Clic droit : nom, volume, supprimer. Glissez des fichiers ici pour les ajouter.'}" Foreground="{StaticResource Sourd}"
+        <TextBlock Text="{l:T 'Clic : écouter. Clic droit : catégorie, volume, second appui… Glissez des fichiers ici pour les ajouter.'}" Foreground="{StaticResource Sourd}"
                    VerticalAlignment="Center" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" Margin="16,0,0,0"/>
       </DockPanel>
-      <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+      <!-- Retrouver un son : recherche, favoris, catégories -->
+      <DockPanel Grid.Row="2" Margin="0,0,12,12" Visibility="{Binding Planche.Sons.Count, Converter={StaticResource Visible}}">
+        <Grid DockPanel.Dock="Right" Width="230" VerticalAlignment="Top" Margin="16,0,0,0">
+          <TextBox Text="{Binding RechercheSons, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" AutomationProperties.Name="{l:T 'Chercher un son'}"/>
+          <TextBlock Text="{l:T 'Chercher un son'}" Style="{StaticResource Invite}" Visibility="{Binding RechercheSons, Converter={StaticResource Visible}, ConverterParameter=non}"/>
+        </Grid>
+        <ListBox ItemsSource="{Binding Filtres}" SelectedItem="{Binding Filtre}" ItemContainerStyle="{StaticResource Onglet}" Background="Transparent" BorderThickness="0" Padding="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" MaxHeight="76" AutomationProperties.Name="{l:T 'Catégories de sons'}">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Grid Background="Transparent" AllowDrop="True" DragOver="SurvolerCategorie" Drop="DeposerDansCategorie" ContextMenuOpening="MenuCategorie">
+                <!-- Un menu présent, même vide, pour que le clic droit arrive jusqu'ici. -->
+                <Grid.ContextMenu><ContextMenu/></Grid.ContextMenu>
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="&#xE735;" Style="{StaticResource Picto}" FontSize="12" Foreground="{StaticResource Lampe}" Margin="0,0,7,0" Visibility="{Binding EstFavoris, Converter={StaticResource Visible}}"/>
+                  <TextBlock Text="{Binding Nom}"/>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+      <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
         <Grid>
-          <TextBlock Text="{l:T 'Aucun son pour l\'instant. Ajoutez des fichiers audio, glissez-les ici, ou importez ceux de Voicemod.'}" Foreground="{StaticResource Sourd}"
-                     HorizontalAlignment="Center" Margin="0,60,0,0" Visibility="{Binding Planche.Sons.Count, Converter={StaticResource Visible}, ConverterParameter=non}"/>
-          <ItemsControl ItemsSource="{Binding Planche.Sons}" AutomationProperties.Name="{l:T 'Sons'}">
+          <TextBlock Text="{Binding AucunSon}" Foreground="{StaticResource Sourd}" HorizontalAlignment="Center" Margin="0,60,0,0" Visibility="{Binding AucunSon, Converter={StaticResource Visible}}"/>
+          <ItemsControl ItemsSource="{Binding SonsMontres}" AutomationProperties.Name="{l:T 'Sons'}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
                 <Border x:Name="Tuile" Width="176" Height="100" Margin="0,0,12,12" CornerRadius="12" Background="{StaticResource Carte}" BorderBrush="#343A42" BorderThickness="1"
-                        Padding="14,12" Cursor="Hand" MouseLeftButtonUp="JouerTuile" ToolTip="{Binding Nom}">
+                        Padding="14,12" Cursor="Hand" MouseLeftButtonDown="SaisirTuile" MouseMove="GlisserTuile" MouseLeftButtonUp="JouerTuile" ToolTip="{Binding Nom}">
                   <Border.ContextMenu>
                     <ContextMenu Closed="GarderSons">
                       <MenuItem Header="{l:T 'Choisir une touche…'}" Click="ToucheDuSon"/>
                       <MenuItem Header="{l:T 'Retirer de ses touches'}" Click="RetirerToucheDuSon" IsEnabled="{Binding SansTouche, Converter={x:Static l:Inverse.Seul}}"/>
+                      <MenuItem Header="{l:T 'Catégorie'}" SubmenuOpened="MenuRanger"><MenuItem/></MenuItem>
+                      <MenuItem Header="{l:T 'Si on rappuie pendant le son'}" SubmenuOpened="MenuMode"><MenuItem/></MenuItem>
                       <MenuItem Header="{l:T 'Renommer…'}" Click="RenommerSon"/>
                       <MenuItem StaysOpenOnClick="True">
                         <MenuItem.Header>
@@ -355,7 +382,9 @@
                     </ContextMenu>
                   </Border.ContextMenu>
                   <Grid>
-                    <TextBlock Text="{Binding Nom}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="40" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Top"/>
+                    <TextBlock Text="{Binding Nom}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="40" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Top" Margin="0,0,22,0"/>
+                    <Button x:Name="Etoile" Click="CliquerEtoile" Style="{StaticResource Discret}" Width="28" Height="28" Padding="0" Margin="0,-7,-9,0" HorizontalAlignment="Right" VerticalAlignment="Top" Opacity="0"
+                            ToolTip="{l:T 'Favori'}" AutomationProperties.Name="{l:T 'Favori'}"><TextBlock x:Name="DessinEtoile" Text="&#xE734;" Style="{StaticResource Picto}" FontSize="14"/></Button>
                     <Button HorizontalAlignment="Left" VerticalAlignment="Bottom" Style="{StaticResource Discret}" Padding="8,2" Background="#33383F" MinWidth="28" MaxWidth="122" Click="ToucheDuSon"
                             ToolTip="{l:T 'Choisir la touche qui jouera ce son'}">
                       <TextBlock FontFamily="{StaticResource Gravure}" TextTrimming="CharacterEllipsis">
@@ -372,7 +401,13 @@
                   </Grid>
                 </Border>
                 <DataTemplate.Triggers>
-                  <Trigger SourceName="Tuile" Property="IsMouseOver" Value="True"><Setter TargetName="Tuile" Property="Background" Value="#2C3137"/></Trigger>
+                  <Trigger SourceName="Tuile" Property="IsMouseOver" Value="True"><Setter TargetName="Tuile" Property="Background" Value="#2C3137"/><Setter TargetName="Etoile" Property="Opacity" Value="1"/></Trigger>
+                  <Trigger SourceName="Etoile" Property="IsKeyboardFocused" Value="True"><Setter TargetName="Etoile" Property="Opacity" Value="1"/></Trigger>
+                  <DataTrigger Binding="{Binding Favori}" Value="True">
+                    <Setter TargetName="Etoile" Property="Opacity" Value="1"/>
+                    <Setter TargetName="DessinEtoile" Property="Text" Value="&#xE735;"/>
+                    <Setter TargetName="DessinEtoile" Property="Foreground" Value="{StaticResource Lampe}"/>
+                  </DataTrigger>
                 </DataTemplate.Triggers>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -541,13 +576,25 @@
           </StackPanel>
 
           <Grid Grid.Row="2" Margin="0,14,0,8" MinHeight="30">
-            <TextBlock Text="{l:T 'Quand on enfonce la touche'}" FontFamily="{StaticResource Gravure}" FontSize="16" VerticalAlignment="Center"/>
+            <ListBox ItemsSource="{Binding Gestes}" SelectedItem="{Binding GesteChoisi}" ItemContainerStyle="{StaticResource Onglet}" Background="Transparent" BorderThickness="0" Padding="0" Margin="-4,0,0,0"
+                     HorizontalAlignment="Left" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="{l:T 'Façon d\'appuyer'}">
+              <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal" Margin="-5,0">
+                    <TextBlock Text="{Binding Nom}"/>
+                    <Ellipse Width="6" Height="6" Fill="{StaticResource Lampe}" Margin="7,1,0,0" VerticalAlignment="Center" Visibility="{Binding Garni, Converter={StaticResource Visible}}"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
             <Button Click="MenuAjouter" Style="{StaticResource Discret}" HorizontalAlignment="Right" Foreground="{StaticResource Lampe}" Margin="0,0,-8,0"
-                    Visibility="{Binding SansEtape, Converter={StaticResource Visible}, ConverterParameter=non}" Content="{l:T 'Ajouter une action'}"/>
+                    Visibility="{Binding SansEtape, Converter={StaticResource Visible}, ConverterParameter=non}" Content="{l:T 'Ajouter'}" ToolTip="{l:T 'Ajouter une action'}"/>
           </Grid>
 
           <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
             <StackPanel>
+              <TextBlock Text="{Binding AideGeste}" Foreground="{StaticResource Sourd}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="{Binding AideGeste, Converter={StaticResource Visible}}"/>
               <ItemsControl ItemsSource="{Binding Familles}" Margin="-3,0" Visibility="{Binding SansEtape, Converter={StaticResource Visible}}">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -565,7 +612,7 @@
                       Visibility="{Binding SansEtape, Converter={StaticResource Visible}}"/>
               <Button Style="{StaticResource Discret}" Click="OuvrirExtensions" ToolTip="{l:T 'Agir dans une application même quand elle n\'est pas devant'}" HorizontalAlignment="Left" Content="{l:T 'Relier une application : OBS, Sillon…'}"
                       Visibility="{Binding SansEtape, Converter={StaticResource Visible}}"/>
-              <ItemsControl ItemsSource="{Binding Edition.Etapes}">
+              <ItemsControl ItemsSource="{Binding Etapes}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
                     <Border Background="#2A2E34" CornerRadius="8" Padding="12,6,12,11" Margin="0,0,0,6">

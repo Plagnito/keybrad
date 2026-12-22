@@ -42,11 +42,22 @@ public sealed class ToucheVue(TouchePhysique p) : Observable
     public double Opacite => _verif == EtatVerif.Passee ? .35 : _absente ? .4 : 1;
 
     public bool Garnie => _a is not null;
-    public string Nom => _a is null ? "" : _a.Nom != "" ? _a.Nom : _a.Etapes.FirstOrDefault() is EtapeSon { Fichier: not "" } s
-        ? Path.GetFileNameWithoutExtension(s.Fichier) : _a.Etapes.FirstOrDefault() is EtapeExtension { Valeur: not "" } x ? x.Valeur : _a.Etapes.FirstOrDefault()?.Resume ?? "";
-    public string Icone => _a is null ? "" : _a.Icone != "" ? _a.Icone : Icones.Pour(_a.Etapes.FirstOrDefault());
+    public string Nom => _a is null ? "" : _a.Nom != "" ? _a.Nom : Nommer(_a.Toutes.FirstOrDefault());
+    private static string Nommer(Etape? e) => e switch
+    {
+        EtapeSon { Fichier: not "" } s => Path.GetFileNameWithoutExtension(s.Fichier),
+        EtapeExtension { Valeur: not "" } x => x.Valeur,
+        _ => e?.Resume ?? "",
+    };
+    public string Icone => _a is null ? "" : _a.Icone != "" ? _a.Icone : Icones.Pour(_a.Toutes.FirstOrDefault());
+    /// <summary>Un trait pour l'appui long, deux points pour le double.</summary>
+    public string Marques => _a is null ? "" : string.Join(" ", new[] { _a.Longues.Count > 0 ? "—" : "", _a.Doubles.Count > 0 ? "••" : "" }.Where(m => m != ""));
+    /// <summary>Ce que font l'appui long et le double appui, pour l'antisèche.</summary>
+    public string AutresAppuis => _a is null ? "" : string.Join("  ·  ", new[] { Geste.Long, Geste.Double }.Where(g => _a.Pour(g).Count > 0)
+        .Select(g => Presets.Prefixe(g) + string.Join(Tr(", puis "), _a.Pour(g).Select(Nommer))));
     public string Infobulle => !Active ? Tr("Fn est gérée par le clavier lui-même : elle ne peut pas recevoir d'action.")
-        : _a is null || _a.Etapes.Count == 0 ? Legende : Legende + Tr(" : ") + string.Join(Tr(", puis "), _a.Etapes.Select(e => e.Resume));
+        : _a is null || !_a.Toutes.Any() ? Legende : Legende + Tr(" : ") + string.Join("\n", Enum.GetValues<Geste>().Where(g => _a.Pour(g).Count > 0)
+            .Select(g => Presets.Prefixe(g) + string.Join(Tr(", puis "), _a.Pour(g).Select(e => e.Resume))));
 
     private Color? Teinte => _a?.Couleur is { Length: 7 } c ? Dessin.Couleur(c) : null;
     private static readonly Color Cap = Dessin.Couleur("#2A2E34"), CapGarni = Dessin.Couleur("#3A4049"), Lampe = Dessin.Couleur("#F0B35E"), Encre = Dessin.Couleur("#16181B");
@@ -64,11 +75,23 @@ public sealed class ToucheVue(TouchePhysique p) : Observable
     public void Rafraichir() => Signaler(null);
 }
 
+/// <summary>Un onglet du panneau d'une touche : appui court, long ou double.</summary>
+public sealed class GesteVue(Geste geste, string nom) : Observable
+{
+    private bool _garni;
+    public Geste Geste => geste;
+    public string Nom => nom;
+    /// <summary>Cet appui a des actions.</summary>
+    public bool Garni { get => _garni; set => Poser(ref _garni, value); }
+}
+
 public enum Voyant { Eteint, Essai, Reserve, Alerte }
 
 /// <summary>Relie réglages, moteur, claviers et interface.</summary>
 public sealed partial class Atelier : Observable, IDisposable
 {
+    /// <summary>Le clavier par-dessus le jeu.</summary>
+    public AntisecheEcran Antiseche { get; }
     private readonly Stockage _stockage;
     private readonly DispatcherTimer _sauvegarde;
     private readonly Dispatcher _ui = Dispatcher.CurrentDispatcher;
@@ -111,7 +134,7 @@ public sealed partial class Atelier : Observable, IDisposable
 
         AccorderExtensions();
         var tenues = new TouchesTenues(new SortieWindows(), materiel ? Gardien.NomPartage(Environment.ProcessId) : null);
-        Moteur = new Moteur(tenues, _sonsPlanche, new LanceurWindows()) { Extensions = new PontAvecLocales(Pont, IdPlanche, CommandePlanche) };
+        Moteur = new Moteur(tenues, _sonsPlanche, new LanceurWindows()) { Extensions = new PontAvecLocales(Pont, IdPlanche, CommandePlanche), Antiseche = Antiseche = new(this) };
         Moteur.Trace += t => _ui.BeginInvoke(() => Dire(t.Touche, t.Texte, t.Erreur));
         Moteur.ProfilDemande += id => _ui.BeginInvoke(() => MettreEnService(id));
 
@@ -228,7 +251,7 @@ public sealed partial class Atelier : Observable, IDisposable
     {
         foreach (var t in Touches) t.Affectation = _profil.Touches.GetValueOrDefault(t.Id);
         Selection = Selection; // rebranche l'éditeur sur le nouveau profil
-        var sons = _profil.Touches.Values.SelectMany(a => a.Etapes).OfType<EtapeSon>().Select(s => s.Fichier).Where(f => f != "").Distinct().ToList();
+        var sons = _profil.Touches.Values.SelectMany(a => a.Toutes).OfType<EtapeSon>().Select(s => s.Fichier).Where(f => f != "").Distinct().ToList();
         if (sons.Count > 0) _ = Task.Run(() => Mixeur.Preparer(sons));
     }
 
@@ -304,7 +327,7 @@ public sealed partial class Atelier : Observable, IDisposable
     }
 
     private List<EtapeJeu> CommandesDeJeu() =>
-        [.. Profils.SelectMany(p => p.Touches.Values).SelectMany(a => a.Etapes).Concat(_edition?.Etapes ?? []).OfType<EtapeJeu>().Distinct()];
+        [.. Profils.SelectMany(p => p.Touches.Values).SelectMany(a => a.Toutes).Concat(_edition?.Toutes ?? []).OfType<EtapeJeu>().Distinct()];
 
     /// <summary>Réserve une touche que le jeu pourra apprendre, la même pour une même commande dans tous les profils.</summary>
     public void Apprendre(EtapeJeu e, bool avecLettre)
@@ -319,7 +342,7 @@ public sealed partial class Atelier : Observable, IDisposable
     private void ApprendreTout(Profil p)
     {
         var faites = CommandesDeJeu();
-        foreach (var e in p.Touches.Values.SelectMany(a => a.Etapes).OfType<EtapeJeu>().OrderBy(e => Logiciels.Trouver(e.Jeu)?.ToucheDe(e.Commande) is not null))
+        foreach (var e in p.Touches.Values.SelectMany(a => a.Toutes).OfType<EtapeJeu>().OrderBy(e => Logiciels.Trouver(e.Jeu)?.ToucheDe(e.Commande) is not null))
         {
             if (Logiciels.Trouver(e.Jeu) is not { Lecteur: not null } x) continue;
             if (faites.Find(y => y.Jeu == e.Jeu && y.Commande == e.Commande) is { } deja) (e.ApprendreMods, e.ApprendreVk) = (deja.ApprendreMods, deja.ApprendreVk);
@@ -604,6 +627,7 @@ public sealed partial class Atelier : Observable, IDisposable
             if (value is { Active: false } || value is not null && ModePlanche) return; // la bulle se pose à côté d'une touche visible
             if (_selection is not null) _selection.Selectionnee = false;
             Debrancher();
+            if (_selection?.Id != value?.Id) _geste = Gestes[0];
             _selection = value;
             if (value is not null)
             {
@@ -612,27 +636,49 @@ public sealed partial class Atelier : Observable, IDisposable
             }
             Signaler();
             Signaler(nameof(Edition));
-            Signaler(nameof(SansEtape));
+            SignalerGeste();
         }
     }
 
     public Affectation? Edition => _edition;
-    public bool SansEtape => _edition is { Etapes.Count: 0 };
+
+    /// <summary>Les trois façons d'appuyer, en onglets ; chacune a ses actions.</summary>
+    public IReadOnlyList<GesteVue> Gestes { get; } = [new(Geste.Court, Tr("Appui court")), new(Geste.Long, Tr("Appui long")), new(Geste.Double, Tr("Double appui"))];
+    private GesteVue? _geste;
+    public GesteVue GesteChoisi { get => _geste ??= Gestes[0]; set { if (value is not null && Poser(ref _geste, value)) SignalerGeste(); } }
+    /// <summary>Actions de l'appui choisi.</summary>
+    public ObservableCollection<Etape>? Etapes => _edition?.Pour(GesteChoisi.Geste);
+    public bool SansEtape => Etapes is { Count: 0 };
+    public string AideGeste => GesteChoisi.Geste switch
+    {
+        Geste.Long => Tr("Se lance si vous gardez la touche enfoncée une demi-seconde."),
+        Geste.Double => Tr("Se lance si vous appuyez deux fois de suite. L'appui court attend alors un instant avant d'agir."),
+        _ => _edition is { AvecGestes: true } ? Tr("Se lance quand vous relâchez la touche, car elle a aussi un autre appui.") : "",
+    };
+
+    private void SignalerGeste()
+    {
+        foreach (var g in Gestes) g.Garni = _edition?.Pour(g.Geste).Count > 0;
+        Signaler(nameof(GesteChoisi));
+        Signaler(nameof(Etapes));
+        Signaler(nameof(SansEtape));
+        Signaler(nameof(AideGeste));
+    }
 
     private void Brancher(Affectation a)
     {
         _edition = a;
         a.PropertyChanged += Change;
-        a.Etapes.CollectionChanged += EtapesChangent;
-        foreach (var e in a.Etapes) e.PropertyChanged += Change;
+        foreach (var l in a.Listes) l.CollectionChanged += EtapesChangent;
+        foreach (var e in a.Toutes) e.PropertyChanged += Change;
     }
 
     private void Debrancher()
     {
         if (_edition is null) return;
         _edition.PropertyChanged -= Change;
-        _edition.Etapes.CollectionChanged -= EtapesChangent;
-        foreach (var e in _edition.Etapes) e.PropertyChanged -= Change;
+        foreach (var l in _edition.Listes) l.CollectionChanged -= EtapesChangent;
+        foreach (var e in _edition.Toutes) e.PropertyChanged -= Change;
         _edition = null;
     }
 
@@ -640,7 +686,7 @@ public sealed partial class Atelier : Observable, IDisposable
     {
         foreach (Etape x in e.OldItems ?? Array.Empty<Etape>()) x.PropertyChanged -= Change;
         foreach (Etape x in e.NewItems ?? Array.Empty<Etape>()) { x.PropertyChanged -= Change; x.PropertyChanged += Change; }
-        Signaler(nameof(SansEtape));
+        SignalerGeste();
         Change(s, null);
     }
 
@@ -709,7 +755,8 @@ public sealed partial class Atelier : Observable, IDisposable
 
     public async Task Essayer(TimeSpan delai)
     {
-        if (_selection is not { } t || _edition is not { Etapes.Count: > 0 } a) return;
+        if (_selection is not { } t || Etapes is not { Count: > 0 } l) return;
+        var a = new Affectation { Etapes = [.. l] }; // l'appui montré, tout de suite
         for (var s = (int)delai.TotalSeconds; s > 0; s--)
         {
             Dire(t.Legende, TrF($"Envoi dans {s} s : placez-vous dans l'autre fenêtre."), false);
@@ -992,7 +1039,9 @@ public sealed partial class Atelier : Observable, IDisposable
         _sauvegarde.Stop();
         _sauvegarde.Start();
         AccorderSuivi();
-        if (PlancheActive) LegendesPlanche(); // une touche a pu gagner ou perdre un son
+        if (!PlancheActive) return;
+        LegendesPlanche(); // une touche a pu gagner ou perdre un son
+        ActualiserSons();
     }
 
     public void EnregistrerMaintenant() { if (_sauvegarde.IsEnabled) Enregistrer(); }

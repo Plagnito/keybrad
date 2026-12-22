@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -27,6 +28,13 @@ internal static class Captures
         {
             // Quelques secondes au lieu de plusieurs minutes.
             PhotosPlanche(a, f, dossier);
+            f.Close();
+            PresentationTraceSources.DataBindingSource.Flush();
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("KEYBRAD_PHOTOS") == "appuis")
+        {
+            PhotosAppuis(a, f, dossier);
             f.Close();
             PresentationTraceSources.DataBindingSource.Flush();
             return;
@@ -151,6 +159,56 @@ internal static class Captures
         f.Close();
     }
 
+    [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern nint WindowFromPoint(System.Drawing.Point p);
+
+    /// <summary>La vraie fenêtre, un instant à l'écran : elle doit laisser le jeu devant, et les clics le traverser.</summary>
+    private static string EssaiAntiseche(Atelier a, MainWindow f)
+    {
+        void Attendre(int ms) { var t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < ms) f.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); }
+        var devant = GetForegroundWindow();
+        a.Antiseche.Montrer();
+        Attendre(300);
+        var vue = Application.Current.Windows.OfType<FenetreAntiseche>().Single();
+        var h = new System.Windows.Interop.WindowInteropHelper(vue).Handle;
+        var (coin, bas) = (vue.PointToScreen(new(0, 0)), vue.PointToScreen(new(vue.ActualWidth, vue.ActualHeight)));
+        var ecran = System.Windows.Forms.Screen.FromHandle(devant).Bounds;
+        var milieu = WindowFromPoint(new((int)(coin.X + bas.X) / 2, (int)(coin.Y + bas.Y) / 2));
+        var texte = $"premier plan inchangé : {GetForegroundWindow() == devant}\nles clics la traversent : {milieu != h}\nentière dans l'écran : {coin.X >= ecran.Left && coin.Y >= ecran.Top && bas.X <= ecran.Right && bas.Y <= ecran.Bottom}\nplace : {coin} à {bas} sur {ecran}\n";
+        a.ProfilActif = a.Profils[0];
+        a.Antiseche.Cacher();
+        Attendre(100);
+        return texte + $"refermée : {!Application.Current.Windows.OfType<FenetreAntiseche>().Any()}\n";
+    }
+
+    /// <summary>Les onglets d'appui, puis l'antisèche au-dessus d'un jeu imaginaire.</summary>
+    private static void PhotosAppuis(Atelier a, MainWindow f, string dossier)
+    {
+        void Choisir(string id) => a.Selection = a.Touches.First(t => t.Id == id);
+        Choisir("F5");
+        Photo(f, f.Racine, dossier, "80-appui-court");
+        a.GesteChoisi = a.Gestes[1];
+        Photo(f, f.Racine, dossier, "81-appui-long-vide");
+        a.Etapes!.Add(new EtapeAntiseche());
+        a.GesteChoisi = a.Gestes[2];
+        a.Etapes!.Add(new EtapeMedia());
+        Photo(f, f.Racine, dossier, "82-double-appui");
+        a.GesteChoisi = a.Gestes[0];
+        Photo(f, f.Racine, dossier, "83-court-avec-autres");
+        a.Selection = null;
+        Photo(f, f.Racine, dossier, "84-clavier");
+        Ajouter(a, "discord-vocal");
+        File.WriteAllText(Path.Combine(dossier, "antiseche.txt"), EssaiAntiseche(a, f));
+        foreach (var nom in new[] { "85-antiseche-discord", "86-antiseche-exemple" })
+        {
+            var vue = new FenetreAntiseche(a);
+            Montrer(vue);
+            Photo(vue, vue.Racine, dossier, nom);
+            vue.Close();
+            a.ProfilActif = a.Profils[0];
+        }
+    }
+
     private static void PhotosExtensions(Atelier a, MainWindow f, string dossier)
     {
         var obs = Extensions.Toutes[0];
@@ -218,17 +276,23 @@ internal static class Captures
             (D("Rire en boîte", "Laugh track"), "F4"), (D("Victoire !", "Victory!"), "F5"), (D("Corne de brume", "Foghorn"), "F6"), ("Voicemod 1", ""), ("Voicemod 2", "") })
             a.Planche.Sons.Add(new SonPlanche { Nom = nom, Touche = touche, Fichier = Path.Combine(dossier, nom + ".mp3") });
         SonsDesProfils.Reprendre(a.Reglages);
+        foreach (var i in new[] { 0, 4 }) a.Planche.Sons[i].Favori = true;
+        foreach (var i in new[] { 0, 1, 4 }) a.Planche.Sons[i].Categorie = D("Spectacle", "Show");
+        foreach (var i in new[] { 6, 7 }) a.Planche.Sons[i].Categorie = "Voicemod";
         a.Planifier();
         a.ModePlanche = true;
         a.Dire("F5", D("jouera « Victoire ! ».", "will play “Victory!”."), false);
         Photo(f, f.Racine, dossier, "44-soundboard");
+        a.Filtre = a.Filtres[2];
+        Photo(f, f.Racine, dossier, "44c-soundboard-categorie");
+        a.Filtre = FiltreSons.Tous;
         // Donner une touche à un son : le profil s'il y en a plusieurs, puis la touche.
         if (f.DemanderProfil(a.Planche.Sons[6], f.Racine) is { } profils) { profils.IsOpen = true; Photo(f, profils, dossier, "44b-soundboard-profil"); profils.IsOpen = false; }
         a.ChoisirToucheDe(a.Planche.Sons[6], a.ProfilActif);
         Photo(f, f.Racine, dossier, "45-soundboard-touche");
         a.PoserSon(a.Touches.First(t => t.Id == "F7"));
         Photo(f, f.Racine, dossier, "45b-soundboard-posee");
-        File.WriteAllText(Path.Combine(dossier, "clics.txt"), ParcoursClics(a, f));
+        File.WriteAllText(Path.Combine(dossier, "clics.txt"), ParcoursClics(a, f, dossier));
         a.ModePlanche = false;
         // Depuis un profil : la touche, « Soundboard », puis le son.
         a.Selection = a.Touches.First(t => t.Id == "L6");
@@ -258,7 +322,7 @@ internal static class Captures
     }
 
     /// <summary>De vrais événements de souris sur la fenêtre : ce que les essais de l'atelier ne voient pas.</summary>
-    private static string ParcoursClics(Atelier a, MainWindow f)
+    private static string ParcoursClics(Atelier a, MainWindow f, string dossier)
     {
         var dit = new List<string>();
         void Verifier(string quoi, bool oui) => dit.Add((oui ? "oui  " : "NON  ") + quoi);
@@ -282,13 +346,70 @@ internal static class Captures
         a.ModePlanche = true;
         Tourner();
         var son = a.Planche.Sons[7];
-        Cliquer(Trouver<Button>(b => b.DataContext == son));
+        Cliquer(Trouver<Button>(b => b.DataContext == son && b.Name != "Etoile"));
         Verifier("plusieurs profils : rien n'est choisi d'office", a.SonAPoser is null && a.ModePlanche);
         a.ChoisirToucheDe(son, profil);
         Tourner();
         Cliquer(Trouver<Button>(b => b.DataContext is ToucheVue { Id: "F9" }));
         Verifier("la touche cliquée à l'écran joue le son", profil.Touches.GetValueOrDefault("F9")?.Etapes.Any(e => SonsDesProfils.Joue(e, son.Nom)) == true && a.Selection is null);
         Verifier("la tuile montre sa touche", son.Legende.StartsWith("F9"));
+        a.ModePlanche = true;
+        Tourner();
+        Cliquer(Trouver<Button>(b => b.DataContext == son && b.Name == "Etoile"));
+        Verifier("l'étoile met en favori, sans jouer ni donner de touche", son.Favori && a.SonAPoser is null && a.ModePlanche);
+        var liste = Trouver<ListBox>(l => l.ItemsSource == a.Filtres);
+        liste.SelectedItem = a.Filtres[1];
+        Tourner();
+        Verifier("l'onglet Favoris ne montre qu'eux", a.SonsMontres.Count == 3 && a.SonsMontres.All(x => x.Favori));
+        a.RangerSon(son, D("Nouvelle", "New"));
+        Tourner();
+        Verifier("une catégorie de plus garde l'onglet choisi", liste.Items.Count == 5 && a.Filtre.EstFavoris && Equals(liste.SelectedItem, a.Filtre));
+        a.Filtre = a.Filtres.First(x => x.EstCategorie && x.Nom == son.Categorie);
+        a.RangerSon(son, "Voicemod");
+        Tourner();
+        Verifier("vidée, la catégorie disparaît et tout se remontre", liste.Items.Count == 4 && a.Filtre == FiltreSons.Tous && Equals(liste.SelectedItem, a.Filtre) && a.SonsMontres.Count == 8);
+        a.BasculerFavori(son);
+
+        // Le clic droit d'une tuile, et ses sous-menus remplis à l'ouverture.
+        var tuile = Trouver<Border>(b => b.Name == "Tuile" && b.DataContext == son);
+        List<MenuItem> Ouvrir(string titre)
+        {
+            tuile.ContextMenu!.PlacementTarget = tuile;
+            tuile.ContextMenu.IsOpen = true;
+            Tourner();
+            var m = tuile.ContextMenu.Items.OfType<MenuItem>().First(i => i.Header as string == titre);
+            m.IsSubmenuOpen = true;
+            Tourner();
+            return [.. m.Items.OfType<MenuItem>()];
+        }
+        void Prendre(MenuItem i) { i.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); tuile.ContextMenu!.IsOpen = false; Tourner(); }
+        var modes = Ouvrir(Tr("Si on rappuie pendant le son"));
+        Photo(f, tuile.ContextMenu!, dossier, "44d-soundboard-menu");
+        Verifier("trois effets au second appui, le premier coché", modes.Count == 3 && modes[0].IsChecked && !modes[1].IsChecked);
+        Prendre(modes[1]);
+        Verifier("« arrêter » est retenu, et coché à la réouverture", son.Mode == ModeSon.MarcheArret && Ouvrir(Tr("Si on rappuie pendant le son"))[1].IsChecked);
+        tuile.ContextMenu!.IsOpen = false;
+        var rangs = Ouvrir(Tr("Catégorie"));
+        Verifier("les catégories, « nouvelle » et « retirer »", rangs.Count == 4 && rangs.Single(i => i.IsChecked).Header as string == "Voicemod");
+        Prendre(rangs[^1]);
+        Verifier("retirée de sa catégorie par le menu", son.Categorie == "");
+
+        // Une tuile lâchée sur un onglet. WPF garde ce constructeur pour lui.
+        void Lacher(FiltreSons sur, RoutedEvent ev)
+        {
+            var cible = Trouver<Grid>(g => g.DataContext as FiltreSons == sur && g.AllowDrop);
+            var args = (DragEventArgs)typeof(DragEventArgs).GetConstructors(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)[0]
+                .Invoke([new DataObject("KeyBrad.Son", son.Id), DragDropKeyStates.None, DragDropEffects.Move, cible, new Point()]);
+            args.RoutedEvent = ev;
+            cible.RaiseEvent(args);
+            Tourner();
+        }
+        Lacher(a.Filtres.First(x => x.Nom == "Voicemod"), DragDrop.DropEvent);
+        Verifier("glissée sur une catégorie, elle y est rangée", son.Categorie == "Voicemod");
+        Lacher(FiltreSons.Favoris, DragDrop.DropEvent);
+        Verifier("glissée sur Favoris, elle en devient un", son.Favori && a.Planche.Sons.Count == 8);
+        a.BasculerFavori(son);
+        son.Mode = ModeSon.Recommencer;
         a.RetirerTouches(son);
         Verifier("retirée, elle redevient libre", !profil.Touches.ContainsKey("F9") && son.SansTouche);
         return string.Join("\n", dit);

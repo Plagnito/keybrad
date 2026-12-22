@@ -27,7 +27,7 @@ public static class TouchesEnPlus
 
     /// <summary>Ce qu'un profil envoie déjà : deux touches pareilles feraient la même chose dans le jeu.</summary>
     public static HashSet<ushort> Prises(IEnumerable<Profil> profils) =>
-        [.. profils.SelectMany(p => p.Touches.Values).SelectMany(a => a.Etapes).OfType<EtapeRaccourci>().Select(r => r.Vk).Where(En)];
+        [.. profils.SelectMany(p => p.Touches.Values).SelectMany(a => a.Toutes).OfType<EtapeRaccourci>().Select(r => r.Vk).Where(En)];
 
     /// <summary>Rangée par rangée. S'il en manque, Échap, Maj, Ctrl et les autres touches de ce genre attendent en dernier.</summary>
     public static Dictionary<string, Affectation> Repartir(PlanClavier plan, bool pave, IReadOnlySet<ushort> prises)
@@ -53,9 +53,9 @@ public static class TouchesEnPlus
     /// <summary>Plus rien de libre : la touche du profil avec laquelle échanger, la plus loin possible de celles que l'on règle en premier.</summary>
     public static (string Id, EtapeRaccourci Etape)? Echange(EtapeRaccourci r, Profil p, PlanClavier plan)
     {
-        var l = p.Touches.Where(t => plan.Touche(t.Key) is not null).SelectMany(t => t.Value.Etapes.OfType<EtapeRaccourci>().Where(e => e != r && e.EnPlus).Select(e => (t.Key, Etape: e)))
+        var l = p.Touches.Where(t => plan.Touche(t.Key) is not null).SelectMany(t => t.Value.Toutes.OfType<EtapeRaccourci>().Where(e => e != r && e.EnPlus).Select(e => (t.Key, Etape: e)))
             .OrderByDescending(x => plan.Touche(x.Key)!.Y).ThenByDescending(x => plan.Touche(x.Key)!.X).ToList();
-        foreach (var f in Suivantes(r.Vk, p.Touches.Values.SelectMany(a => a.Etapes).OfType<EtapeRaccourci>().Any(e => Pave.Contains(e.Vk))).SkipLast(1))
+        foreach (var f in Suivantes(r.Vk, p.Touches.Values.SelectMany(a => a.Toutes).OfType<EtapeRaccourci>().Any(e => Pave.Contains(e.Vk))).SkipLast(1))
             if (l.FirstOrDefault(x => f.Contains(x.Etape.Vk)) is { Etape: not null } x) return x;
         return null;
     }
