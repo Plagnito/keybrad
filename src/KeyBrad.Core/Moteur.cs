@@ -57,6 +57,12 @@ public sealed class Moteur(TouchesTenues tenues, IMixeur mixeur, ILanceur lanceu
 
     public IAntiseche? Antiseche { get; init; }
 
+    public IPressePapiers PressePapiers { get; init; } = new PressePapiersWindows();
+    /// <summary>Temps laissé à l'application pour prendre l'image collée, avant Entrée et avant de remettre ce qui était copié.</summary>
+    public int CollageMs { get; init; } = 1000;
+    /// <summary>Une image à la fois : la seconde prendrait la première pour ce que l'utilisateur avait copié.</summary>
+    private readonly SemaphoreSlim _collage = new(1);
+
     public event Action<Trace>? Trace;
     public event Action<string>? ProfilDemande;
 
@@ -178,6 +184,11 @@ public sealed class Moteur(TouchesTenues tenues, IMixeur mixeur, ILanceur lanceu
                 if (t.Texte == "") throw new InvalidOperationException(Tr("aucun texte écrit"));
                 await Ecrire(t.Texte.ReplaceLineEndings("\n") + (t.Valider ? "\n" : ""), ex);
                 break;
+            case EtapeImage i:
+                if (i.Fichier == "") throw new InvalidOperationException(Tr("aucun fichier choisi"));
+                if (!File.Exists(i.Fichier)) throw new FileNotFoundException(Tr("fichier introuvable"));
+                await Coller(i, ex);
+                break;
             case EtapeJeu j:
                 if (Logiciels.Trouver(j.Jeu) is not { } l) throw new InvalidOperationException(Tr("commande inconnue, reprenez son preset en ligne"));
                 if (l.Trouver(j.Commande) is not { } commande) throw new InvalidOperationException(Tr("aucune commande choisie"));
@@ -236,6 +247,23 @@ public sealed class Moteur(TouchesTenues tenues, IMixeur mixeur, ILanceur lanceu
             // Par petits paquets : certaines applications perdent des lettres quand tout arrive d'un bloc.
             if (i % 8 == 7) await Task.Delay(10, ex.Arret.Token);
         }
+    }
+
+    private async Task Coller(EtapeImage i, Execution ex)
+    {
+        await _collage.WaitAsync(ex.Arret.Token);
+        try
+        {
+            var remettre = PressePapiers.Prendre(i.Fichier);
+            try
+            {
+                await Appuyer([0xA2, 0x56], false, ex); // Ctrl + V
+                await Task.Delay(CollageMs, ex.Arret.Token);
+                if (i.Valider) await Appuyer([0x0D], false, ex);
+            }
+            finally { remettre(); }
+        }
+        finally { _collage.Release(); }
     }
 
     private async Task Appuyer(ushort[] codes, bool maintenir, Execution ex)

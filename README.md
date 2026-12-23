@@ -2,7 +2,7 @@
 
 [Français](README.fr.md)
 
-**Turn a second, ordinary USB keyboard into an action pad on Windows.** Each key can send a shortcut, type text, play a sound, open an app, control your music, or run several of these in a row. The keyboard you type on does not change.
+**Turn a second, ordinary USB keyboard into an action pad on Windows.** Each key can send a shortcut, type text, send an image, play a sound, open an app, control your music, or run several of these in a row. The keyboard you type on does not change.
 
 ![KeyBrad open on the F5 key, which plays a sound, then sends a shortcut](docs/images/touche-en.webp)
 
@@ -13,6 +13,7 @@
 ## What it does
 
 - **Shortcuts, text, sounds, apps and websites**, one action per key, or several chained.
+- **Images and GIFs** sent with one key into the open conversation, in Discord or elsewhere. Whatever you had copied is put back afterwards.
 - **Extra keys for games**: the second keyboard can send keys your main one does not have, F13 to F24 and more.
 - **Profiles**, which can follow the game or the program in front.
 - **Presets**: ready-made profiles for Discord, VLC, Euro Truck Simulator 2 and others.

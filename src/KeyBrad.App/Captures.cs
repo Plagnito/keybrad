@@ -309,6 +309,10 @@ internal static class Captures
         Photo(f, f.Racine, dossier, "82-double-appui");
         a.GesteChoisi = a.Gestes[0];
         Photo(f, f.Racine, dossier, "83-court-avec-autres");
+        a.Edition!.Etapes.Clear();
+        a.Edition.Etapes.Add(new EtapeImage { Fichier = @"C:\Images\Chat qui danse.gif" });
+        a.Edition.Etapes.Add(new EtapeImage { Valider = false });
+        Photo(f, f.Racine, dossier, "87-image");
         a.Selection = null;
         Photo(f, f.Racine, dossier, "84-clavier");
         Ajouter(a, "discord-vocal");

@@ -73,6 +73,12 @@ second lancement dépose la demande dans `lien.txt`, que le KeyBrad ouvert prend
 liste des touches de chaque clavier après `#` (`FormesClaviers`) : cette partie de l'adresse n'est jamais envoyée au serveur.
 Un clavier dessiné part avec le preset (`forme`), pour son image sur le site.
 
+## Envoyer une image
+
+`EtapeImage` : le fichier est copié comme par l'Explorateur (`CF_HDROP`), puis Ctrl + V, une seconde d'attente (`Moteur.CollageMs`) et Entrée. Un GIF reste donc
+animé. `PressePapiers.cs` garde le contenu précédent en mémoire, dans tous ses formats, et le remet, sauf si autre chose a été copié entre-temps. Rien ne va
+dans l'historique de Windows. Un preset partagé ne contient pas ces actions, et un fichier importé les montre en rouge : elles enverraient un fichier de l'ordinateur.
+
 ## Profil selon le jeu
 
 Un profil peut nommer des programmes (`Profil.Programmes`). Toutes les 400 ms, et seulement si un profil en nomme, `Atelier.SuivreProgramme`

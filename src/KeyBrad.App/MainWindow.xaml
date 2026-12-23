@@ -60,6 +60,16 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="{x:Type c:EtapeImage}">
+      <StackPanel>
+        <Button Click="ChoisirImage" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" ToolTip="{Binding Fichier}" Margin="0,0,0,6">
+          <TextBlock Text="{Binding Fichier, Converter={StaticResource NomFichier}, ConverterParameter={l:T 'Choisir une image…'}}" TextTrimming="CharacterEllipsis"/>
+        </Button>
+        <CheckBox Content="{l:T 'Envoyer tout de suite, avec Entrée'}" IsChecked="{Binding Valider}"/>
+        <TextBlock Text="{l:T 'Cliquez d\'abord dans la conversation : l\'image part là où vous écrivez.'}" Foreground="{StaticResource Sourd}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="{x:Type c:EtapeSon}">
       <StackPanel>
         <Button Click="ChoisirSon" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" ToolTip="{Binding Fichier}" Margin="0,0,0,8">

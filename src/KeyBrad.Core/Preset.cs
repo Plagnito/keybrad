@@ -50,13 +50,14 @@ public static partial class Presets
         Uri.TryCreate(Ouverture.Normaliser(o.Cible), UriKind.Absolute, out var u) && u.Scheme is "http" or "https" && u.Host != "";
 
     /// <summary>Dépend de cet ordinateur (fichiers, programmes) ou y exécute quelque chose.</summary>
-    private static bool Local(Etape e) => e is EtapeSon or EtapeCommande or EtapeExtension || e is EtapeOuvrir o && !EstSite(o);
+    private static bool Local(Etape e) => e is EtapeSon or EtapeImage or EtapeCommande or EtapeExtension || e is EtapeOuvrir o && !EstSite(o);
 
     /// <param name="trouver">Où chercher les commandes d'un logiciel : celles d'un preset pas encore accepté ne sont pas connues.</param>
     public static Risque Evaluer(Etape e, Func<string, Logiciel?>? trouver = null) => e switch
     {
         // Passer en direct ou rouvrir un micro ne s'accepte pas sans le lire.
-        EtapeCommande or EtapeSon or EtapeExtension => Risque.Execute,
+        // Une image enverrait un fichier de cet ordinateur à d'autres.
+        EtapeCommande or EtapeSon or EtapeImage or EtapeExtension => Risque.Execute,
         EtapeOuvrir o => EstSite(o) ? Risque.ARegarder : Risque.Execute,
         // Win + R, un texte, Entrée : des touches suffisent à lancer un programme.
         EtapeRaccourci r when r.Win || r.Suite.Prepend(r.Vk).Any(v => v is 0x0D or 0x5B or 0x5C) => Risque.ARegarder,
@@ -72,6 +73,7 @@ public static partial class Presets
         EtapeCommande c => Tr("Exécuter : ") + c.Ligne,
         EtapeOuvrir o => Tr("Ouvrir : ") + (EstSite(o) ? Ouverture.Normaliser(o.Cible) : (o.Cible + " " + o.Arguments).Trim()),
         EtapeSon s => Tr("Jouer : ") + s.Fichier,
+        EtapeImage i => Tr("Envoyer le fichier : ") + i.Fichier + (i.Valider ? Tr(", puis Entrée") : ""),
         EtapeExtension x => $"{x.Resume} ({Extensions.Trouver(x.Extension)?.Nom})",
         EtapeJeu j when (trouver ?? Logiciels.Trouver)(j.Jeu) is { } x && x.Trouver(j.Commande) is { } c => x.ToucheDe(j.Commande) is not { } t ? $"{c.Nom} ({x.Nom})" : $"{c.Nom} ({TouchesWindows.Decrire(t.Mods, t.Vk)}, {x.Nom})",
         EtapeRaccourci { Maintenir: true } r => r.Resume + Tr(", tenu"),

@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Un second clavier USB ordinaire devient un pavé d'actions sous Windows.** Chaque touche peut envoyer un raccourci, écrire un texte, jouer un son, ouvrir une application, piloter la musique, ou enchaîner plusieurs de ces actions. Le clavier qui sert à écrire ne change pas.
+**Un second clavier USB ordinaire devient un pavé d'actions sous Windows.** Chaque touche peut envoyer un raccourci, écrire un texte, envoyer une image, jouer un son, ouvrir une application, piloter la musique, ou enchaîner plusieurs de ces actions. Le clavier qui sert à écrire ne change pas.
 
 ![KeyBrad ouvert sur la touche F5, qui joue un son puis envoie un raccourci](docs/images/touche.webp)
 
@@ -13,6 +13,7 @@
 ## Ce qu'il fait
 
 - **Raccourcis, textes, sons, applications et sites**, une action par touche, ou plusieurs à la suite.
+- **Des images et des GIF** envoyés d'une touche dans la conversation ouverte, sur Discord ou ailleurs. Ce que vous aviez copié est remis ensuite.
 - **Des touches en plus pour les jeux** : le second clavier peut envoyer des touches que le premier n'a pas, F13 à F24 et d'autres.
 - **Des profils**, qui peuvent suivre le jeu ou le logiciel au premier plan.
 - **Des presets** : des profils tout faits pour Discord, VLC, Euro Truck Simulator 2 et d'autres.

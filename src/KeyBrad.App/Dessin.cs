@@ -82,6 +82,7 @@ public sealed record Famille(string Titre, string Icone, string Aide, Func<Etape
         new(Tr("Maintenir une touche"), G(0xE718), Tr("La touche envoyée reste enfoncée tant que vous appuyez : klaxon, parler, courir"), () => new EtapeRaccourci { Maintenir = true }),
         new(Tr("Écrire un texte"), G(0xE8D2), Tr("Écrire d'un coup un mot, une phrase ou une adresse. Pas de mot de passe : le texte est enregistré en clair"), () => new EtapeTexte()),
         Caractere,
+        new(Tr("Envoyer une image"), G(0xE91B), Tr("Coller une image ou un GIF dans la conversation ouverte, sur Discord ou ailleurs, et l'envoyer"), () => new EtapeImage()),
         new(Tr("Jouer un son"), G(0xE767), Tr("mp3, wav, m4a, flac…"), () => new EtapeSon()),
         new(Tr("Programme, fichier, site"), G(0xE8A7), Tr("Ouvrir une application, un document, un dossier ou une page"), () => new EtapeOuvrir()),
         new(Tr("Commande"), G(0xE756), Tr("Exécuter une ligne de commande Windows"), () => new EtapeCommande()),
@@ -208,7 +209,7 @@ public sealed class VersionPrete : IValueConverter
 
 public sealed class NomFichier : IValueConverter
 {
-    public object Convert(object? v, Type t, object? p, CultureInfo c) => v is string { Length: > 0 } s ? System.IO.Path.GetFileName(s) : Tr("Choisir un fichier audio…");
+    public object Convert(object? v, Type t, object? p, CultureInfo c) => v is string { Length: > 0 } s ? System.IO.Path.GetFileName(s) : p as string ?? Tr("Choisir un fichier audio…");
     public object ConvertBack(object v, Type t, object p, CultureInfo c) => throw new NotSupportedException();
 }
 

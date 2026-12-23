@@ -102,6 +102,7 @@ public partial class MainWindow : Window
             if (c.Valeur != "" && a.Nom == "" && court) a.Nom = c.Valeur; // visible sur la touche
         }
         if (etape is EtapeSon son && !DemanderSon(son)) return;
+        if (etape is EtapeImage image && !DemanderImage(image)) return;
         if (etape is EtapeProfil p) p.Profil = _atelier.Profils.FirstOrDefault(x => x != _atelier.ProfilActif)?.Id ?? "";
         if (etape is EtapeJeu j) _atelier.Apprendre(j, false);
         if (f == Famille.Caractere && etape is EtapeTexte x)
@@ -197,6 +198,17 @@ public partial class MainWindow : Window
     }
 
     private void ChoisirSon(object s, RoutedEventArgs e) => DemanderSon(Donnee<EtapeSon>(s));
+
+    private bool DemanderImage(EtapeImage image)
+    {
+        var d = new OpenFileDialog { Title = Tr("Choisir une image"), Filter = Tr("Images|*.png;*.jpg;*.jpeg;*.gif;*.webp;*.bmp;*.avif|Tous les fichiers|*.*") };
+        if (image.Fichier != "") d.InitialDirectory = System.IO.Path.GetDirectoryName(image.Fichier);
+        if (d.ShowDialog(this) != true) return false;
+        image.Fichier = d.FileName;
+        return true;
+    }
+
+    private void ChoisirImage(object s, RoutedEventArgs e) => DemanderImage(Donnee<EtapeImage>(s));
 
     private void ChoisirCible(object s, RoutedEventArgs e)
     {

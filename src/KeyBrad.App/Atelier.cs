@@ -46,6 +46,7 @@ public sealed class ToucheVue(TouchePhysique p) : Observable
     private static string Nommer(Etape? e) => e switch
     {
         EtapeSon { Fichier: not "" } s => Path.GetFileNameWithoutExtension(s.Fichier),
+        EtapeImage { Fichier: not "" } i => Path.GetFileNameWithoutExtension(i.Fichier),
         EtapeExtension { Valeur: not "" } x => x.Valeur,
         _ => e?.Resume ?? "",
     };

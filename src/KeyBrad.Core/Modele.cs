@@ -31,6 +31,7 @@ public enum ModeSon { Recommencer, Superposer, MarcheArret }
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(EtapeRaccourci), "raccourci")]
 [JsonDerivedType(typeof(EtapeTexte), "texte")]
+[JsonDerivedType(typeof(EtapeImage), "image")]
 [JsonDerivedType(typeof(EtapeSon), "son")]
 [JsonDerivedType(typeof(EtapeOuvrir), "ouvrir")]
 [JsonDerivedType(typeof(EtapeCommande), "commande")]
@@ -106,6 +107,17 @@ public sealed class EtapeTexte : Etape
             return Texte == "" ? Tr("Texte à écrire") : TrF($"Écrire « {(t.Length > 40 ? t[..40] + "…" : t)} »");
         }
     }
+}
+
+/// <summary>Colle un fichier image là où l'on écrit, comme un fichier joint.</summary>
+public sealed class EtapeImage : Etape
+{
+    private string _fichier = "";
+    private bool _valider = true;
+    public string Fichier { get => _fichier; set { if (Poser(ref _fichier, value ?? "")) Signaler(nameof(Resume)); } }
+    /// <summary>Finir par Entrée ; sinon l'image attend dans le message.</summary>
+    public bool Valider { get => _valider; set => Poser(ref _valider, value); }
+    public override string Resume => Fichier == "" ? Tr("Image à choisir") : TrF($"Image « {Path.GetFileNameWithoutExtension(Fichier)} »");
 }
 
 public sealed class EtapeSon : Etape

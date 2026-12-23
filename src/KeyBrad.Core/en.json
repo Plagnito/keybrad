@@ -1105,5 +1105,17 @@
  "Ce sera son tour juste après.": "Its turn comes next.",
  "Garder le clavier actuel : {0}": "Keep the current keyboard: {0}",
  "Je n'ai qu'un clavier": "I only have one keyboard",
- "Assistant fermé, rien n'a été changé. Il se rouvre depuis le menu du clavier, en haut à droite.": "Assistant closed, nothing was changed. You can open it again from the keyboard menu, at the top right."
+ "Assistant fermé, rien n'a été changé. Il se rouvre depuis le menu du clavier, en haut à droite.": "Assistant closed, nothing was changed. You can open it again from the keyboard menu, at the top right.",
+ "le presse-papiers est occupé par un autre programme": "the clipboard is in use by another program",
+ "Windows a refusé la copie": "Windows refused the copy",
+ "Image à choisir": "Image to choose",
+ "Image « {0} »": "Image \"{0}\"",
+ "Envoyer le fichier : ": "Send the file: ",
+ "Envoyer une image": "Send an image",
+ "Coller une image ou un GIF dans la conversation ouverte, sur Discord ou ailleurs, et l'envoyer": "Paste an image or a GIF into the open conversation, in Discord or elsewhere, and send it",
+ "Choisir une image": "Choose an image",
+ "Choisir une image…": "Choose an image…",
+ "Images|*.png;*.jpg;*.jpeg;*.gif;*.webp;*.bmp;*.avif|Tous les fichiers|*.*": "Images|*.png;*.jpg;*.jpeg;*.gif;*.webp;*.bmp;*.avif|All files|*.*",
+ "Envoyer tout de suite, avec Entrée": "Send right away, with Enter",
+ "Cliquez d'abord dans la conversation : l'image part là où vous écrivez.": "Click in the conversation first: the image goes where you type."
 }
