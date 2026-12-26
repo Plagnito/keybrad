@@ -113,9 +113,11 @@ un preset du catalogue les perd, un fichier importé les montre en rouge.
 OBS (`Obs.cs`) : serveur WebSocket fourni avec OBS depuis la 28, protocole 5, 127.0.0.1 seulement. Une commande n'est jamais renvoyée :
 les bascules s'annuleraient.
 
-Sillon (`Sillon.cs`) : la télécommande HTTP qu'il offre déjà au téléphone (`/api/remote/…`), 127.0.0.1:8765, rien à changer dans Sillon. Son serveur range
+Sillon (`Sillon.cs`) : la télécommande HTTP qu'il offre déjà au téléphone (`/api/remote/…`), 127.0.0.1:8765. Son serveur range
 la commande, sa fenêtre l'exécute : fenêtre fermée, rien n'est envoyé, pour qu'un appui ne parte pas une minute plus tard. Le résultat annoncé
-est relu dans l'état que la fenêtre publie.
+est relu dans l'état que la fenêtre publie. Depuis la 1.68, cet état dit aussi quels ordres la fenêtre comprend (`ordres`) : un Sillon plus ancien
+les ignorerait en silence, on demande donc de le mettre à jour. Le volume passe alors par son curseur, qui dépasse 100 % si on l'y a autorisé.
+Une radio joue à part de la file : `trackId` reste celui du titre d'avant, ne pas s'y fier quand `radio` est rempli.
 
 En ajouter une autre : une classe `IApplication`, une ligne dans `Program.Creer`, une fiche dans `Extensions.Toutes`.
 

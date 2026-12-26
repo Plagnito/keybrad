@@ -615,6 +615,9 @@ public class TestsPlanche
             ecoute.Melangeur.MicroCoupe = true;
             ecoute.Capte = b => { lock (recu) recu.AddRange(b); };
             Thread.Sleep(1000); // le câble lui-même peut hoqueter à son ouverture : en vrai, la table reste ouverte
+            // Quelqu'un parle déjà dans le câble (sa soundboard, un appel) : la mesure serait fausse, et son interlocuteur
+            // entendrait le son d'essai. Un câble libre ne rend que des zéros.
+            lock (recu) if (recu.Any(x => Math.Abs((int)x) > 2)) return;
             envoi.Melangeur.Jouer("essai", son, 1, ModeSon.Recommencer);
             Thread.Sleep(3500);
             retards = (int)Interlocked.Read(ref ecoute.Pertes);

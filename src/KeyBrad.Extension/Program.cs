@@ -24,7 +24,7 @@ public interface IApplication : IAsyncDisposable
 /// </summary>
 public static class Program
 {
-    private static readonly TimeSpan Delai = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan Delai = TimeSpan.FromSeconds(18); // moins que ce que KeyBrad attend, pour répondre avant lui
 
     public static async Task<int> Main(string[] args)
     {

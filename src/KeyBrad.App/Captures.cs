@@ -39,6 +39,13 @@ internal static class Captures
             PresentationTraceSources.DataBindingSource.Flush();
             return;
         }
+        if (Environment.GetEnvironmentVariable("KEYBRAD_PHOTOS") == "extensions")
+        {
+            PhotosExtensions(a, f, dossier);
+            f.Close();
+            PresentationTraceSources.DataBindingSource.Flush();
+            return;
+        }
         if (Environment.GetEnvironmentVariable("KEYBRAD_PHOTOS") == "appuis")
         {
             PhotosAppuis(a, f, dossier);
@@ -359,6 +366,17 @@ internal static class Captures
         a.Edition.Etapes.Add(new EtapeExtension { Extension = "sillon", Commande = "plus" });
         Photo(f, f.Racine, dossier, "39-sillon");
         var avant = a.ProfilActif;
+        // Toutes ses commandes d'un coup : un dessin absent de la police se voit tout de suite.
+        var tout = new Profil { Nom = "Sillon" };
+        foreach (var (c, t) in sillon.Commandes.Zip(a.Touches.Where(t => t.Id[0] is 'L' or 'M' && t.Id.Length > 1 && char.IsDigit(t.Id[1]))))
+            tout.Touches[t.Id] = new() { Etapes = { new EtapeExtension { Extension = "sillon", Commande = c.Id, Valeur = c.Id switch { "deplacer" => "+ 30 s", "veille" => "45 min", _ when c.Choix != "" => D("Route", "Road"), _ => "" } } } };
+        a.AjouterProfilPret(tout);
+        a.Selection = a.Touches.First(t => t.Id == tout.Touches.First(x => x.Value.Etapes[0] is EtapeExtension { Commande: "deplacer" }).Key);
+        Photo(f, f.Racine, dossier, "39b-sillon-toutes");
+        a.Selection = null;
+        Photo(f, f.Racine, dossier, "39c-sillon-touches");
+        a.SupprimerProfil();
+        a.ProfilActif = avant;
         var plus = new FenetreTouchesEnPlus(a);
         plus.CasePave.IsChecked = true;
         plus.Compter(plus, new());

@@ -94,7 +94,7 @@ public partial class TestsLangue
                 // Un nom de ressource traduit plante la fenêtre, en anglais seulement.
                 if (Regex.IsMatch(ligne, @"FindResource\([^;]*?\bTr\(") && !Regex.IsMatch(ligne, @"FindResource\(""\w+""\)")) oublis.Add($"{Path.GetFileName(f)} : {ligne}");
                 foreach (Match m in Regex.Matches(ligne, """(?<!Tr\()(?<!TrF\(\$)"[^"]*(?:[éèêàùçôîû«»]|[a-z]'[a-z])[^"]*""" + "\""))
-                    if (!ligne[..m.Index].Contains("//") && !ligne[..m.Index].Contains("Tr(\"") && !ligne[..m.Index].Contains("TrF($\"") && !m.Value.Contains("Titres likés")
+                    if (!ligne[..m.Index].Contains("//") && !ligne[..m.Index].Contains("Tr(\"") && !ligne[..m.Index].Contains("TrF($\"") && !m.Value.Contains("Titres likés") && !m.Value.Contains("Toute la bibliothèque") && !m.Value.Contains("Égaliseur éteint")
                         && !m.Value.Contains("Français") && !ligne.Contains("Name = ")) oublis.Add($"{Path.GetFileName(f)} : {m.Value}");
             }
         foreach (var f in Fichiers("*.xaml"))

@@ -51,18 +51,30 @@ public static class Extensions
             ]) { MotDePasse = true },
         new("sillon", "Sillon", 0xE8D6, Tr("Lance une playlist ou une radio, change de titre, règle le volume ou like ce qui passe, même quand Sillon n'est pas devant."),
             Tr("Ouvrez Sillon sur cet ordinateur : il n'y a rien d'autre à régler."), 8765,
-            [Tr("Se connecter à Sillon, sur cet ordinateur seulement."), Tr("Lancer et mettre en pause la musique, changer de titre, régler le volume, ajouter ou retirer un like."), Tr("Lire la liste de vos playlists, de vos radios et de vos titres, pour vous les proposer et dire ce qui joue.")],
+            [Tr("Se connecter à Sillon, sur cet ordinateur seulement."), Tr("Lancer et mettre en pause la musique, changer de titre, régler le volume et le son, ajouter ou retirer un like, ajouter un titre à une playlist, ne plus en proposer un."), Tr("Ouvrir la fenêtre de Sillon, afficher ou cacher son Music Overlay."), Tr("Lire la liste de vos playlists, de vos radios, de vos titres, de vos sorties audio et de vos réglages d'égaliseur, pour vous les proposer et dire ce qui joue.")],
             [Tr("Voir ce que vous tapez : elle reçoit seulement la commande de la touche."), Tr("Aller sur Internet."), Tr("Utiliser les droits d'administrateur, même si KeyBrad les a.")],
             [
                 new("lecture", Tr("Lecture / pause"), 0xE768, Tr("Agit sur Sillon, quel que soit l'autre lecteur ouvert.")),
                 new("suivant", Tr("Titre suivant"), 0xE893, Tr("Passe au titre suivant de la file.")),
                 new("precedent", Tr("Titre précédent"), 0xE892, Tr("Revient au titre d'avant, ou au début de celui-ci.")),
+                new("deplacer", Tr("Avancer ou reculer dans le titre"), 0xE916, Tr("Saute ce temps dans le titre en cours. Vous pouvez aussi écrire le vôtre, par exemple « + 45 s »."), Tr("Déplacement")),
                 new("playlist", Tr("Lancer une playlist"), 0xE8FD, Tr("Joue cette playlist depuis le début."), Tr("Playlist")),
                 new("melanger", Tr("Lancer une playlist au hasard"), 0xE8B1, Tr("Joue cette playlist dans un ordre différent à chaque appui."), Tr("Playlist")),
                 new("radio", Tr("Lancer une radio"), 0xEC05, Tr("Lance cette radio. Un second appui l'arrête."), Tr("Radio")),
-                new("aimer", Tr("Liker ou ne plus liker ce titre"), 0xEB51, Tr("Ajoute le titre en cours à vos titres likés, ou l'en retire.")),
-                new("plus", Tr("Monter le volume de Sillon"), 0xE995, Tr("Sillon seulement : le volume de Windows ne change pas.")),
+                new("aimer", Tr("Liker ou ne plus liker ce titre"), 0xEB51, Tr("Ajoute le titre en cours à vos titres likés, ou l'en retire. Pendant une radio, télécharge le morceau qui passe.")),
+                new("ecarter", Tr("Ne plus proposer ce titre"), 0xE8E0, Tr("Sillon ne le jouera plus de lui-même, sans le supprimer. Un second appui annule.")),
+                new("ajouter", Tr("Ajouter ce titre à une playlist"), 0xE710, Tr("Range le titre en cours dans cette playlist, une seule fois même si vous appuyez encore."), Tr("Playlist")),
+                new("aleatoire", Tr("Lecture aléatoire"), 0xE8B1, Tr("Active ou désactive la lecture aléatoire de Sillon.")),
+                new("repeter", Tr("Répéter"), 0xE8EE, Tr("Passe de la répétition de la file à celle du titre, puis à aucune.")),
+                new("plus", Tr("Monter le volume de Sillon"), 0xE995, Tr("Sillon seulement : le volume de Windows ne change pas. Dépasse 100 % si vous l'avez autorisé dans les paramètres de Sillon : attention à vos oreilles.")),
                 new("moins", Tr("Baisser le volume de Sillon"), 0xE993, Tr("Sillon seulement : le volume de Windows ne change pas.")),
+                new("sortie", Tr("Changer de sortie audio"), 0xE7F6, Tr("Envoie la musique de Sillon dans ce casque ou ces enceintes. Un second appui revient à la sortie d'avant."), Tr("Sortie audio")),
+                new("muet", Tr("Couper ou rétablir le son de Sillon"), 0xE74F, Tr("La musique continue sans bruit. Le son des autres logiciels ne change pas.")),
+                new("limiteur", Tr("Activer ou désactiver le limiteur de sortie"), 0xE9D9, Tr("Le limiteur de Sillon rattrape les crêtes. Sans lui, le son peut saturer, surtout au-delà de 100 %.")),
+                new("egaliseur", Tr("Choisir un réglage d'égaliseur"), 0xE9E9, Tr("Applique ce réglage de l'égaliseur de Sillon, les vôtres compris. Un second appui éteint l'égaliseur."), Tr("Égaliseur")),
+                new("veille", Tr("Arrêter la musique plus tard"), 0xE708, Tr("Lance la minuterie de veille de Sillon. Un second appui l'annule."), Tr("Durée")),
+                new("ouvrir", Tr("Ouvrir Sillon"), 0xE8A7, Tr("Rouvre sa fenêtre si vous l'avez fermée. Lecture, playlists et radios l'ouvrent aussi d'elles-mêmes.")),
+                new("overlay", Tr("Afficher ou cacher le Music Overlay"), 0xE7F4, Tr("Le petit écran de Sillon, posé par-dessus les jeux.")),
             ]),
         new("soundboard", "Soundboard", 0xE7F5, Tr("Change KeyBrad en soundboard : une touche, un son, que vos amis entendent avec votre voix dans Discord ou en jeu."),
             Tr("Pour que les autres entendent les sons, il faut un câble audio virtuel : VB-CABLE, gratuit. La soundboard propose de le télécharger depuis son site officiel. Dans Discord ou dans votre jeu, choisissez ensuite le micro « CABLE Output »."), 0,
@@ -103,7 +115,7 @@ public sealed partial class PontExtensions(Func<string, (int Port, string Secret
 {
     public static string Programme { get; } = Path.Combine(AppContext.BaseDirectory, "KeyBrad.Extension.exe");
     // Large : juste après une mise à jour, l'antivirus examine le programme avant de le laisser partir.
-    private static readonly TimeSpan Demarrage = TimeSpan.FromSeconds(20), Reponse = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan Demarrage = TimeSpan.FromSeconds(20), Reponse = TimeSpan.FromSeconds(20); // Sillon peut avoir sa fenêtre à ouvrir
 
     /// <summary>Le programme de l'extension n'était plus là : la demande n'est pas partie, on peut la refaire.</summary>
     private sealed class NonPartie(Exception cause) : IOException(cause.Message, cause);
