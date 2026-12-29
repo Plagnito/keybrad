@@ -11,6 +11,7 @@
   <ItemGroup>
     <!-- Les mêmes textes que KeyBrad, sans dépendre de son code. -->
     <Compile Include="..\KeyBrad.Core\Langue.cs" Link="Langue.cs" />
+    <Compile Include="..\KeyBrad.Core\Saut.cs" Link="Saut.cs" />
     <EmbeddedResource Include="..\KeyBrad.Core\en.json" LogicalName="en.json" />
     <Using Include="KeyBrad.Relais.Langue" Static="true" />
     <InternalsVisibleTo Include="KeyBrad.Tests" />

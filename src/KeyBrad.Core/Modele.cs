@@ -177,9 +177,10 @@ public sealed class EtapeJeu : Etape
 /// <summary>Commande d'une application reliée par une <see cref="KeyBrad.Core.Extension"/>.</summary>
 public sealed class EtapeExtension : Etape
 {
-    private string _extension = "", _commande = "", _valeur = "";
+    private string _extension = "", _commande = "", _valeur = "", _saisie = "";
+    private bool _recule;
     public string Extension { get => _extension; set { if (Poser(ref _extension, value ?? "")) Redire(); } }
-    public string Commande { get => _commande; set { if (Poser(ref _commande, value ?? "")) Redire(); } }
+    public string Commande { get => _commande; set { if (Poser(ref _commande, value ?? "")) { _saisie = ""; Redire(); } } }
     /// <summary>La scène, la source… selon la commande.</summary>
     public string Valeur { get => _valeur; set { if (Poser(ref _valeur, value ?? "")) Redire(); } }
 
@@ -187,12 +188,43 @@ public sealed class EtapeExtension : Etape
     [JsonIgnore] public string Choix => Connue?.Choix ?? "";
     /// <summary>Le son se choisit dans une fenêtre où l'on cherche, pas dans une liste.</summary>
     [JsonIgnore] public bool JoueUnSon => SonsDesProfils.Joue(this);
-    [JsonIgnore] public bool ChoixEnListe => Choix != "" && !JoueUnSon;
+    [JsonIgnore] public bool ChoixEnListe => Choix != "" && !JoueUnSon && !Saute;
+    [JsonIgnore] public bool Saute => Connue?.Saute == true;
+
+    /// <summary>Le sens du saut. Sans durée, il attend dans l'éditeur : la touche n'a encore rien à faire.</summary>
+    [JsonIgnore] public bool Recule
+    {
+        get => Saut.Lire(Valeur) is { } n ? n < 0 : _recule;
+        set
+        {
+            _recule = value;
+            if (Saut.Lire(Valeur) is { } n) Valeur = Saut.Ecrire(value ? -Math.Abs(n) : Math.Abs(n));
+            Redire();
+        }
+    }
+
+    /// <summary>La durée du saut, telle qu'écrite tant qu'elle correspond au réglage : « 8 » ne devient pas « 8 s » sous les doigts.</summary>
+    [JsonIgnore] public string Duree
+    {
+        get => _saisie != "" && EnSaut(_saisie) == Valeur ? _saisie : Saut.Lire(Valeur) is { } n ? Saut.Duree(n) : "";
+        set
+        {
+            _recule = Recule;
+            _saisie = value ?? "";
+            Valeur = EnSaut(_saisie);
+            Redire();
+        }
+    }
+    [JsonIgnore] public bool DureeFausse => Saute && Duree.Trim() != "" && Saut.Lire(Duree) is null;
+
+    /// <summary>Un signe écrit l'emporte sur le sens choisi.</summary>
+    private string EnSaut(string texte) => Saut.Lire(texte) is not { } n ? "" : Saut.Ecrire(Recule && !Saut.ASigne(texte) ? -n : n);
+
     [JsonIgnore] public string Aide => Connue?.Aide ?? Tr("Cette version de KeyBrad ne connaît pas cette commande.");
     public override string Resume => Connue is not { } c ? TrF($"Commande « {Commande} » inconnue de KeyBrad")
         : c.Choix == "" ? c.Nom : Valeur == "" ? c.Nom + Tr(" (à choisir)") : TrF($"{c.Choix} « {Valeur} »");
 
-    private void Redire() { Signaler(nameof(Resume)); Signaler(nameof(Choix)); Signaler(nameof(JoueUnSon)); Signaler(nameof(ChoixEnListe)); Signaler(nameof(Aide)); }
+    private void Redire() { Signaler(nameof(Resume)); Signaler(nameof(Choix)); Signaler(nameof(JoueUnSon)); Signaler(nameof(ChoixEnListe)); Signaler(nameof(Saute)); Signaler(nameof(Recule)); Signaler(nameof(Duree)); Signaler(nameof(DureeFausse)); Signaler(nameof(Aide)); }
 }
 
 public sealed class EtapeMedia : Etape

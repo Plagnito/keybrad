@@ -139,6 +139,8 @@ public partial class MainWindow : Window
         if (s is ComboBox { DataContext: EtapeExtension x } && e is { RemovedItems.Count: > 0, AddedItems.Count: > 0 }) x.Valeur = "";
     }
 
+    private void PrendreDuree(object s, RoutedEventArgs e) => Donnee<EtapeExtension>(s).Duree = (string)((Button)s).Content;
+
     /// <summary>Demande à l'application ce qu'elle propose en ce moment.</summary>
     private async void OuvrirChoixExtension(object? s, EventArgs e)
     {

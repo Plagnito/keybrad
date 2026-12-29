@@ -248,6 +248,9 @@ public class TestsSillon
         Assert.Equal("Lecture : Aube, Anna", await x.Executer("lecture", "", Vite));
         Assert.True((bool)s.Commandes.Last()["humain"]!);
         Assert.Equal("Déplacement : + 30 s : Aube, Anna", await x.Executer("deplacer", "+ 30 s", Vite));
+        Assert.Equal("Déplacement : - 8 s : Aube, Anna", await x.Executer("deplacer", "- 8 s", Vite));
+        Assert.Equal(-8, (int)s.Commandes.Last()["pas"]!);
+        await x.Executer("deplacer", "+ 8 s", Vite); // pour la suite : revenir où l'on était
         Assert.Contains("aucun déplacement", await Refus(x.Executer("deplacer", "", Vite)));
         Assert.Equal("Déjà dans « Route » : Aube, Anna", await x.Executer("ajouter", "Route", Vite));
         s.Titre = "b";
@@ -342,8 +345,56 @@ public class TestsSillon
         foreach (var (texte, attendu) in new (string, int?)[] { ("+ 10 s", 10), ("- 1 min", -60), ("−30s", -30), ("45 min", 2700), ("0 s", null), ("demain", null), ("", null), ("99999 min", null) })
             Assert.Equal(attendu, Sillon.Secondes(texte));
         await using var x = new Sillon();
-        foreach (var commande in new[] { "deplacer", "veille" })
-            foreach (var v in await x.Choix(commande, Vite)) Assert.True(v == "Fin du titre" || Sillon.Secondes(v) is not null, v);
+        foreach (var v in await x.Choix("veille", Vite)) Assert.True(v == "Fin du titre" || Sillon.Secondes(v) is not null, v);
+    }
+
+    [Fact]
+    public void SautsEcritsNaturellement()
+    {
+        foreach (var (texte, attendu) in new (string, int?)[] { ("8", 8), ("8s", 8), ("+ 8 s", 8), ("- 5 s", -5), ("−5", -5), ("8 secondes", 8), ("1 Seconde", 1), ("8 sec", 8), ("1 min", 60), ("2 minutes", 120), ("1 min 30", 90), ("1min30s", 90), ("1m30", 90), ("1:30", 90), ("- 1 min 30 s", -90), ("60 min", 3600),
+            ("0", null), ("61 min", null), ("3601", null), ("99999", null), ("2,5", null), ("8 h", null), ("huit", null), ("", null), (" ", null), ("+", null) })
+            Assert.Equal((texte, attendu), (texte, KeyBrad.Core.Saut.Lire(texte)));
+        // Un KeyBrad d'avant la 0.35, ou un preset partagé avec lui, doit relire ce que celui-ci écrit.
+        foreach (var n in new[] { 1, 5, 8, 59, 60, 90, 300, 3599, 3600 })
+            foreach (var pas in new[] { n, -n })
+            {
+                Assert.Equal(pas, KeyBrad.Core.Saut.Lire(KeyBrad.Core.Saut.Ecrire(pas)));
+                Assert.Equal(pas, Sillon.Secondes(KeyBrad.Core.Saut.Ecrire(pas)));
+            }
+    }
+
+    [Fact]
+    public void EditeurDuSaut()
+    {
+        var e = new EtapeExtension { Extension = "sillon", Commande = "deplacer" };
+        Assert.True(e.Saute && !e.ChoixEnListe && !e.Recule && !e.DureeFausse);
+        // Le sens choisi avant la durée est gardé, et ce qui est écrit reste tel quel dans le champ.
+        e.Recule = true;
+        Assert.Equal("", e.Valeur);
+        e.Duree = "8";
+        Assert.Equal(("- 8 s", "8", true), (e.Valeur, e.Duree, e.Recule));
+        e.Recule = false;
+        Assert.Equal(("+ 8 s", "8"), (e.Valeur, e.Duree));
+        // Vider le champ ou se tromper ne change pas le sens, et ne laisse pas une durée que l'écran ne montre plus.
+        e.Recule = true;
+        e.Duree = "";
+        Assert.Equal(("", true, false), (e.Valeur, e.Recule, e.DureeFausse));
+        e.Duree = "huit";
+        Assert.Equal(("", "huit", true, true), (e.Valeur, e.Duree, e.Recule, e.DureeFausse));
+        e.Duree = "1 min 30";
+        Assert.Equal(("- 90 s", "1 min 30", false), (e.Valeur, e.Duree, e.DureeFausse));
+        // Un signe écrit l'emporte, et le bouton reprend la main ensuite.
+        e.Duree = "+5";
+        Assert.Equal(("+ 5 s", false), (e.Valeur, e.Recule));
+        e.Recule = true;
+        Assert.Equal(("- 5 s", "5 s"), (e.Valeur, e.Duree));
+        // Une touche d'avant s'ouvre telle quelle, sans être réécrite.
+        var ancienne = new EtapeExtension { Extension = "sillon", Commande = "deplacer", Valeur = "- 1 min" };
+        Assert.Equal(("- 1 min", "1 min", true), (ancienne.Valeur, ancienne.Duree, ancienne.Recule));
+        // Changer de commande oublie ce qui était écrit.
+        e.Duree = "huit";
+        e.Commande = "veille";
+        Assert.True(e.ChoixEnListe && !e.Saute && !e.DureeFausse && e.Duree == "");
     }
 
     [Fact]

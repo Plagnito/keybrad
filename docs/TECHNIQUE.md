@@ -203,6 +203,7 @@ KeyBrad.exe --donnees <dossier>               # réglages jetables
 KeyBrad.exe --donnees <dossier> --captures <dossier>   # images de l'interface, sans fenêtre visible
 $env:KEYBRAD_PHOTOS="soundboard"                      # seulement la soundboard : quelques secondes, et clics.txt
 $env:KEYBRAD_PHOTOS="assistant"                       # l'assistant de démarrage, claviers inventés, et assistant.txt
+$env:KEYBRAD_PHOTOS="saut"                            # la durée du saut dans un titre, écrite dans le vrai champ, et saut.txt
 KeyBrad.Pilote.exe etat                       # état du clavier, en lecture seule
 KeyBrad.Pilote.exe simuler <interface> <clavier pour écrire>   # vérifie tout sans rien modifier
 ```

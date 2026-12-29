@@ -12,6 +12,8 @@ namespace KeyBrad.Core;
 public sealed record CommandeExtension(string Id, string Nom, int Picto, string Aide, string Choix = "")
 {
     public string Icone => ((char)Picto).ToString();
+    /// <summary>Le choix est un <see cref="KeyBrad.Core.Saut"/> : un sens et une durée libre, pas une liste.</summary>
+    public bool Saute { get; init; }
 }
 
 /// <param name="Preparer">Ce qu'il faut régler une fois dans l'application.</param>
@@ -57,7 +59,7 @@ public static class Extensions
                 new("lecture", Tr("Lecture / pause"), 0xE768, Tr("Agit sur Sillon, quel que soit l'autre lecteur ouvert.")),
                 new("suivant", Tr("Titre suivant"), 0xE893, Tr("Passe au titre suivant de la file.")),
                 new("precedent", Tr("Titre précédent"), 0xE892, Tr("Revient au titre d'avant, ou au début de celui-ci.")),
-                new("deplacer", Tr("Avancer ou reculer dans le titre"), 0xE916, Tr("Saute ce temps dans le titre en cours. Vous pouvez aussi écrire le vôtre, par exemple « + 45 s »."), Tr("Déplacement")),
+                new("deplacer", Tr("Avancer ou reculer dans le titre"), 0xE916, Tr("Saute ce temps dans le titre en cours. Deux touches peuvent avoir deux durées différentes."), Tr("Déplacement")) { Saute = true },
                 new("playlist", Tr("Lancer une playlist"), 0xE8FD, Tr("Joue cette playlist depuis le début."), Tr("Playlist")),
                 new("melanger", Tr("Lancer une playlist au hasard"), 0xE8B1, Tr("Joue cette playlist dans un ordre différent à chaque appui."), Tr("Playlist")),
                 new("radio", Tr("Lancer une radio"), 0xEC05, Tr("Lance cette radio. Un second appui l'arrête."), Tr("Radio")),

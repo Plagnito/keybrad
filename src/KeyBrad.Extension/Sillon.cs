@@ -112,7 +112,7 @@ public sealed partial class Sillon : IApplication
             }
             case "deplacer":
             {
-                if (Secondes(valeur) is not { } pas) throw new Echec(Tr("aucun déplacement choisi"));
+                if (Saut.Lire(valeur) is not { } pas) throw new Echec(Tr("aucun déplacement choisi"));
                 if (avant.Radio is not null) throw new Echec(Tr("une radio joue : on ne peut pas s'y déplacer"));
                 if (avant.Titre == "") throw new Echec(Tr("Sillon ne joue aucun titre"));
                 Exiger(avant, "avancer");
@@ -258,8 +258,6 @@ public sealed partial class Sillon : IApplication
             // Le navigateur les cache tant qu'on ne les a pas permises une fois.
             : throw new Echec(Tr("Sillon ne voit pas vos sorties audio. Autorisez-les dans Sillon : options de lecture, « Sortie audio »")),
         "egaliseur" => [.. (await Proposer("egaliseur", arret)).Egaliseurs.Select(s => s.Nom).Distinct(), Tr("Égaliseur éteint")],
-        // Le signe et l'unité restent dans la valeur : c'est ce qui s'écrit sur la touche.
-        "deplacer" => ["+ 10 s", "- 10 s", "+ 30 s", "- 30 s", "+ 1 min", "- 1 min", "+ 5 min", "- 5 min"],
         "veille" => ["15 min", "30 min", "45 min", "60 min", "90 min", Tr("Fin du titre")],
         "radio" => [.. (await Liste("/api/radios", "radios", arret)).Select(r => (string?)r["nom"] ?? "").Where(n => n != "").Distinct()],
         _ => [],
@@ -274,7 +272,7 @@ public sealed partial class Sillon : IApplication
         return (place <= 0 ? 0 : Math.Pow(10, (place - 1) * Dynamique / 20), (int)Math.Round(place * 100));
     }
 
-    /// <summary>« + 30 s », « - 1 min », « 45 min » : des secondes, avec leur signe.</summary>
+    /// <summary>« 45 min », « 90 s » : des secondes, avec leur signe s'il y en a un.</summary>
     internal static int? Secondes(string valeur)
     {
         var m = Duree().Match(valeur);

@@ -39,6 +39,13 @@ internal static class Captures
             PresentationTraceSources.DataBindingSource.Flush();
             return;
         }
+        if (Environment.GetEnvironmentVariable("KEYBRAD_PHOTOS") == "saut")
+        {
+            EssayerSaut(a, f, dossier);
+            f.Close();
+            PresentationTraceSources.DataBindingSource.Flush();
+            return;
+        }
         if (Environment.GetEnvironmentVariable("KEYBRAD_PHOTOS") == "extensions")
         {
             PhotosExtensions(a, f, dossier);
@@ -560,7 +567,6 @@ internal static class Captures
             while (!fini() && m.ElapsedMilliseconds < 10_000) { f.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); Thread.Sleep(15); }
             f.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
         }
-        static void Cliquer(System.Windows.Controls.Button b) => b.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         var x = new FenetreExtensions(a);
         Montrer(x);
         (x.Port.Text, x.Secret.Password) = (port.ToString(), "faux");
@@ -693,6 +699,46 @@ internal static class Captures
                 }
         }
         File.WriteAllText(Path.Combine(dossier, fichier), $"{essais} essais, {fautes.Count} faute(s), plus petite bulle {basse:0} px\n" + string.Join("\n", fautes));
+    }
+
+    private static void Cliquer(System.Windows.Controls.Button b) => b.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+
+    /// <summary>Écrit une durée lettre par lettre dans le vrai champ : le texte ne doit pas changer sous les doigts.</summary>
+    private static void EssayerSaut(Atelier a, MainWindow f, string dossier)
+    {
+        var dit = new List<string>();
+        var sillon = Extensions.Trouver("sillon")!;
+        a.RegleExtension(sillon, true, sillon.Port, null).GetAwaiter().GetResult();
+        a.Selection = a.Touches.First(t => t.Id == "L6");
+        a.Edition!.Etapes.Clear();
+        var e = new EtapeExtension { Extension = "sillon", Commande = "deplacer", Valeur = "- 1 min" };
+        a.Edition.Etapes.Add(e);
+        void Poser() => f.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        T[] Dans<T>() where T : FrameworkElement => [.. MainWindow.Dessous(f.Bulle).OfType<T>().Where(x => x.DataContext == e && x.IsVisible)];
+        Poser();
+        var champ = Dans<System.Windows.Controls.TextBox>().Single();
+        dit.Add($"au départ : « {champ.Text} », réglage « {e.Valeur} »");
+        foreach (var texte in new[] { "8", "8 secondes", "1 min 30", "huit" })
+        {
+            champ.Clear();
+            foreach (var lettre in texte) { champ.AppendText(lettre.ToString()); Poser(); }
+            dit.Add($"écrit « {texte} » : champ « {champ.Text} », réglage « {e.Valeur} », refusé {e.DureeFausse}");
+        }
+        Photo(f, f.Racine, dossier, "39d-saut-refuse");
+        Cliquer(Dans<System.Windows.Controls.Button>().First(b => b.Content is "5 s"));
+        Poser();
+        dit.Add($"bouton 5 s : champ « {champ.Text} », réglage « {e.Valeur} »");
+        foreach (var sens in Dans<System.Windows.Controls.RadioButton>())
+        {
+            sens.IsChecked = true;
+            Poser();
+            dit.Add($"{sens.Content} : champ « {champ.Text} », réglage « {e.Valeur} »");
+        }
+        Dans<System.Windows.Controls.RadioButton>()[0].IsChecked = true;
+        champ.Text = "8";
+        Poser();
+        Photo(f, f.Racine, dossier, "39e-saut-8-secondes");
+        File.WriteAllLines(Path.Combine(dossier, "saut.txt"), dit);
     }
 
     private static void Montrer(Window f)

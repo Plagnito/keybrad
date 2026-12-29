@@ -166,6 +166,25 @@
           <ComboBox IsEditable="True" Text="{Binding Valeur, UpdateSourceTrigger=PropertyChanged}" DropDownOpened="OuvrirChoixExtension" HorizontalAlignment="Stretch" MaxDropDownHeight="420"
                     AutomationProperties.Name="{Binding Choix}" ToolTip="{l:T 'Ouvrez la liste, ou écrivez le nom exact'}"/>
         </StackPanel>
+        <StackPanel Visibility="{Binding Saute, Converter={StaticResource Visible}}" Margin="0,10,0,0">
+          <TextBlock Text="{Binding Choix}" Style="{StaticResource Intitule}"/>
+          <StackPanel Orientation="Horizontal">
+            <RadioButton Content="{l:T 'Reculer'}" IsChecked="{Binding Recule}" Style="{StaticResource Bascule}"/>
+            <RadioButton Content="{l:T 'Avancer'}" IsChecked="{Binding Recule, Converter={x:Static l:Inverse.Seul}}" Style="{StaticResource Bascule}"/>
+          </StackPanel>
+          <DockPanel Margin="0,8,0,0">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="8,0,0,0">
+              <Button Content="5 s" Click="PrendreDuree" Style="{StaticResource Discret}"/>
+              <Button Content="10 s" Click="PrendreDuree" Style="{StaticResource Discret}"/>
+              <Button Content="15 s" Click="PrendreDuree" Style="{StaticResource Discret}"/>
+              <Button Content="30 s" Click="PrendreDuree" Style="{StaticResource Discret}"/>
+            </StackPanel>
+            <TextBox Text="{Binding Duree, UpdateSourceTrigger=PropertyChanged}" MaxLength="24" ToolTip="{l:T 'Écrivez la durée de votre choix : 8, 8 s ou 1 min 30'}" AutomationProperties.Name="{l:T 'Durée du saut'}"/>
+          </DockPanel>
+          <TextBlock Text="{l:T 'Écrivez la durée de votre choix : 8, 8 s ou 1 min 30'}" Style="{StaticResource Corps}" FontSize="12" LineHeight="17" Margin="0,6,0,0" Visibility="{Binding DureeFausse, Converter={StaticResource Visible}, ConverterParameter=non}"/>
+          <TextBlock Text="{l:T 'Cette durée n\'est pas comprise. Écrivez par exemple 8, 8 s ou 1 min 30, jusqu\'à une heure.'}" Style="{StaticResource Corps}" FontSize="12" LineHeight="17" Margin="0,6,0,0"
+                     Foreground="{StaticResource Lampe}" AutomationProperties.LiveSetting="Polite" Visibility="{Binding DureeFausse, Converter={StaticResource Visible}}"/>
+        </StackPanel>
         <TextBlock Style="{StaticResource Corps}" FontSize="12" LineHeight="17" Margin="0,8,0,0" Text="{Binding Aide}"/>
         <StackPanel Margin="0,8,0,0">
           <StackPanel.Visibility>
