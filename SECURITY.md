@@ -1,6 +1,6 @@
 # Security
 
-KeyBrad reads a keyboard and changes its driver, so security reports matter here.
+PlagniDeck reads a keyboard and changes its driver, so security reports matter here.
 
 **Please do not open a public issue for a vulnerability.** Use "Report a vulnerability" in the Security tab of this repository, or write to admin@plagnito.com, in English or French. Say which version you use and how to reproduce the problem.
 

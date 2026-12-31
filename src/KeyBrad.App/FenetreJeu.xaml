@@ -7,7 +7,7 @@
   <DockPanel x:Name="Racine" Margin="24,20,24,20">
     <StackPanel DockPanel.Dock="Top">
       <TextBlock x:Name="Titre" Style="{StaticResource Titre}"/>
-      <TextBlock Style="{StaticResource Corps}" Margin="0,6,0,14" Text="{l:T 'Ce profil se mettra en service tout seul quand le jeu choisi passera devant. Quand vous quitterez le jeu, KeyBrad reviendra au profil d\'avant.'}"/>
+      <TextBlock Style="{StaticResource Corps}" Margin="0,6,0,14" Text="{l:T 'Ce profil se mettra en service tout seul quand le jeu choisi passera devant. Quand vous quitterez le jeu, PlagniDeck reviendra au profil d\'avant.'}"/>
       <TextBlock x:Name="Deja" Style="{StaticResource Corps}" Foreground="{StaticResource Lampe}" Margin="0,0,0,14"/>
       <DockPanel Margin="0,0,0,8">
         <Button DockPanel.Dock="Right" Content="{l:T 'Actualiser'}" Style="{StaticResource Discret}" Click="Actualiser" ToolTip="{l:T 'Le jeu vient d\'être lancé ?'}"/>

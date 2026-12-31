@@ -26,8 +26,8 @@ public partial class FenetreVoicemod : Window
         if (lisibles.Count == 0)
         {
             MessageBox.Show(parent, proteges > 0
-                ? TrF($"Voicemod garde {proteges} sons sur ce PC, mais il les protège tous : KeyBrad ne peut pas les reprendre. Vos propres fichiers audio s'ajoutent avec « Ajouter des sons ».")
-                : Tr("Aucun son de Voicemod sur ce PC pour ce compte Windows. Voicemod est-il installé, et a-t-il déjà joué des sons ?"), "KeyBrad");
+                ? TrF($"Voicemod garde {proteges} sons sur ce PC, mais il les protège tous : PlagniDeck ne peut pas les reprendre. Vos propres fichiers audio s'ajoutent avec « Ajouter des sons ».")
+                : Tr("Aucun son de Voicemod sur ce PC pour ce compte Windows. Voicemod est-il installé, et a-t-il déjà joué des sons ?"), "PlagniDeck");
             return;
         }
         new FenetreVoicemod(atelier, lisibles, proteges) { Owner = parent }.ShowDialog();
@@ -54,7 +54,7 @@ public partial class FenetreVoicemod : Window
         if ((s as FrameworkElement)?.DataContext is not SonAImporter x) return;
         Liste.SelectedItem = x;
         try { _atelier.Mixeur.Jouer("voicemod", new EtapeSon { Fichier = x.Son.Fichier, Volume = 80 }); }
-        catch (InvalidOperationException ex) { MessageBox.Show(this, Tr("Ce son ne peut pas être lu : ") + ex.Message, "KeyBrad"); }
+        catch (InvalidOperationException ex) { MessageBox.Show(this, Tr("Ce son ne peut pas être lu : ") + ex.Message, "PlagniDeck"); }
     }
 
     private void ToutCocher(object s, RoutedEventArgs e)

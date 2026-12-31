@@ -1,4 +1,5 @@
-; Installeur de KeyBrad. Se construit avec installeur\construire.ps1, qui donne Version, Source et Sortie.
+; Installeur de PlagniDeck, ex-KeyBrad : programme, dossier des réglages et AppId gardent l'ancien nom, pour les copies déjà installées.
+; Se construit avec installeur\construire.ps1, qui donne Version, Source et Sortie.
 ; Avec /DEssai : même parcours dans un dossier jetable, sans droits administrateur et sans toucher aux claviers.
 
 #ifndef Version
@@ -6,10 +7,12 @@
 #endif
 
 #ifdef Essai
-  #define Nom "KeyBrad (essai)"
+  #define Nom "PlagniDeck (essai)"
+  #define Ancien "KeyBrad (essai)"
   #define Id "{{6B2F0C1E-7C55-4B0E-9B57-0E5A1C0FE55A}"
 #else
-  #define Nom "KeyBrad"
+  #define Nom "PlagniDeck"
+  #define Ancien "KeyBrad"
   #define Id "{{3D5A6E0B-2E0F-4C43-8E2B-6A1F7B90C4D2}"
 #endif
 
@@ -27,7 +30,7 @@ PrivilegesRequired=lowest
 DefaultDirName={localappdata}\Temp\KeyBrad essai
 #else
 PrivilegesRequired=admin
-DefaultDirName={autopf}\KeyBrad
+DefaultDirName={autopf}\PlagniDeck
 #endif
 DisableProgramGroupPage=yes
 ArchitecturesAllowed=x64compatible
@@ -37,7 +40,7 @@ OutputDir={#Sortie}
 #ifdef Essai
 OutputBaseFilename=KeyBrad-essai
 #else
-OutputBaseFilename=KeyBrad-Setup-{#Version}
+OutputBaseFilename=PlagniDeck-Setup-{#Version}
 #endif
 SetupIconFile=..\src\KeyBrad.App\keybrad.ico
 UninstallDisplayIcon={app}\KeyBrad.exe
@@ -56,18 +59,18 @@ Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 [CustomMessages]
 fr.Bureau=Créer une icône sur le Bureau
 en.Bureau=Create a desktop icon
-fr.Rendre=Rendre le clavier à Windows (KeyBrad)
-en.Rendre=Give the keyboard back to Windows (KeyBrad)
-fr.Ouvrir=Ouvrir KeyBrad
-en.Ouvrir=Open KeyBrad
-fr.EncoreOuvert=KeyBrad est encore ouvert. Quittez-le par un clic droit sur son icône, près de l'horloge, puis recommencez.
-en.EncoreOuvert=KeyBrad is still open. Quit it by right-clicking its icon, near the clock, then try again.
+fr.Rendre=Rendre le clavier à Windows (PlagniDeck)
+en.Rendre=Give the keyboard back to Windows (PlagniDeck)
+fr.Ouvrir=Ouvrir PlagniDeck
+en.Ouvrir=Open PlagniDeck
+fr.EncoreOuvert=PlagniDeck est encore ouvert. Quittez-le par un clic droit sur son icône, près de l'horloge, puis recommencez.
+en.EncoreOuvert=PlagniDeck is still open. Quit it by right-clicking its icon, near the clock, then try again.
 fr.RienSupprime=Rien n'a été supprimé.
 en.RienSupprime=Nothing was removed.
-fr.PasRendu=Un clavier n'a pas pu être rendu à Windows. KeyBrad reste installé, pour que vous puissiez recommencer.%n%nBranchez ce clavier sur sa prise habituelle et relancez la désinstallation, ou suivez RETOUR-EN-ARRIERE.md dans %1.
-en.PasRendu=A keyboard could not be given back to Windows. KeyBrad stays installed, so that you can try again.%n%nPlug this keyboard into its usual port and start uninstalling again, or follow RETOUR-EN-ARRIERE.md (English at the end) in %1.
-fr.AussiReglages=Supprimer aussi vos profils et vos réglages ?%n%nGardez-les si vous comptez réinstaller KeyBrad.
-en.AussiReglages=Also delete your profiles and settings?%n%nKeep them if you plan to reinstall KeyBrad.
+fr.PasRendu=Un clavier n'a pas pu être rendu à Windows. PlagniDeck reste installé, pour que vous puissiez recommencer.%n%nBranchez ce clavier sur sa prise habituelle et relancez la désinstallation, ou suivez RETOUR-EN-ARRIERE.md dans %1.
+en.PasRendu=A keyboard could not be given back to Windows. PlagniDeck stays installed, so that you can try again.%n%nPlug this keyboard into its usual port and start uninstalling again, or follow RETOUR-EN-ARRIERE.md (English at the end) in %1.
+fr.AussiReglages=Supprimer aussi vos profils et vos réglages ?%n%nGardez-les si vous comptez réinstaller PlagniDeck.
+en.AussiReglages=Also delete your profiles and settings?%n%nKeep them if you plan to reinstall PlagniDeck.
 
 [Tasks]
 Name: "bureau"; Description: "{cm:Bureau}"; Flags: unchecked
@@ -75,6 +78,13 @@ Name: "bureau"; Description: "{cm:Bureau}"; Flags: unchecked
 [InstallDelete]
 ; Une bibliothèque disparue d'une version à l'autre ne doit pas rester.
 Type: files; Name: "{app}\*.dll"
+; Raccourcis au nom d'avant. Ceux épinglés visent le programme lui-même et restent bons.
+Type: files; Name: "{autoprograms}\{#Ancien}.lnk"
+Type: files; Name: "{autodesktop}\{#Ancien}.lnk"
+#ifndef Essai
+Type: files; Name: "{autoprograms}\Rendre le clavier à Windows (KeyBrad).lnk"
+Type: files; Name: "{autoprograms}\Give the keyboard back to Windows (KeyBrad).lnk"
+#endif
 
 [Files]
 Source: "{#Source}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
@@ -89,7 +99,7 @@ Name: "{autodesktop}\{#Nom}"; Filename: "{app}\KeyBrad.exe"; Tasks: bureau
 #ifndef Essai
 [Registry]
 ; Bouton « Ajouter à KeyBrad » du site. KeyBrad n'accepte que l'identifiant d'un preset, et demande avant d'ajouter.
-Root: HKLM; Subkey: "Software\Classes\keybrad"; ValueType: string; ValueData: "URL:KeyBrad"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "Software\Classes\keybrad"; ValueType: string; ValueData: "URL:PlagniDeck"; Flags: uninsdeletekey
 Root: HKLM; Subkey: "Software\Classes\keybrad"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKLM; Subkey: "Software\Classes\keybrad\DefaultIcon"; ValueType: string; ValueData: "{app}\KeyBrad.exe"
 Root: HKLM; Subkey: "Software\Classes\keybrad\shell\open\command"; ValueType: string; ValueData: """{app}\KeyBrad.exe"" --lien ""%1"""

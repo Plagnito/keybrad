@@ -15,7 +15,7 @@
       </StackPanel>
     </Border>
     <TextBlock x:Name="Reserver" Style="{StaticResource Corps}" Foreground="{StaticResource Lampe}" Margin="0,14,0,0" Text="{l:T 'Ce clavier n\'est pas réservé : il écrira aussi ses lettres, et le jeu risque de retenir la lettre. Réservez-le avant de régler le jeu.'}"/>
-    <TextBlock Style="{StaticResource Corps}" Margin="0,14,0,0" Text="{l:T 'Certains jeux refusent une partie de ces touches. Dans ce cas, cliquez sur la touche dans KeyBrad, puis sur « Le jeu la refuse ? En prendre une autre ».'}"/>
+    <TextBlock Style="{StaticResource Corps}" Margin="0,14,0,0" Text="{l:T 'Certains jeux refusent une partie de ces touches. Dans ce cas, cliquez sur la touche dans PlagniDeck, puis sur « Le jeu la refuse ? En prendre une autre ».'}"/>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
       <Button x:Name="BoutonCreer" Content="{l:T 'Créer ce profil'}" IsDefault="True" MinWidth="140" Click="Creer" Style="{DynamicResource AccentButtonStyle}"/>
       <Button Content="{l:T 'Annuler'}" IsCancel="True" MinWidth="100" Margin="10,0,0,0"/>

@@ -48,13 +48,13 @@
 
       <Border Style="{StaticResource Bloc}">
         <StackPanel>
-          <TextBlock Text="{l:T 'Réserver le clavier à KeyBrad'}" Style="{StaticResource Titre}"/>
+          <TextBlock Text="{l:T 'Réserver le clavier à PlagniDeck'}" Style="{StaticResource Titre}"/>
           <TextBlock x:Name="TexteReserve" Style="{StaticResource Corps}" Margin="0,6,0,12"/>
           <StackPanel x:Name="AvantReserve">
             <TextBlock Style="{StaticResource Corps}" Margin="0,0,0,8" Text="{l:T '• Windows confie les touches de ce clavier à son pilote générique WinUSB, de Microsoft. Rien n\'est téléchargé.'}"/>
             <TextBlock Style="{StaticResource Corps}" Margin="0,0,0,8" Text="{l:T '• Ce clavier n\'écrira plus nulle part, même à l\'écran de connexion, tant qu\'il n\'est pas rendu. Gardez votre autre clavier branché.'}"/>
             <TextBlock Style="{StaticResource Corps}" Margin="0,0,0,8" Text="{l:T '• Ses touches multimédia, ses prises USB, votre clavier principal et votre souris ne sont pas touchés.'}"/>
-            <TextBlock Style="{StaticResource Corps}" Margin="0,0,0,8" Text="{l:T '• Certains claviers de jeu ont, en plus, des claviers annexes pour tenir plus de six touches à la fois. KeyBrad les coupe aussi, et les remet quand vous rendez le clavier.'}"/>
+            <TextBlock Style="{StaticResource Corps}" Margin="0,0,0,8" Text="{l:T '• Certains claviers de jeu ont, en plus, des claviers annexes pour tenir plus de six touches à la fois. PlagniDeck les coupe aussi, et les remet quand vous rendez le clavier.'}"/>
             <TextBlock Style="{StaticResource Corps}" Margin="0,0,0,14" Text="{l:T '• La réservation vaut pour la prise USB actuelle. Sur une autre prise, il redevient un clavier normal.'}"/>
             <TextBlock x:Name="TexteIdentifiant" Style="{StaticResource Corps}" Margin="0,-6,0,14"/>
             <CheckBox x:Name="CaseCompris" Content="{l:T 'J\'ai compris, et je sais comment le rendre à Windows'}" Click="Rafraichir" Margin="0,0,0,12"/>
@@ -68,14 +68,14 @@
             </Button>
           </WrapPanel>
           <StackPanel x:Name="BlocAnnexes" Margin="0,14,0,0" Visibility="Collapsed">
-            <TextBlock Style="{StaticResource Corps}" Foreground="{StaticResource Lampe}" Text="{l:T 'Au-delà de six touches tenues ensemble, ce clavier écrit encore dans Windows : il envoie les suivantes par des claviers annexes, réservés à ça. KeyBrad peut les couper ; le volume et la lecture ne changent pas, et tout est remis quand vous rendez le clavier.'}"/>
+            <TextBlock Style="{StaticResource Corps}" Foreground="{StaticResource Lampe}" Text="{l:T 'Au-delà de six touches tenues ensemble, ce clavier écrit encore dans Windows : il envoie les suivantes par des claviers annexes, réservés à ça. PlagniDeck peut les couper ; le volume et la lecture ne changent pas, et tout est remis quand vous rendez le clavier.'}"/>
             <Button x:Name="BoutonAnnexes" Content="{l:T 'Couper les claviers annexes…'}" Click="Reserver" Margin="0,10,0,0" HorizontalAlignment="Left"/>
           </StackPanel>
           <TextBlock x:Name="Resultat" Style="{StaticResource Corps}" Margin="0,12,0,0" Visibility="Collapsed"/>
           <Border Background="{StaticResource Carte}" CornerRadius="8" Padding="14,12" Margin="0,16,0,0">
             <StackPanel>
-              <TextBlock Text="{l:T 'Si KeyBrad ne s\'ouvre plus'}" FontWeight="SemiBold" Margin="0,0,0,4"/>
-              <TextBlock Style="{StaticResource Corps}" Text="{l:T 'Double-cliquez sur « Rendre le clavier a Windows.cmd », dans le dossier de KeyBrad. La méthode à la main, par le Gestionnaire de périphériques, est décrite à côté.'}"/>
+              <TextBlock Text="{l:T 'Si PlagniDeck ne s\'ouvre plus'}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+              <TextBlock Style="{StaticResource Corps}" Text="{l:T 'Double-cliquez sur « Rendre le clavier a Windows.cmd », dans le dossier de PlagniDeck. La méthode à la main, par le Gestionnaire de périphériques, est décrite à côté.'}"/>
               <Button Content="{l:T 'Ouvrir ce dossier'}" Click="OuvrirDossier" Style="{StaticResource Discret}" HorizontalAlignment="Left" Margin="-8,6,0,0"/>
             </StackPanel>
           </Border>
@@ -90,18 +90,18 @@
           <TextBlock Text="Langue / Language" Style="{StaticResource Intitule}" Margin="0,14,0,6"/>
           <ComboBox x:Name="ListeLangues" DisplayMemberPath="Value" SelectedValuePath="Key" SelectionChanged="ChangerLangue" MinWidth="300" HorizontalAlignment="Left" AutomationProperties.Name="Langue / Language"/>
           <StackPanel x:Name="BlocLangue" Visibility="Collapsed" Margin="0,8,0,0">
-            <TextBlock Style="{StaticResource Corps}" Text="{l:T 'KeyBrad doit se relancer pour changer de langue.'}"/>
+            <TextBlock Style="{StaticResource Corps}" Text="{l:T 'PlagniDeck doit se relancer pour changer de langue.'}"/>
             <Button Content="{l:T 'Relancer maintenant'}" Click="RelancerLangue" Margin="0,8,0,0" HorizontalAlignment="Left"/>
           </StackPanel>
-          <CheckBox x:Name="CaseDemarrage" Click="BasculerDemarrage" Margin="0,14,0,0" Content="{l:T 'Lancer KeyBrad au démarrage de Windows'}"/>
+          <CheckBox x:Name="CaseDemarrage" Click="BasculerDemarrage" Margin="0,14,0,0" Content="{l:T 'Lancer PlagniDeck au démarrage de Windows'}"/>
           <TextBlock x:Name="TexteDemarrage" Style="{StaticResource Corps}" Margin="0,4,0,0"/>
           <Button x:Name="BoutonDemarrage" Click="OuvrirDemarrageWindows" Content="{l:T 'Ouvrir les réglages de Windows'}" Margin="0,10,0,0" HorizontalAlignment="Left"/>
-          <CheckBox x:Name="CaseDevant" Click="BasculerDevant" Margin="0,14,0,0" Content="{l:T 'Déclencher aussi les actions quand KeyBrad est devant'}"/>
+          <CheckBox x:Name="CaseDevant" Click="BasculerDevant" Margin="0,14,0,0" Content="{l:T 'Déclencher aussi les actions quand PlagniDeck est devant'}"/>
           <TextBlock Style="{StaticResource Corps}" Margin="0,4,0,0" Text="{l:T 'Sinon, enfoncer une touche quand cette application est devant sert seulement à la choisir pour la régler.'}"/>
-          <CheckBox x:Name="CaseAdmin" Click="BasculerAdmin" Margin="0,14,0,0" Content="{l:T 'Lancer KeyBrad en administrateur'}"/>
+          <CheckBox x:Name="CaseAdmin" Click="BasculerAdmin" Margin="0,14,0,0" Content="{l:T 'Lancer PlagniDeck en administrateur'}"/>
           <TextBlock x:Name="TexteAdmin" Style="{StaticResource Corps}" Margin="0,4,0,0"/>
           <Button x:Name="BoutonRelancer" Click="Relancer" Content="{l:T 'Relancer maintenant'}" Margin="0,10,0,0" HorizontalAlignment="Left"/>
-          <CheckBox x:Name="CaseMaj" Click="BasculerMaj" Margin="0,14,0,0" Content="{l:T 'Mettre KeyBrad à jour automatiquement'}"/>
+          <CheckBox x:Name="CaseMaj" Click="BasculerMaj" Margin="0,14,0,0" Content="{l:T 'Mettre PlagniDeck à jour automatiquement'}"/>
           <TextBlock x:Name="TexteMaj" Style="{StaticResource Corps}" Margin="0,4,0,0"/>
           <TextBlock x:Name="EtatMaj" Style="{StaticResource Corps}" Margin="0,4,0,0" Text="{Binding Etat}"/>
           <WrapPanel Margin="0,10,0,0">

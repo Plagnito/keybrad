@@ -6,7 +6,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>KeyBrad</AssemblyName>
     <RootNamespace>KeyBrad.App</RootNamespace>
-    <AssemblyTitle>KeyBrad</AssemblyTitle>
+    <AssemblyTitle>PlagniDeck</AssemblyTitle>
+    <!-- Le programme garde son nom de fichier : icônes épinglées, démarrage et mise à jour des copies KeyBrad en dépendent. -->
     <Company>Plagnito</Company>
     <StartupObject>KeyBrad.App.Programme</StartupObject>
     <ApplicationIcon>keybrad.ico</ApplicationIcon>

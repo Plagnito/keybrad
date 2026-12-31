@@ -96,7 +96,7 @@ public sealed class MiseAJour(HttpClient http, Uri adresse, string dossier, Vers
         {
             if (sha256 is not null && !Convert.ToHexString(SHA256.HashData(f)).Equals(sha256, StringComparison.OrdinalIgnoreCase))
                 throw new MiseAJourRefusee(Tr("Le fichier reçu est incomplet ou abîmé."));
-            if (!EstSigne(f, cle ?? ClePublique)) throw new MiseAJourRefusee(Tr("Le fichier reçu ne porte pas la signature de KeyBrad."));
+            if (!EstSigne(f, cle ?? ClePublique)) throw new MiseAJourRefusee(Tr("Le fichier reçu ne porte pas la signature de PlagniDeck."));
             // La version est lue dans le fichier signé : un ancien installeur ne peut pas être présenté comme neuf.
             var i = FileVersionInfo.GetVersionInfo(fichier);
             if (new Version(i.FileMajorPart, i.FileMinorPart, i.FileBuildPart) != attendue || attendue <= courante)

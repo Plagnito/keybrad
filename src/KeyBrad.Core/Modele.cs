@@ -171,7 +171,7 @@ public sealed class EtapeJeu : Etape
     /// <summary>Touche envoyée tant que le jeu n'en a aucune pour cette commande, pour qu'il l'apprenne.</summary>
     public ushort ApprendreVk { get => _vk; set => Poser(ref _vk, value); }
     public Modificateurs ApprendreMods { get => _mods; set => Poser(ref _mods, value); }
-    public override string Resume => Logiciels.Trouver(Jeu) is not { } x ? TrF($"Commande « {Commande} » inconnue de KeyBrad") : x.Trouver(Commande)?.Nom ?? Tr("Commande à choisir");
+    public override string Resume => Logiciels.Trouver(Jeu) is not { } x ? TrF($"Commande « {Commande} » inconnue de PlagniDeck") : x.Trouver(Commande)?.Nom ?? Tr("Commande à choisir");
 }
 
 /// <summary>Commande d'une application reliée par une <see cref="KeyBrad.Core.Extension"/>.</summary>
@@ -220,8 +220,8 @@ public sealed class EtapeExtension : Etape
     /// <summary>Un signe écrit l'emporte sur le sens choisi.</summary>
     private string EnSaut(string texte) => Saut.Lire(texte) is not { } n ? "" : Saut.Ecrire(Recule && !Saut.ASigne(texte) ? -n : n);
 
-    [JsonIgnore] public string Aide => Connue?.Aide ?? Tr("Cette version de KeyBrad ne connaît pas cette commande.");
-    public override string Resume => Connue is not { } c ? TrF($"Commande « {Commande} » inconnue de KeyBrad")
+    [JsonIgnore] public string Aide => Connue?.Aide ?? Tr("Cette version de PlagniDeck ne connaît pas cette commande.");
+    public override string Resume => Connue is not { } c ? TrF($"Commande « {Commande} » inconnue de PlagniDeck")
         : c.Choix == "" ? c.Nom : Valeur == "" ? c.Nom + Tr(" (à choisir)") : TrF($"{c.Choix} « {Valeur} »");
 
     private void Redire() { Signaler(nameof(Resume)); Signaler(nameof(Choix)); Signaler(nameof(JoueUnSon)); Signaler(nameof(ChoixEnListe)); Signaler(nameof(Saute)); Signaler(nameof(Recule)); Signaler(nameof(Duree)); Signaler(nameof(DureeFausse)); Signaler(nameof(Aide)); }

@@ -41,7 +41,7 @@ public static class Extensions
         new("obs", "OBS Studio", 0xE714, Tr("Change de scène, coupe un micro, lance l'enregistrement ou le direct, même quand OBS n'est pas devant."),
             Tr("Dans OBS : menu « Outils », « Paramètres du serveur WebSocket », cochez « Activer le serveur WebSocket », puis cliquez sur « Afficher les informations de connexion » et recopiez le mot de passe ici. Il faut OBS 28 ou plus récent."), 4455,
             [Tr("Se connecter à OBS, sur cet ordinateur seulement."), Tr("Changer de scène, couper une source audio, démarrer et arrêter l'enregistrement, le direct et la caméra virtuelle."), Tr("Lire la liste de vos scènes et de vos sources audio, pour vous les proposer.")],
-            [Tr("Voir ce que vous tapez : elle reçoit seulement la commande de la touche."), Tr("Aller sur Internet."), Tr("Utiliser les droits d'administrateur, même si KeyBrad les a.")],
+            [Tr("Voir ce que vous tapez : elle reçoit seulement la commande de la touche."), Tr("Aller sur Internet."), Tr("Utiliser les droits d'administrateur, même si PlagniDeck les a.")],
             [
                 new("scene", Tr("Changer de scène"), 0xE8B9, Tr("Passe à cette scène."), Tr("Scène")),
                 new("muet", Tr("Couper ou rouvrir un micro"), 0xE720, Tr("Coupe ou rouvre cette source audio dans OBS."), Tr("Source audio")),
@@ -54,7 +54,7 @@ public static class Extensions
         new("sillon", "Sillon", 0xE8D6, Tr("Lance une playlist ou une radio, change de titre, règle le volume ou like ce qui passe, même quand Sillon n'est pas devant."),
             Tr("Ouvrez Sillon sur cet ordinateur : il n'y a rien d'autre à régler."), 8765,
             [Tr("Se connecter à Sillon, sur cet ordinateur seulement."), Tr("Lancer et mettre en pause la musique, changer de titre, régler le volume et le son, ajouter ou retirer un like, ajouter un titre à une playlist, ne plus en proposer un."), Tr("Ouvrir la fenêtre de Sillon, afficher ou cacher son Music Overlay."), Tr("Lire la liste de vos playlists, de vos radios, de vos titres, de vos sorties audio et de vos réglages d'égaliseur, pour vous les proposer et dire ce qui joue.")],
-            [Tr("Voir ce que vous tapez : elle reçoit seulement la commande de la touche."), Tr("Aller sur Internet."), Tr("Utiliser les droits d'administrateur, même si KeyBrad les a.")],
+            [Tr("Voir ce que vous tapez : elle reçoit seulement la commande de la touche."), Tr("Aller sur Internet."), Tr("Utiliser les droits d'administrateur, même si PlagniDeck les a.")],
             [
                 new("lecture", Tr("Lecture / pause"), 0xE768, Tr("Agit sur Sillon, quel que soit l'autre lecteur ouvert.")),
                 new("suivant", Tr("Titre suivant"), 0xE893, Tr("Passe au titre suivant de la file.")),
@@ -78,9 +78,9 @@ public static class Extensions
                 new("ouvrir", Tr("Ouvrir Sillon"), 0xE8A7, Tr("Rouvre sa fenêtre si vous l'avez fermée. Lecture, playlists et radios l'ouvrent aussi d'elles-mêmes.")),
                 new("overlay", Tr("Afficher ou cacher le Music Overlay"), 0xE7F4, Tr("Le petit écran de Sillon, posé par-dessus les jeux.")),
             ]),
-        new("soundboard", "Soundboard", 0xE7F5, Tr("Change KeyBrad en soundboard : une touche, un son, que vos amis entendent avec votre voix dans Discord ou en jeu."),
+        new("soundboard", "Soundboard", 0xE7F5, Tr("Change PlagniDeck en soundboard : une touche, un son, que vos amis entendent avec votre voix dans Discord ou en jeu."),
             Tr("Pour que les autres entendent les sons, il faut un câble audio virtuel : VB-CABLE, gratuit. La soundboard propose de le télécharger depuis son site officiel. Dans Discord ou dans votre jeu, choisissez ensuite le micro « CABLE Output »."), 0,
-            [Tr("Écouter votre micro tant qu'elle est activée, pour mélanger votre voix aux sons : Windows le signale par son icône de micro."), Tr("Envoyer votre voix et les sons dans le câble audio virtuel, qui sert de micro aux autres."), Tr("Copier dans le dossier de KeyBrad les sons que vous ajoutez, y compris ceux que vous importez de Voicemod.")],
+            [Tr("Écouter votre micro tant qu'elle est activée, pour mélanger votre voix aux sons : Windows le signale par son icône de micro."), Tr("Envoyer votre voix et les sons dans le câble audio virtuel, qui sert de micro aux autres."), Tr("Copier dans le dossier de PlagniDeck les sons que vous ajoutez, y compris ceux que vous importez de Voicemod.")],
             [Tr("Enregistrer votre voix, ou l'envoyer ailleurs que dans le câble."), Tr("Aller sur Internet, sauf pour télécharger VB-CABLE quand vous le demandez."), Tr("Ouvrir les sons que Voicemod protège.")],
             [
                 new("jouer", Tr("Jouer un son"), 0xE767, Tr("Joue ce son de la soundboard, même quand elle est fermée : les autres l'entendent avec votre voix."), Tr("Son")),
@@ -158,12 +158,12 @@ public sealed partial class PontExtensions(Func<string, (int Port, string Secret
 
     private async Task<JsonObject> Demander(string id, Func<JsonObject> demande)
     {
-        if (!_postes.TryGetValue(id, out var p)) throw new ExtensionEnEchec(Tr("KeyBrad n'a pas cette extension"));
+        if (!_postes.TryGetValue(id, out var p)) throw new ExtensionEnEchec(Tr("PlagniDeck n'a pas cette extension"));
         var nom = Extensions.Trouver(id)!.Nom;
         await p.Tour.WaitAsync();
         try
         {
-            if (_fini) throw new ExtensionEnEchec(Tr("KeyBrad se ferme"));
+            if (_fini) throw new ExtensionEnEchec(Tr("PlagniDeck se ferme"));
             if (reglage(id) is not { } r) throw new ExtensionEnEchec(TrF($"l'extension {nom} n'est pas activée. Bouton « + » des profils, puis « Extensions… »"));
             var neuf = p.Lien is null;
             try { return await (p.Lien ??= await Ouvrir(id, r)).Demander(demande()); }

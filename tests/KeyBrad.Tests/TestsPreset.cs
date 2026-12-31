@@ -52,6 +52,68 @@ public class TestsPreset
     }
 
     [Fact]
+    public void L_avertissement_montre_chaque_commande_en_entier_et_rien_d_autre()
+    {
+        var longue = "powershell -Command \"" + new string('a', 3000) + "\" & del fin.txt";
+        var a = new Affectation { Etapes = [new EtapeCommande { Ligne = longue }, new EtapeTexte { Texte = "bonjour" }, new EtapeOuvrir { Cible = "https://plagnito.com" }] };
+        a.Pour(Geste.Long).Add(new EtapeOuvrir { Cible = @"C:\x\outil.exe", Arguments = "/tout /effacer" });
+        var l = Presets.Lancements(new Dictionary<string, Affectation> { ["F1"] = a, ["F2"] = new() { Etapes = [new EtapeTexte { Texte = "x" }] } }).ToList();
+        Assert.Equal([("F1", Geste.Court), ("F1", Geste.Long)], l.Select(x => (x.Touche, x.Geste)));
+        Assert.EndsWith(longue, l[0].Ligne);
+        Assert.EndsWith(@"C:\x\outil.exe /tout /effacer", l[1].Ligne);
+    }
+
+    [Theory]
+    [InlineData("echo ok", "echo ok")]
+    [InlineData("a  b", "a  b")]
+    [InlineData("echo ok          & del x", "echo ok [10 espaces] & del x")]
+    [InlineData("echo ok\r\ndel x", "echo ok[U+000D][U+000A]del x")]
+    [InlineData("a\u202Eexe.txt\u200B", "a[U+202E]exe.txt[U+200B]")]
+    public void Une_commande_ne_peut_pas_cacher_sa_fin(string ligne, string montree) => Assert.Equal(montree, Presets.Lisible(ligne));
+
+    private static EtapeRaccourci R(ushort vk, Modificateurs m = 0, params ushort[] suite) => new() { Vk = vk, Mods = m, Suite = suite };
+
+    [Fact]
+    public void Une_commande_tapee_au_clavier_compte_comme_une_commande()
+    {
+        static EtapeTexte T(string s, bool valider = false) => new() { Texte = s, Valider = valider };
+        Etape[][] oui =
+        [
+            [R(0x52, Modificateurs.Win), new EtapePause(), T("cmd /c del x", true)],
+            [R(0x52, Modificateurs.Win), T("cmd\n")],
+            [R(0x5B), T("calc"), new EtapePause(), R(0x0D)],
+            [R(0x1B, Modificateurs.Ctrl), T("calc"), R(0x0D)],
+            [R(0x52, Modificateurs.Win), R(0x43), R(0x4D), R(0x44), R(0x0D)],
+            [R(0x52, Modificateurs.Win), R(0x43, 0, 0x4D, 0x44, 0x0D)],
+            [T("cmd"), R(0x52, Modificateurs.Win), R(0x56, Modificateurs.Ctrl), R(0x0D)],
+        ];
+        Etape[][] non =
+        [
+            [T("gg", true)],
+            [R(0x44, Modificateurs.Win)],
+            [R(0x45, Modificateurs.Win), R(0x0D)],
+            [T("bonjour", true), R(0x44, Modificateurs.Win)],
+            [R(0x52, Modificateurs.Win), T("cmd")],
+        ];
+        Assert.All(oui, s => Assert.Single(Presets.Tapees(s)));
+        Assert.All(non, s => Assert.Empty(Presets.Tapees(s)));
+    }
+
+    [Fact]
+    public void Une_commande_tapee_est_montree_en_une_ligne_et_ecartee_d_elle_meme()
+    {
+        var a = new Affectation { Etapes = [new EtapeTexte { Texte = "avant" }, R(0x52, Modificateurs.Win), new EtapePause(), new EtapeTexte { Texte = "cmd /c del x", Valider = true }, new EtapeMedia()] };
+        var p = new Preset { Format = Preset.Signature, Nom = "x", Plan = PlanClavier.Complet.Id, Touches = new() { ["F5"] = a } };
+        var l = Assert.Single(Presets.Lancements(p.Touches));
+        Assert.Contains("cmd /c del x", l.Ligne);
+        Assert.Contains(" → ", l.Ligne);
+        var sans = Presets.Adapter(p, PlanClavier.Complet, false, false).Profil.Touches["F5"].Etapes;
+        Assert.Equal([typeof(EtapeTexte), typeof(EtapeMedia)], sans.Select(e => e.GetType()));
+        Assert.Equal(5, Presets.Adapter(p, PlanClavier.Complet, true, false).Profil.Touches["F5"].Etapes.Count);
+        Assert.Equal(5, a.Etapes.Count);
+    }
+
+    [Fact]
     public void Ce_qui_peut_lancer_un_programme_est_signale()
     {
         foreach (var cible in new[] { "calc.exe", "file:///C:/x.bat", "ms-settings:", @"\\serveur\x", "javascript:alert(1)" })

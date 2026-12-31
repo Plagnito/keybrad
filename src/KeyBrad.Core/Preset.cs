@@ -66,6 +66,46 @@ public static partial class Presets
         _ => Risque.Aucun,
     };
 
+    /// <summary>
+    /// Une commande tapée au clavier : une fenêtre de Windows s'ouvre (Win + R, menu Démarrer), quelque chose y est écrit,
+    /// puis Entrée. Chaque action prise seule n'est qu'à regarder ; ensemble, elles lancent ce qu'elles veulent.
+    /// Rend chaque suite entière, de l'ouverture à la dernière Entrée.
+    /// </summary>
+    public static IEnumerable<IReadOnlyList<Etape>> Tapees(IEnumerable<Etape> etapes, Func<string, Logiciel?>? trouver = null)
+    {
+        var suite = new List<Etape>();
+        var (ecrit, fin) = (false, 0);
+        foreach (var e in etapes)
+        {
+            var (mods, touches) = e switch
+            {
+                EtapeRaccourci r => (r.Mods, r.Suite.Prepend(r.Vk).ToArray()),
+                EtapeJeu j when (trouver ?? Logiciels.Trouver)(j.Jeu) is { } l && l.Resoudre(j) is { } t => (t.Mods, [t.Vk]), // la touche apprise compte aussi
+                _ => (Modificateurs.Aucun, Array.Empty<ushort>()),
+            };
+            // Ctrl + Échap ouvre aussi le menu Démarrer.
+            if (suite.Count == 0 && !(mods.HasFlag(Modificateurs.Win) || touches.Any(v => v is 0x5B or 0x5C) || mods.HasFlag(Modificateurs.Ctrl) && touches.Contains((ushort)0x1B))) continue;
+            if (e is not (EtapeRaccourci or EtapeJeu or EtapeTexte or EtapePause)) continue;
+            suite.Add(e);
+            if (suite.Count == 1) continue;
+            // Lettres et chiffres, pavé et ponctuation ; Ctrl + V colle ce qu'une action d'avant a pu copier.
+            ecrit |= e is EtapeTexte { Texte: not "" } || (mods & ~Modificateurs.Maj) == 0 && touches.Any(v => v is >= 0x30 and <= 0x5A or >= 0x60 and <= 0x6F or >= 0xBA and <= 0xE2)
+                || mods == Modificateurs.Ctrl && touches.Contains((ushort)0x56);
+            if (ecrit && (touches.Contains((ushort)0x0D) || e is EtapeTexte x && (x.Valider || x.Texte.Contains('\n') || x.Texte.Contains('\r')))) fin = suite.Count;
+        }
+        if (fin > 0) yield return suite[..fin];
+    }
+
+    /// <summary>Le risque de chaque action d'une touche, en tenant compte de celles qui l'entourent.</summary>
+    public static Func<Etape, Risque> Peser(Affectation a, Func<string, Logiciel?>? trouver = null)
+    {
+        var tapees = a.Listes.SelectMany(l => Tapees(l, trouver)).SelectMany(s => s).ToHashSet<Etape>(ReferenceEqualityComparer.Instance);
+        return e => tapees.Contains(e) ? Risque.Execute : Evaluer(e, trouver);
+    }
+
+    /// <summary>Les commandes d'un preset pas encore accepté se lisent en lui.</summary>
+    private static Func<string, Logiciel?> Dans(Preset p) => id => p.Logiciels?.Find(l => l.Id == id) ?? Logiciels.Trouver(id);
+
     /// <summary>Le contenu entier, sans abréger : c'est ce que l'on accepte.</summary>
     public static string Detailler(Etape e, Func<string, Logiciel?>? trouver = null) => e switch
     {
@@ -79,6 +119,31 @@ public static partial class Presets
         EtapeRaccourci { Maintenir: true } r => r.Resume + Tr(", tenu"),
         _ => e.Resume,
     };
+
+    /// <summary>Ce qui lancerait une commande ou un programme, ou ouvrirait un fichier. Un site n'en fait pas partie.</summary>
+    public static IEnumerable<(string Touche, Geste Geste, string Ligne)> Lancements(IReadOnlyDictionary<string, Affectation> touches, Func<string, Logiciel?>? trouver = null) =>
+        from t in touches
+        from g in Enum.GetValues<Geste>()
+        from ligne in t.Value.Pour(g).Where(e => e is EtapeCommande || e is EtapeOuvrir o && !EstSite(o)).Select(e => Detailler(e, trouver))
+            .Concat(Tapees(t.Value.Pour(g), trouver).Select(s => string.Join(" → ", s.Where(e => e is not EtapePause).Select(e => Detailler(e, trouver)))))
+        select (t.Key, g, Lisible(ligne));
+
+    /// <summary>Montre ce qui peut cacher une fin de commande : longues suites d'espaces, retours à la ligne, caractères invisibles ou qui inversent le sens de lecture.</summary>
+    public static string Lisible(string s)
+    {
+        var r = new System.Text.StringBuilder(s.Length);
+        for (var i = 0; i < s.Length; i++)
+        {
+            var n = 0;
+            while (i + n < s.Length && char.IsWhiteSpace(s[i + n]) && !char.IsControl(s[i + n])) n++;
+            if (n > 2) { r.Append(TrF($" [{n} espaces] ")); i += n - 1; continue; }
+            var genre = char.GetUnicodeCategory(s[i]);
+            if (genre is System.Globalization.UnicodeCategory.Control or System.Globalization.UnicodeCategory.Format
+                or System.Globalization.UnicodeCategory.LineSeparator or System.Globalization.UnicodeCategory.ParagraphSeparator) r.Append($"[U+{(int)s[i]:X4}]");
+            else r.Append(s[i]);
+        }
+        return r.ToString();
+    }
 
     /// <summary>Toutes les actions d'une touche, avec l'appui qui les lance.</summary>
     public static IEnumerable<(Geste Geste, Etape Etape)> ParAppui(Affectation a) => Enum.GetValues<Geste>().SelectMany(g => a.Pour(g).Select(e => (g, e)));
@@ -116,7 +181,7 @@ public static partial class Presets
 
     public static Preset Lire(string chemin)
     {
-        if (new FileInfo(chemin).Length > TailleMax) throw new PresetInvalide(Tr("Ce fichier est bien trop gros pour être un preset KeyBrad."));
+        if (new FileInfo(chemin).Length > TailleMax) throw new PresetInvalide(Tr("Ce fichier est bien trop gros pour être un preset PlagniDeck."));
         return Analyser(File.ReadAllText(chemin));
     }
 
@@ -127,11 +192,11 @@ public static partial class Presets
         try { p = Stockage.DeserialiserPreset(json); }
         catch (Exception e) when (e is System.Text.Json.JsonException or NotSupportedException or ArgumentException or InvalidOperationException)
         {
-            throw new PresetInvalide(json.Contains(Preset.Signature) ? Tr("Ce preset est abîmé, ou fait avec une version plus récente de KeyBrad.")
-                : Tr("Ce fichier n'est pas un preset KeyBrad."));
+            throw new PresetInvalide(json.Contains(Preset.Signature) ? Tr("Ce preset est abîmé, ou fait avec une version plus récente de PlagniDeck.")
+                : Tr("Ce fichier n'est pas un preset PlagniDeck."));
         }
-        if (p is null || p.Format != Preset.Signature) throw new PresetInvalide(Tr("Ce fichier n'est pas un preset KeyBrad."));
-        if (p.Version > Preset.VersionActuelle) throw new PresetInvalide(Tr("Ce preset demande une version plus récente de KeyBrad."));
+        if (p is null || p.Format != Preset.Signature) throw new PresetInvalide(Tr("Ce fichier n'est pas un preset PlagniDeck."));
+        if (p.Version > Preset.VersionActuelle) throw new PresetInvalide(Tr("Ce preset demande une version plus récente de PlagniDeck."));
         p.Nom = Couper(p.Nom, 40) is { Length: > 0 } n ? n : Tr("Preset importé");
         p.Description = Couper(p.Description, 400);
         p.Jeu = Couper(p.Jeu, 60);
@@ -212,7 +277,7 @@ public static partial class Presets
         foreach (var (id, a) in p.Touches)
         {
             var copie = Stockage.Copier(a);
-            if (!complet && copie.Retirer(e => Evaluer(e) == Risque.Execute) > 0 && !copie.Toutes.Any()) continue;
+            if (!complet) { var pese = Peser(copie, Dans(p)); if (copie.Retirer(e => pese(e) == Risque.Execute) > 0 && !copie.Toutes.Any()) continue; }
             if (plan.Touche(id) is { Muette: false }) r.Touches[id] = copie;
             else orphelines.Add((id, copie));
         }

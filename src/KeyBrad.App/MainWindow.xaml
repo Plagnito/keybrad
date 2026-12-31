@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:KeyBrad.Core;assembly=KeyBrad.Core"
         xmlns:l="clr-namespace:KeyBrad.App"
-        Title="KeyBrad" Width="1260" Height="740" MinWidth="1100" MinHeight="600"
+        Title="PlagniDeck" Width="1260" Height="740" MinWidth="1100" MinHeight="600"
         WindowStartupLocation="CenterScreen" Background="{StaticResource Fond}" Foreground="{StaticResource Texte}"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" FontSize="13">
   <Window.Resources>
@@ -295,7 +295,7 @@
           <TextBlock Text="&#xE70D;" Style="{StaticResource Picto}" FontSize="10" Margin="12,0,0,0"/>
         </StackPanel>
       </Button>
-      <Button Style="{StaticResource Discret}" Background="{StaticResource Plateau}" Padding="12,8" Margin="6,0,0,0" Click="OuvrirClavier" ToolTip="{l:T 'Choisir, vérifier, réserver ou rendre le clavier, et réglages de KeyBrad'}">
+      <Button Style="{StaticResource Discret}" Background="{StaticResource Plateau}" Padding="12,8" Margin="6,0,0,0" Click="OuvrirClavier" ToolTip="{l:T 'Choisir, vérifier, réserver ou rendre le clavier, et réglages de PlagniDeck'}">
         <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" Style="{StaticResource Picto}" Margin="0,0,8,0"/><TextBlock Text="{l:T 'Configurer le clavier'}" Foreground="{StaticResource Texte}"/></StackPanel>
       </Button>
       </StackPanel>

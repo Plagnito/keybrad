@@ -78,7 +78,7 @@ public sealed record Famille(string Titre, string Icone, string Aide, Func<Etape
 
     public static IReadOnlyList<Famille> Toutes { get; } =
     [
-        new(Tr("Raccourci clavier"), G(0xE765), Tr("Faites-le sur votre clavier habituel, KeyBrad le retient"), () => new EtapeRaccourci()),
+        new(Tr("Raccourci clavier"), G(0xE765), Tr("Faites-le sur votre clavier habituel, PlagniDeck le retient"), () => new EtapeRaccourci()),
         new(Tr("Maintenir une touche"), G(0xE718), Tr("La touche envoyée reste enfoncée tant que vous appuyez : klaxon, parler, courir"), () => new EtapeRaccourci { Maintenir = true }),
         new(Tr("Écrire un texte"), G(0xE8D2), Tr("Écrire d'un coup un mot, une phrase ou une adresse. Pas de mot de passe : le texte est enregistré en clair"), () => new EtapeTexte()),
         Caractere,
@@ -89,7 +89,7 @@ public sealed record Famille(string Titre, string Icone, string Aide, Func<Etape
         new(Tr("Multimédia"), G(0xE768), Tr("Lecture, pause, morceau suivant, volume"), () => new EtapeMedia()),
         new(Tr("Changer de profil"), G(0xE8F1), Tr("Passer à un autre jeu de touches"), () => new EtapeProfil()),
         new(Tr("Antisèche à l'écran"), G(0xE765), Tr("Montrer le clavier et ses actions par-dessus le jeu : tenez la touche, ou un appui pour l'afficher et un autre pour l'enlever"), () => new EtapeAntiseche()),
-        new(Tr("Arrêter les sons"), G(0xE71A), Tr("Couper tous les sons lancés par KeyBrad"), () => new EtapeSilence()),
+        new(Tr("Arrêter les sons"), G(0xE71A), Tr("Couper tous les sons lancés par PlagniDeck"), () => new EtapeSilence()),
         new(Tr("Attendre"), G(0xE916), Tr("Faire une pause entre deux actions"), () => new EtapePause()),
     ];
 
@@ -151,7 +151,7 @@ public sealed class EtatJeu : IMultiValueConverter
     public object Convert(object?[] v, Type t, object? p, CultureInfo c)
     {
         if (v[0] is not string commande || v[3] is not string id) return "";
-        if (Logiciels.Trouver(id) is not { } x) return Tr("KeyBrad n'a pas cette commande : elle ne fait rien pour l'instant. Reprenez son preset par le bouton « + » des profils, puis « Trouver un preset en ligne… ».");
+        if (Logiciels.Trouver(id) is not { } x) return Tr("PlagniDeck n'a pas cette commande : elle ne fait rien pour l'instant. Reprenez son preset par le bouton « + » des profils, puis « Trouver un preset en ligne… ».");
         var devant = x.Programmes.Count > 0 ? TrF($" quand {x.Nom} est devant") : "";
         var f = x.Reglages();
         if (f?.Touches.GetValueOrDefault(commande) is null && x.Trouver(commande)?.Touche is { } fixe) return TrF($"Envoie « {TouchesWindows.Decrire(fixe.Mods, fixe.Vk)} »{devant}.");

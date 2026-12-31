@@ -188,7 +188,7 @@ public partial class MainWindow
     {
         if (SonDe(s) is not { } son) return;
         var n = _atelier.TouchesDe(son);
-        if (MessageBox.Show(this, TrF($"Supprimer « {son.Nom} » de la soundboard ?") + (n == 0 ? "" : TrF($"\n\nTouches de vos profils qui ne le joueront plus : {n}.")), "KeyBrad", MessageBoxButton.OKCancel) == MessageBoxResult.OK)
+        if (MessageBox.Show(this, TrF($"Supprimer « {son.Nom} » de la soundboard ?") + (n == 0 ? "" : TrF($"\n\nTouches de vos profils qui ne le joueront plus : {n}.")), "PlagniDeck", MessageBoxButton.OKCancel) == MessageBoxResult.OK)
             _atelier.SupprimerSon(son);
     }
 
@@ -198,8 +198,8 @@ public partial class MainWindow
     private async void InstallerCable(object s, RoutedEventArgs e)
     {
         if (_installe) return;
-        if (MessageBox.Show(this, Tr("KeyBrad va télécharger VB-CABLE depuis vb-audio.com, vérifier qu'il est bien signé par VB-Audio, puis ouvrir son installation. Windows vous demandera l'autorisation, puis cliquez sur « Install Driver ».\n\nVB-CABLE est un logiciel gratuit de VB-Audio, qui vit de dons. Continuer ?"),
-            "KeyBrad", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+        if (MessageBox.Show(this, Tr("PlagniDeck va télécharger VB-CABLE depuis vb-audio.com, vérifier qu'il est bien signé par VB-Audio, puis ouvrir son installation. Windows vous demandera l'autorisation, puis cliquez sur « Install Driver ».\n\nVB-CABLE est un logiciel gratuit de VB-Audio, qui vit de dons. Continuer ?"),
+            "PlagniDeck", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
         _installe = true;
         try
         {

@@ -150,7 +150,7 @@ public sealed partial class Atelier : Observable, IDisposable
         if (!materiel) return;
 
         try { _gardien = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, ["--gardien", Environment.ProcessId.ToString()]) { UseShellExecute = false }); }
-        catch (Win32Exception) { Dire("", Tr("Le gardien n'a pas démarré : si KeyBrad est tué, une touche pourrait rester enfoncée."), true); }
+        catch (Win32Exception) { Dire("", Tr("Le gardien n'a pas démarré : si PlagniDeck est tué, une touche pourrait rester enfoncée."), true); }
         _materiel = true;
         // Réglages perdus mais clavier encore réservé : on reprend le sien.
         foreach (var r in PiloteClavier.Lister().Where(e => e is { Reservee: true, Present: true } && CleDe(e.Id) is null))
@@ -327,7 +327,7 @@ public sealed partial class Atelier : Observable, IDisposable
         }
         catch (Exception e) when (e is PresetInvalide or IOException or UnauthorizedAccessException)
         {
-            Dire("", Tr("Les commandes d'Euro Truck Simulator 2 n'ont pas pu être téléchargées. KeyBrad réessaiera à son prochain démarrage."), true);
+            Dire("", Tr("Les commandes d'Euro Truck Simulator 2 n'ont pas pu être téléchargées. PlagniDeck réessaiera à son prochain démarrage."), true);
         }
     }
 
@@ -931,7 +931,7 @@ public sealed partial class Atelier : Observable, IDisposable
         (Voyant, EtatClavier) = Verification is not null ? (Voyant.Essai, Tr("Vérification des touches"))
             : Reglages.Clavier != "" && !PlanChoisi ? (Voyant.Alerte, Tr("Plan du clavier à choisir"))
             : VerificationRequise && (ClavierLu || essai) ? (Voyant.Alerte, Tr("Touches à vérifier"))
-            : ClavierLu ? (Voyant.Reserve, Tr("Clavier réservé à KeyBrad"))
+            : ClavierLu ? (Voyant.Reserve, Tr("Clavier réservé à PlagniDeck"))
             : ClavierReserve ? (Voyant.Alerte, Tr("Clavier réservé, mais débranché"))
             : essai ? (Voyant.Essai, Tr("Mode essai : Windows reçoit aussi les touches"))
             : Reglages.Clavier != "" ? (Voyant.Eteint, normal ? Tr("Clavier choisi, pas encore réservé") : Tr("Clavier choisi, débranché"))
@@ -942,10 +942,10 @@ public sealed partial class Atelier : Observable, IDisposable
         Signaler(nameof(NomClavier));
         // Tant que le clavier ne sert à rien, dire quoi faire, et où.
         ResteAFaire = Verification is not null || _capture is not null ? ""
-            : Reglages.Clavier == "" ? Tr("Première étape : dites à KeyBrad quel clavier servira de pavé d'actions.")
+            : Reglages.Clavier == "" ? Tr("Première étape : dites à PlagniDeck quel clavier servira de pavé d'actions.")
             : !PlanChoisi ? Tr("Il reste à choisir la forme de ce clavier.")
             : VerificationRequise && (ClavierLu || essai) ? Tr("Il reste à vérifier les touches de ce clavier, une seule fois.")
-            : !ClavierReserve && !Reglages.ModeEssai && normal ? Tr("Ce clavier est choisi, mais ses touches ne déclenchent encore rien : réservez-le à KeyBrad, ou passez en mode essai.")
+            : !ClavierReserve && !Reglages.ModeEssai && normal ? Tr("Ce clavier est choisi, mais ses touches ne déclenchent encore rien : réservez-le à PlagniDeck, ou passez en mode essai.")
             : "";
         Signaler(nameof(ResteAFaire));
     }

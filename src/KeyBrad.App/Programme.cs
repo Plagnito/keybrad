@@ -74,6 +74,10 @@ public static class Programme
             }
         }
 
+        // Après la relance en administrateur, qui perdrait le message. Une seule fois, à qui avait KeyBrad : sinon un logiciel au nom inconnu semblerait s'être installé seul.
+        if (captures is null && avis is null)
+            try { if (new Stockage(dossier).AnnoncerLeNom()) avis = Tr("KeyBrad s'appelle maintenant PlagniDeck. Vos réglages n'ont pas changé."); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* ce n'est qu'un message */ }
         if (captures is null && dossier.Equals(Stockage.DossierParDefaut, StringComparison.OrdinalIgnoreCase))
             try { new Demarrage().Corriger(); } catch (Exception e) when (e is IOException or UnauthorizedAccessException or SecurityException) { /* l'état réel se lit dans les réglages */ }
 

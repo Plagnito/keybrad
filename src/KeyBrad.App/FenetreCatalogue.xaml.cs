@@ -8,7 +8,7 @@ namespace KeyBrad.App;
 
 public sealed record LigneCatalogue(FichePreset Fiche, PlanClavier Plan)
 {
-    public string Origine => (Fiche.Officiel ? "KeyBrad" : Tr("Par ") + Fiche.Auteur) + " · " + Tr(Fiche.CategorieNom);
+    public string Origine => (Fiche.Officiel ? "PlagniDeck" : Tr("Par ") + Fiche.Auteur) + " · " + Tr(Fiche.CategorieNom);
     public string Details
     {
         get

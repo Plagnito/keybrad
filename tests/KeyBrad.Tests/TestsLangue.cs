@@ -99,7 +99,7 @@ public partial class TestsLangue
             }
         foreach (var f in Fichiers("*.xaml"))
             foreach (Match m in Regex.Matches(File.ReadAllText(f), """\b(Text|Content|ToolTip|Title|Header|AutomationProperties\.Name)="([^"{]*[A-Za-zÀ-ÿ]{3}[^"]*)\x22"""))
-                if (!new[] { "KeyBrad", "Ctrl", "Alt", "Win", "Ctrl + C", "Ctrl + V", "shutdown /s /t 60", "Langue / Language" }.Contains(m.Groups[2].Value) && !m.Value.Contains("&#x"))
+                if (!new[] { "PlagniDeck", "Ctrl", "Alt", "Win", "Ctrl + C", "Ctrl + V", "shutdown /s /t 60", "Langue / Language" }.Contains(m.Groups[2].Value) && !m.Value.Contains("&#x"))
                     oublis.Add($"{Path.GetFileName(f)} : {m.Value}");
         Assert.Empty(oublis);
     }

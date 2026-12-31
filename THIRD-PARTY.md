@@ -1,8 +1,8 @@
 # Third-party components
 
-The KeyBrad installer contains the .NET runtime and WPF, unmodified, from https://github.com/dotnet. To read Ogg Vorbis and Ogg Opus sounds, KeyBrad uses three libraries, unmodified: NVorbis (https://github.com/NVorbis/NVorbis), Concentus and Concentus.Oggfile (https://github.com/lostromb/concentus). The installer is made with Inno Setup (https://jrsoftware.org).
+The PlagniDeck installer contains the .NET runtime and WPF, unmodified, from https://github.com/dotnet. To read Ogg Vorbis and Ogg Opus sounds, PlagniDeck uses three libraries, unmodified: NVorbis (https://github.com/NVorbis/NVorbis), Concentus and Concentus.Oggfile (https://github.com/lostromb/concentus). The installer is made with Inno Setup (https://jrsoftware.org).
 
-VB-CABLE is not part of KeyBrad: the soundboard downloads it from https://vb-audio.com only when you ask, under VB-Audio's own terms.
+VB-CABLE is not part of PlagniDeck: the soundboard downloads it from https://vb-audio.com only when you ask, under VB-Audio's own terms.
 
 .NET and WPF are distributed under the MIT license:
 

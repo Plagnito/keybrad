@@ -31,6 +31,12 @@ internal static class Captures
         Exemple(a);
         var f = new MainWindow(a);
         Montrer(f);
+        if (Environment.GetEnvironmentVariable("KEYBRAD_PHOTOS") == "commandes")
+        {
+            PhotosCommandes(a, dossier);
+            f.Close();
+            return;
+        }
         if (Environment.GetEnvironmentVariable("KEYBRAD_PHOTOS") == "soundboard")
         {
             // Quelques secondes au lieu de plusieurs minutes.
@@ -213,7 +219,7 @@ internal static class Captures
         var dit = new List<string>();
         void Verifier(string quoi, bool oui) => dit.Add((oui ? "oui  " : "NON  ") + quoi);
         a.LireClavier = id => id == "" ? null : new(id, true, "HidUsb", "{745a17a0-74d3-11d0-b6fe-00a0c90f57da}");
-        Assistant Modele() => new(_ => Tr("Une souris partage cet appareil : KeyBrad n'y touche pas."), (p, q) => p == q, _ => new("USB Keyboard", null, Disposition.ParDefaut), new("", a.Plan, a.Variante) { Touches = a.ProfilActif.Touches });
+        Assistant Modele() => new(_ => Tr("Une souris partage cet appareil : PlagniDeck n'y touche pas."), (p, q) => p == q, _ => new("USB Keyboard", null, Disposition.ParDefaut), new("", a.Plan, a.Variante) { Touches = a.ProfilActif.Touches });
         Assistant Deux() => new(_ => null, (p, q) => p == q, _ => new("USB Keyboard", null, Disposition.ParDefaut), new("", a.Plan, a.Variante));
 
         var f = new MainWindow(a);
@@ -820,6 +826,46 @@ internal static class Captures
         fp.Close();
         a.ChoisirPlan(PlanClavier.Complet.Id);
         a.Selection = a.Touches.First(t => t.Id == "P5");
+    }
+
+    /// <summary>L'avertissement d'un preset qui lance des commandes, et ce que donne chaque bouton.</summary>
+    private static void PhotosCommandes(Atelier a, string dossier)
+    {
+        var constats = new List<string>();
+        foreach (var bouton in new[] { "Sans", "Tout", "Annuler", "Décochée" })
+        {
+            var p = new Preset { Format = Preset.Signature, Nom = "Reçu " + bouton, Plan = PlanClavier.Complet.Id, Touches = new()
+            {
+                ["F5"] = new() { Nom = "Nettoyer", Etapes = [new EtapeTexte { Texte = "bonjour" }, new EtapeCommande { Ligne = "powershell -File C:\\Outils\\nettoyer.ps1                    & del /s C:\\Photos" }] },
+                ["F7"] = new() { Nom = "Tapée", Etapes = [new EtapeRaccourci { Mods = Modificateurs.Win, Vk = 0x52 }, new EtapePause(), new EtapeTexte { Texte = "cmd /c del C:\\Photos", Valider = true }] },
+                ["F6"] = new() { Nom = "Calculatrice", Etapes = [new EtapeOuvrir { Cible = "calc.exe" }] },
+            } };
+            var fp = new FenetrePreset(a, p);
+            fp.Loaded += (_, _) => fp.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+            {
+                fp.CaseComplet.IsChecked = bouton != "Décochée";
+                fp.CaseComplet.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                var vue = false;
+                var guet = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+                guet.Tick += (_, _) =>
+                {
+                    if (Application.Current.Windows.OfType<FenetreCommandes>().FirstOrDefault() is not { } f) return;
+                    guet.Stop();
+                    vue = true;
+                    if (bouton == "Sans") Photo(f, (FrameworkElement)f.Content, dossier, "commandes");
+                    if (bouton == "Annuler") f.Close();
+                    else (bouton == "Sans" ? f.BoutonSans : f.BoutonTout).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                };
+                guet.Start();
+                fp.BoutonValider.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                guet.Stop();
+                var ajoute = a.Profils.FirstOrDefault(x => x.Nom == p.Nom);
+                constats.Add($"{bouton} : avertissement {(vue ? "montré" : "absent")}, profil {(ajoute is null ? "non ajouté" : "ajouté, actions : " + string.Join(", ", ajoute.Touches.SelectMany(t => t.Value.Toutes).Select(e => e.GetType().Name)))}");
+                if (fp.IsVisible) fp.Close();
+            });
+            fp.ShowDialog();
+        }
+        File.WriteAllLines(Path.Combine(dossier, "commandes.txt"), constats);
     }
 
     /// <summary>Presets rangés avec le code : ceux que le site propose pour un logiciel.</summary>

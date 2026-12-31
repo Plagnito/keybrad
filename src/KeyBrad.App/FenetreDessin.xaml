@@ -64,7 +64,7 @@
         </StackPanel>
         <StackPanel Style="{StaticResource Groupe}">
           <TextBlock Text="{l:T 'Touche qui ne répond pas'}" Style="{StaticResource Intitule}"/>
-          <Button Content="{l:T 'Ajouter sans code'}" Click="AjouterSansCode" Focusable="False" ToolTip="{l:T 'Pour Fn ou un bouton que KeyBrad ne reçoit pas : il sera dessiné, sans pouvoir recevoir d\'action'}"/>
+          <Button Content="{l:T 'Ajouter sans code'}" Click="AjouterSansCode" Focusable="False" ToolTip="{l:T 'Pour Fn ou un bouton que PlagniDeck ne reçoit pas : il sera dessiné, sans pouvoir recevoir d\'action'}"/>
         </StackPanel>
         <StackPanel x:Name="BlocTouche" Orientation="Horizontal">
           <StackPanel Style="{StaticResource Groupe}" Margin="0,4,16,8">

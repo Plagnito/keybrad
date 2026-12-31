@@ -79,7 +79,7 @@ public sealed class SuiviMaj : Observable, IDisposable
         Dire(Tr("Recherche d'une mise à jour…"));
         try
         {
-            if (await _maj.Chercher(_arret.Token) is not { } a) { Dire(TrF($"KeyBrad est à jour (vérifié à {DateTime.Now:HH:mm}).")); return; }
+            if (await _maj.Chercher(_arret.Token) is not { } a) { Dire(TrF($"PlagniDeck est à jour (vérifié à {DateTime.Now:HH:mm}).")); return; }
             Dire(TrF($"Téléchargement de la version {a.Version}…"));
             _fichier = await _maj.Telecharger(a, _arret.Token);
             var nouvelle = _prete != a.Version;
@@ -109,10 +109,10 @@ public sealed class SuiviMaj : Observable, IDisposable
             Dire(TrF($"Installation de la version {v}…"));
             using var p = Process.Start(new ProcessStartInfo(_fichier, "/SILENT /SUPPRESSMSGBOXES /NORESTART /MAJ=1") { UseShellExecute = true });
             if (p is not null) await p.WaitForExitAsync(_arret.Token);
-            Dire(TrF($"La version {v} n'a pas été installée. KeyBrad continue avec la {Courante}."));
+            Dire(TrF($"La version {v} n'a pas été installée. PlagniDeck continue avec la {Courante}."));
         }
         catch (OperationCanceledException) { }
-        catch (Win32Exception) { Dire(TrF($"La version {v} n'a pas été installée. KeyBrad continue avec la {Courante}.")); }
+        catch (Win32Exception) { Dire(TrF($"La version {v} n'a pas été installée. PlagniDeck continue avec la {Courante}.")); }
         catch (Exception e) when (e is MiseAJourRefusee or IOException or UnauthorizedAccessException)
         {
             (_fichier, _prete, _prochaine) = (null, null, DateTime.UtcNow + Intervalle);

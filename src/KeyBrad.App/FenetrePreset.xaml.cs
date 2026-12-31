@@ -11,7 +11,7 @@ public sealed record TouchePreset(string Touche, string Nom, IReadOnlyList<Ligne
 /// <summary>Montre tout ce qu'un preset contient, avant de l'écrire dans un fichier ou de l'ajouter aux profils.</summary>
 public partial class FenetrePreset : Window
 {
-    private static readonly string Filtre = Tr("Preset KeyBrad") + "|*" + Presets.Extension;
+    private static readonly string Filtre = Tr("Preset PlagniDeck") + "|*" + Presets.Extension;
     private readonly Atelier _atelier;
     private readonly Preset? _recu; // null : on exporte
     private Preset _preset = new();
@@ -26,7 +26,7 @@ public partial class FenetrePreset : Window
         try { Ouvrir(parent, new FenetrePreset(atelier, Presets.Lire(d.FileName))); }
         catch (Exception e) when (e is PresetInvalide or IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(parent, e.Message, "KeyBrad", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(parent, e.Message, "PlagniDeck", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -66,9 +66,9 @@ public partial class FenetrePreset : Window
             Title = Tr("Importer un preset");
             Titre.Text = recu.Nom;
             Explication.Text = (recu.Description == "" ? "" : recu.Description + "\n")
-                + Tr("Lisez ce que feront les touches : KeyBrad ne peut pas savoir si ce preset est digne de confiance. Il devient un profil de plus, les vôtres ne changent pas.");
+                + Tr("Lisez ce que feront les touches : PlagniDeck ne peut pas savoir si ce preset est digne de confiance. Il devient un profil de plus, les vôtres ne changent pas.");
             BlocExport.Visibility = Visibility.Collapsed;
-            var n = Compter(recu, Risque.Execute);
+            var n = recu.Touches.Values.Sum(a => a.Toutes.Count(e => Presets.Peser(a, Trouver)(e) == Risque.Execute));
             CaseComplet.Content = TrF($"Garder aussi ce qui ouvre ou exécute un fichier sur mon PC ({n}, en rouge)");
             CaseComplet.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
             var absentes = recu.Touches.Keys.Count(id => atelier.Plan.Touche(id) is not { Muette: false });
@@ -101,9 +101,9 @@ public partial class FenetrePreset : Window
     {
         var l = (_recu?.Logiciels ?? []).Select(x => TrF($"Contient {Nombre(x.Commandes.Count, "commande")} de {x.Nom}")
             + (x.Programmes.Count > 0 ? TrF($", envoyées seulement si {string.Join(Tr(" ou "), x.Programmes)} est devant.") : Tr(", envoyées au programme devant, quel qu'il soit."))
-            + (x.Lecteur is { } r ? TrF($" KeyBrad lit les touches réglées dans Documents\\{r.Dossier}, sans y écrire.") : "")).ToList();
+            + (x.Lecteur is { } r ? TrF($" PlagniDeck lit les touches réglées dans Documents\\{r.Dossier}, sans y écrire.") : "")).ToList();
         var manque = _recu is null ? [] : Presets.Manquantes(_recu);
-        if (manque.Count > 0) l.Add(TrF($"Il manque les commandes de « {manque[0]} » : ces touches ne feront rien. Reprenez ce preset en ligne, ou demandez à son auteur de l'exporter avec KeyBrad 0.21."));
+        if (manque.Count > 0) l.Add(TrF($"Il manque les commandes de « {manque[0]} » : ces touches ne feront rien. Reprenez ce preset en ligne, ou demandez à son auteur de l'exporter avec PlagniDeck 0.21."));
         TexteLogiciels.Text = string.Join("\n", l);
         TexteLogiciels.Foreground = (Brush)FindResource(manque.Count > 0 ? "Lampe" : "Sourd");
         TexteLogiciels.Visibility = l.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -139,10 +139,11 @@ public partial class FenetrePreset : Window
         var ordre = PlanClavier.Complet.Touches.Select((t, i) => (t.Id, i)).ToDictionary(t => t.Id, t => t.i);
         Liste.ItemsSource = _preset.Touches.OrderBy(t => ordre.GetValueOrDefault(t.Key, 999)).Select(t =>
         {
+            var peser = Presets.Peser(t.Value, Trouver);
             var lignes = Presets.ParAppui(t.Value).Select(x =>
             {
                 var e = x.Etape;
-                var r = Presets.Evaluer(e, Trouver);
+                var r = peser(e);
                 var ecartee = sans.Contains(t.Key) || _recu is not null && !complet && r == Risque.Execute;
                 return new LignePreset(Presets.Prefixe(x.Geste) + Presets.Detailler(e, Trouver), Encre(r), ecartee ? TextDecorations.Strikethrough : null);
             }).ToList();
@@ -154,6 +155,21 @@ public partial class FenetrePreset : Window
     {
         if (_recu is not null)
         {
+            // Sur ce qui serait vraiment ajouté : sans la case cochée, il n'y a plus rien à lancer.
+            var commandes = Presets.Lancements(_pret.Touches, Trouver).Select(x => new LigneCommande(
+                (Disposition.Connue(x.Touche) ? Disposition.NomComplet(x.Touche, _atelier.Variante) : x.Touche) + (x.Geste == Geste.Court ? "" : " · " + Presets.Prefixe(x.Geste).TrimEnd(' ', ':')), x.Ligne)).ToList();
+            if (commandes.Count > 0)
+            {
+                var f = new FenetreCommandes(commandes) { Owner = this };
+                f.ShowDialog();
+                if (f.Garder is not { } garder) return;
+                if (!garder)
+                {
+                    CaseComplet.IsChecked = false;
+                    Montrer();
+                    if (_pret.Touches.Count == 0) return; // il ne reste rien : le bilan le dit
+                }
+            }
             try { Logiciels.Adopter(_recu); }
             catch (Exception x) when (x is IOException or UnauthorizedAccessException) { Bilan.Text = Tr("Preset non ajouté : ") + x.Message; return; }
             var auto = _recu.Programmes.Count > 0 && CaseJeu.IsChecked == true;

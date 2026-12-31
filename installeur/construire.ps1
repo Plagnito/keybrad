@@ -1,5 +1,5 @@
-﻿# Construit l'installeur de KeyBrad, avec .NET à l'intérieur, et le signe. Ne publie rien.
-#   .\installeur\construire.ps1            -> dist\installeur\KeyBrad-Setup-<version>.exe et installer.json
+﻿# Construit l'installeur de PlagniDeck, avec .NET à l'intérieur, et le signe. Ne publie rien.
+#   .\installeur\construire.ps1            -> dist\installeur\PlagniDeck-Setup-<version>.exe et installer.json
 #   .\installeur\construire.ps1 -Essai     -> dist\installeur\KeyBrad-essai.exe : même parcours, sans droits ni claviers
 #   .\installeur\construire.ps1 -CreerCle  -> crée la clé de signature, une seule fois
 # La clé secrète vit hors du dépôt. Perdue, les copies déjà installées refuseraient toute nouvelle version : en garder une copie.
@@ -47,7 +47,7 @@ $options = @("/Q", "/DVersion=$Version", "/DSource=$autonome", "/DSortie=$sortie
 if ($Essai) { $options += "/DEssai" }
 & $iscc @options "$PSScriptRoot\keybrad.iss"
 if ($LASTEXITCODE) { throw "Inno Setup a échoué." }
-$nom = if ($Essai) { "KeyBrad-essai.exe" } else { "KeyBrad-Setup-$Version.exe" }
+$nom = if ($Essai) { "KeyBrad-essai.exe" } else { "PlagniDeck-Setup-$Version.exe" }
 
 # Signature de tout le fichier, collée à sa fin : KeyBrad la vérifie avant d'ouvrir une mise à jour.
 $octets = [IO.File]::ReadAllBytes("$sortie\$nom")

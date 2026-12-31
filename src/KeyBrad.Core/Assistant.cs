@@ -130,8 +130,8 @@ public sealed class Assistant(Func<string, string?> refus, Func<string, string, 
     {
         EtapeAssistant.Clavier when Seul => Tr("Il vous faut un clavier de plus : celui qui devient des boutons ne servira plus à écrire. Un vieux clavier USB suffit. Sur un ordinateur portable, gardez le clavier intégré pour écrire.\n\nEn attendant, vous pouvez préparer une touche sur un clavier dessiné. Elle passera sur le vrai quand vous le brancherez."),
         EtapeAssistant.Clavier when ClavierChoisi => Tr("Les deux claviers sont reconnus."),
-        EtapeAssistant.Clavier when Interface != "" => Tr("Bien reçu. Appuyez maintenant sur une lettre du clavier que vous gardez pour écrire. KeyBrad ne le changera pas."),
-        EtapeAssistant.Clavier => Tr("Branchez un second clavier, puis appuyez sur une de ses lettres. KeyBrad le reconnaîtra."),
+        EtapeAssistant.Clavier when Interface != "" => Tr("Bien reçu. Appuyez maintenant sur une lettre du clavier que vous gardez pour écrire. PlagniDeck ne le changera pas."),
+        EtapeAssistant.Clavier => Tr("Branchez un second clavier, puis appuyez sur une de ses lettres. PlagniDeck le reconnaîtra."),
         EtapeAssistant.Forme => Tr("Prenez la forme la plus proche. Si la vôtre est différente, vous pourrez dessiner votre clavier plus tard."),
         EtapeAssistant.Action => Tr("Commencez par une action simple. Les sons, textes, raccourcis et jeux se règlent ensuite, en cliquant sur une touche."),
         EtapeAssistant.Touche when Touche == "" => SansClavier ? TrF($"Cliquez sur une touche du dessin pour lui donner l'action « {Action?.Nom} ».")
@@ -140,8 +140,8 @@ public sealed class Assistant(Func<string, string?> refus, Func<string, string, 
         EtapeAssistant.Touche => SansClavier ? TrF($"Cliquez encore une fois sur « {NomTouche(Touche)} ». Pour en prendre une autre, cliquez dessus.")
             : TrF($"Appuyez encore une fois sur « {NomTouche(Touche)} ». Pour en prendre une autre, appuyez dessus."),
         _ when SansClavier => Tr("Quand vous aurez un second clavier, branchez-le et rouvrez cet assistant depuis le menu du clavier, en haut à droite."),
-        _ when AVerifier => Tr("Il reste une chose à faire, une seule fois : appuyer sur chaque touche de ce clavier, pour que KeyBrad les connaisse. Celles qui manquent se passent. Votre touche agira partout juste après."),
-        _ => Tr("Elle agit dès que vous êtes dans une autre fenêtre que KeyBrad. Pour en régler une autre, cliquez dessus sur le dessin."),
+        _ when AVerifier => Tr("Il reste une chose à faire, une seule fois : appuyer sur chaque touche de ce clavier, pour que PlagniDeck les connaisse. Celles qui manquent se passent. Votre touche agira partout juste après."),
+        _ => Tr("Elle agit dès que vous êtes dans une autre fenêtre que PlagniDeck. Pour en régler une autre, cliquez dessus sur le dessin."),
     };
 
     /// <summary>Dernier écran : ce que le mode essai veut dire, et comment en sortir.</summary>

@@ -1,7 +1,7 @@
 <Window x:Class="KeyBrad.App.FenetreAntiseche"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:KeyBrad.App"
-        Title="{l:T 'Antisèche de KeyBrad'}" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
+        Title="{l:T 'Antisèche de PlagniDeck'}" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
         Topmost="True" IsHitTestVisible="False" Focusable="False" WindowStartupLocation="Manual" UseLayoutRounding="False">
   <!-- Taille naturelle, mise à l'échelle de l'écran par le code. -->
   <Viewbox Stretch="Uniform" VerticalAlignment="Bottom">

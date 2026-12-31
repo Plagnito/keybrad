@@ -2,7 +2,7 @@
 
 Issues and pull requests are welcome, in English or French.
 
-- **Keyboard not working?** Say its brand and model, and what KeyBrad displays. No serial numbers, please.
+- **Keyboard not working?** Say its brand and model, and what PlagniDeck displays. No serial numbers, please.
 - **Before a large change**, open an issue first, so that we agree on the direction.
 - **Run `dotnet test`** before sending a pull request. The tests change nothing on your computer.
 - **Interface text** is written in French in the code, through `Tr("…")`, and translated in `src/KeyBrad.Core/en.json`. A test fails if a text has no translation.

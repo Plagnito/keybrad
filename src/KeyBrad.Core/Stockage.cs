@@ -43,6 +43,17 @@ public sealed class Stockage(string dossier)
         return true;
     }
 
+    /// <summary>Vrai une seule fois, si des réglages datent d'avant le nom PlagniDeck. Le dossier, lui, ne change pas de nom.</summary>
+    public bool AnnoncerLeNom()
+    {
+        var temoin = Path.Combine(Dossier, "plagnideck.txt");
+        if (File.Exists(temoin)) return false;
+        var avant = File.Exists(Fichier) || File.Exists(Secours);
+        Directory.CreateDirectory(Dossier);
+        File.WriteAllText(temoin, "");
+        return avant;
+    }
+
     public Reglages Lire()
     {
         Avertissement = null;
@@ -57,7 +68,7 @@ public sealed class Stockage(string dossier)
             Avertissement = Tr("Le fichier de réglages était abîmé : la sauvegarde précédente a été reprise.");
             return s;
         }
-        Avertissement = Tr("Le fichier de réglages était illisible : il a été mis de côté et KeyBrad repart de zéro.");
+        Avertissement = Tr("Le fichier de réglages était illisible : il a été mis de côté et PlagniDeck repart de zéro.");
         return Reglages.Initiaux();
     }
 

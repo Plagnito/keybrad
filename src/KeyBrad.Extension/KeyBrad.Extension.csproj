@@ -2,7 +2,7 @@
   <PropertyGroup>
     <!-- Sans fenêtre ni console. Ne dépend VOLONTAIREMENT pas de KeyBrad.Core : rien ici ne sait lire un clavier ni appuyer sur une touche. -->
     <OutputType>WinExe</OutputType>
-    <AssemblyTitle>KeyBrad : extensions</AssemblyTitle>
+    <AssemblyTitle>PlagniDeck : extensions</AssemblyTitle>
     <Company>Plagnito</Company>
     <!-- « KeyBrad.Extension » cacherait la classe du même nom. -->
     <RootNamespace>KeyBrad.Relais</RootNamespace>

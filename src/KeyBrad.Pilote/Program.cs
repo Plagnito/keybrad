@@ -19,8 +19,8 @@ try
     {
         case "etat":
             var l = PiloteClavier.Lister();
-            if (l.Count == 0) Dire(Tr("Aucun clavier n'est réservé à KeyBrad."));
-            foreach (var e in l) Dire($"{e.Id}  {(e.Present ? Tr("branché") : "absent")}  {(e.Reservee ? Tr("réservé à KeyBrad") : Tr("à rendre"))} ({e.Service})");
+            if (l.Count == 0) Dire(Tr("Aucun clavier n'est réservé à PlagniDeck."));
+            foreach (var e in l) Dire($"{e.Id}  {(e.Present ? Tr("branché") : "absent")}  {(e.Reservee ? Tr("réservé à PlagniDeck") : Tr("à rendre"))} ({e.Service})");
             foreach (var e in PiloteClavier.Candidats().Where(e => e.Normale)) Dire(TrF($"{e.Id}  clavier normal, utilisable : {PiloteClavier.NomUsb(e.Id)}"));
             foreach (var e in l.Where(e => e.Present))
                 if (PiloteClavier.AnnexesActives(e.Id) is { Count: > 0 } actives) Dire(TrF($"{e.Id}  {actives.Count} clavier(s) annexe(s) encore actifs : au-delà de six touches tenues, Windows les reçoit"));

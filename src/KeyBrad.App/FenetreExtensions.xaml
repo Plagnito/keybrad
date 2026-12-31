@@ -6,7 +6,7 @@
         Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
   <ScrollViewer x:Name="Racine" VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="24,20,24,20">
-      <TextBlock Text="{l:T 'Relier KeyBrad à une application'}" Style="{StaticResource Titre}"/>
+      <TextBlock Text="{l:T 'Relier PlagniDeck à une application'}" Style="{StaticResource Titre}"/>
       <TextBlock Style="{StaticResource Corps}" Margin="0,6,0,16" Text="{l:T 'Une extension agit directement dans une application, même quand elle n\'est pas devant, sans passer par ses raccourcis clavier. Aucune n\'est active tant que vous ne l\'avez pas choisi.'}"/>
       <ListBox x:Name="Choix" DisplayMemberPath="Nom" SelectionChanged="Changer" ItemContainerStyle="{StaticResource Onglet}" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,12"
                ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="{l:T 'Extension'}">
@@ -59,7 +59,7 @@
           </WrapPanel>
         </StackPanel>
       </Border>
-      <TextBlock Style="{StaticResource Corps}" Margin="0,14,0,0" Text="{l:T 'Seules les extensions fournies avec KeyBrad existent : il n\'en télécharge aucune, et un preset ne peut pas en activer.'}"/>
+      <TextBlock Style="{StaticResource Corps}" Margin="0,14,0,0" Text="{l:T 'Seules les extensions fournies avec PlagniDeck existent : il n\'en télécharge aucune, et un preset ne peut pas en activer.'}"/>
     </StackPanel>
   </ScrollViewer>
 </Window>

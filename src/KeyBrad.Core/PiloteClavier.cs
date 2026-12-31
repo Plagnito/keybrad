@@ -70,14 +70,14 @@ public static unsafe partial class PiloteClavier
     {
         if (!MotifAutorise().IsMatch(id))
             return id.Contains("&MI_", StringComparison.OrdinalIgnoreCase) ? Tr("Cette touche passe par une partie secondaire du clavier. Appuyez sur une lettre.")
-                : Tr("Ce clavier n'est pas fait comme ceux que KeyBrad sait réserver (USB, touches et multimédia séparés).");
-        if (!EstAutorise(id)) return Tr("Ce clavier de jeu a son propre logiciel : KeyBrad ne le réserve jamais.");
+                : Tr("Ce clavier n'est pas fait comme ceux que PlagniDeck sait réserver (USB, touches et multimédia séparés).");
+        if (!EstAutorise(id)) return Tr("Ce clavier de jeu a son propre logiciel : PlagniDeck ne le réserve jamais.");
         if (Lire(id) is not { Present: true }) return Tr("Ce clavier n'est pas branché.");
         if (!Compatibles(id).Contains(ClavierDemarrage, StringComparer.OrdinalIgnoreCase)) return Tr("Cette interface n'est pas un clavier ordinaire.");
         if (CM_Locate_DevNode(out var n, id, 0) != 0 || CM_Get_Parent(out var parent, n, 0) != 0) return Tr("Ce clavier n'est pas branché.");
         // Récepteur commun à un clavier et une souris : on n'y touche pas.
         for (var r = CM_Get_Child(out var e, parent, 0); r == 0; r = CM_Get_Sibling(out e, e, 0))
-            if (Identifiant(e) is { } frere && Compatibles(frere).Contains(SourisDemarrage, StringComparer.OrdinalIgnoreCase) && PorteSouris(Enfants(e))) return Tr("Une souris partage cet appareil : KeyBrad n'y touche pas.");
+            if (Identifiant(e) is { } frere && Compatibles(frere).Contains(SourisDemarrage, StringComparer.OrdinalIgnoreCase) && PorteSouris(Enfants(e))) return Tr("Une souris partage cet appareil : PlagniDeck n'y touche pas.");
         return null;
     }
 
@@ -371,7 +371,7 @@ public static unsafe partial class PiloteClavier
             app.EcrireAdresse(GuidInterface);
             app.Redemarrer();
             if (!Attendre(id, e => e is { Reservee: true })) throw new InvalidOperationException(Tr("Windows n'a pas changé de pilote."));
-            dire(redemarrer ? Tr("Clavier réservé ; Windows demande un redémarrage.") : Tr("Clavier réservé à KeyBrad."));
+            dire(redemarrer ? Tr("Clavier réservé ; Windows demande un redémarrage.") : Tr("Clavier réservé à PlagniDeck."));
             var annexes = CouperAnnexes(id, dire, simuler: false);
             return redemarrer ? ResultatPilote.RedemarrageNecessaire : annexes;
         }

@@ -77,7 +77,7 @@ public partial class FenetreExtensions : Window
         Montrer();
         if (_x.Locale)
         {
-            Dire(_atelier.EtatPlanche() + "\n" + Tr("Le bouton « Soundboard » est maintenant en haut de la fenêtre de KeyBrad."), _atelier.CableAbsent);
+            Dire(_atelier.EtatPlanche() + "\n" + Tr("Le bouton « Soundboard » est maintenant en haut de la fenêtre de PlagniDeck."), _atelier.CableAbsent);
             _occupe = false;
             Montrer();
             return;

@@ -363,6 +363,18 @@ public sealed class TestsStockage : IDisposable
     }
 
     [Fact]
+    public void Le_nouveau_nom_s_annonce_une_seule_fois_a_qui_avait_des_reglages()
+    {
+        Assert.False(new Stockage(Path.Combine(_d, "neuf")).AnnoncerLeNom());
+        var avant = new Stockage(Path.Combine(_d, "avant"));
+        avant.Ecrire(Reglages.Initiaux());
+        var texte = File.ReadAllText(avant.Fichier);
+        Assert.True(avant.AnnoncerLeNom());
+        Assert.False(avant.AnnoncerLeNom());
+        Assert.Equal(texte, File.ReadAllText(avant.Fichier));
+    }
+
+    [Fact]
     public void Reglages_de_Pupitre_repris_une_seule_fois_sans_toucher_a_l_ancien()
     {
         var ancien = new Stockage(Path.Combine(_d, "Pupitre"));

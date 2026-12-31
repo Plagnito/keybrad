@@ -356,7 +356,7 @@ public partial class MainWindow : Window
     private void PasserLeReste(object s, RoutedEventArgs e)
     {
         if (_atelier.Verification is not { } v) return;
-        if (MessageBox.Show(this, TrF($"Passer les {v.Reste} touches restantes ? Elles restent réglables, mais rien ne dira si elles répondent."), "KeyBrad", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
+        if (MessageBox.Show(this, TrF($"Passer les {v.Reste} touches restantes ? Elles restent réglables, mais rien ne dira si elles répondent."), "PlagniDeck", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
             _atelier.PasserLeReste();
     }
 
@@ -427,7 +427,7 @@ public partial class MainWindow : Window
         Entree(Tr("Exporter en preset…"), () => FenetrePreset.Exporter(this, _atelier), p.Touches.Count > 0);
         Entree(Tr("Supprimer…"), () =>
         {
-            if (MessageBox.Show(this, TrF($"Supprimer le profil « {p.Nom} » et ses {p.Touches.Count} touche(s) réglée(s) ?"), "KeyBrad", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes)
+            if (MessageBox.Show(this, TrF($"Supprimer le profil « {p.Nom} » et ses {p.Touches.Count} touche(s) réglée(s) ?"), "PlagniDeck", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes)
                 _atelier.SupprimerProfil();
         }, _atelier.Profils.Count > 1);
         m.IsOpen = true;
@@ -470,14 +470,14 @@ public partial class MainWindow : Window
         var f = _atelier.Fiche;
         if (_atelier.ARendreAvant(f))
         {
-            if (MessageBox.Show(this, TrF($"« {f.NomAffiche} » est réservé à KeyBrad. Rendez-le d'abord à Windows, sinon il n'écrirait plus nulle part.\n\nOuvrir la page où le rendre ?"),
-                "KeyBrad", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes) OuvrirClavier(this, new());
+            if (MessageBox.Show(this, TrF($"« {f.NomAffiche} » est réservé à PlagniDeck. Rendez-le d'abord à Windows, sinon il n'écrirait plus nulle part.\n\nOuvrir la page où le rendre ?"),
+                "PlagniDeck", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes) OuvrirClavier(this, new());
             return;
         }
         var n = f.Profils.Sum(p => p.Touches.Count);
         if (MessageBox.Show(this, TrF($"Supprimer « {f.NomAffiche} », ses {Nombre(f.Profils.Count, "profil")} et ses {Nombre(n, "touche")} réglées ? C'est définitif. Pour garder un profil, exportez-le d'abord en preset.")
-            + (_atelier.ResteReserve(f) ? Tr("\n\nCe clavier est débranché, mais toujours réservé sur sa prise. S'il y revient, il n'écrira pas : KeyBrad le reprendra à son prochain démarrage, et vous pourrez le rendre à Windows.") : ""),
-            "KeyBrad", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            + (_atelier.ResteReserve(f) ? Tr("\n\nCe clavier est débranché, mais toujours réservé sur sa prise. S'il y revient, il n'écrira pas : PlagniDeck le reprendra à son prochain démarrage, et vous pourrez le rendre à Windows.") : ""),
+            "PlagniDeck", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         var nom = f.NomAffiche;
         if (_atelier.Fiche == f && _atelier.SupprimerClavier(_atelier.Reglages.Actif)) _atelier.Dire("", TrF($"Clavier « {nom} » supprimé."), false);
         else _atelier.Dire("", Tr("Le clavier n'a pas été supprimé : il vient de changer. Réessayez."), true);

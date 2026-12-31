@@ -37,7 +37,7 @@ public partial class FenetreClavier : Window
         CaseMaj.IsChecked = atelier.Reglages.MisesAJour;
         CaseMaj.IsEnabled = BoutonChercher.IsEnabled = SuiviMaj.Installee;
         foreach (var x in new FrameworkElement[] { EtatMaj, BoutonMaj, BoutonChercher }) x.DataContext = atelier.Maj;
-        TexteMaj.Text = TrF($"Version {SuiviMaj.Courante}. KeyBrad demande à plagnito.com s'il existe une version plus récente, sans rien envoyer sur vous. ")
+        TexteMaj.Text = TrF($"Version {SuiviMaj.Courante}. PlagniDeck demande à plagnito.com s'il existe une version plus récente, sans rien envoyer sur vous. ")
             + (Environment.IsPrivilegedProcess ? Tr("Elle s'installe seule, quand le pavé n'a pas servi depuis dix minutes.") : Tr("Elle se télécharge seule ; Windows demande votre accord pour l'installer."));
         _pret = true;
         // L'application principale passe à l'arrière-plan, mais c'est toujours KeyBrad qui est devant.
@@ -70,8 +70,8 @@ public partial class FenetreClavier : Window
         var reserve = _atelier.ClavierReserve;
         var aRendre = reserve || etat is { Present: true, Normale: false };
         if (_ecoute is null)
-            TexteChoix.Text = id == "" ? Tr("KeyBrad vous demandera d'appuyer sur une touche de ce clavier, puis sur une touche de celui que vous gardez pour écrire.")
-                : reserve ? TrF($"{NomClavier}, réservé à KeyBrad. Vous pouvez en ajouter un autre : chacun garde son plan et ses actions.")
+            TexteChoix.Text = id == "" ? Tr("PlagniDeck vous demandera d'appuyer sur une touche de ce clavier, puis sur une touche de celui que vous gardez pour écrire.")
+                : reserve ? TrF($"{NomClavier}, réservé à PlagniDeck. Vous pouvez en ajouter un autre : chacun garde son plan et ses actions.")
                 : etat is not { Present: true } ? TrF($"{NomClavier}, débranché ou branché sur une autre prise. Choisissez-le à nouveau.")
                 : _atelier.Reglages.ClavierPrincipal == "" ? TrF($"{NomClavier}, branché. Refaites le choix pour montrer aussi le clavier que vous gardez pour écrire.")
                 : TrF($"{NomClavier}, branché et reconnu. Chaque clavier garde son plan et ses actions.");
@@ -102,9 +102,9 @@ public partial class FenetreClavier : Window
         BoutonRendre.IsEnabled = !_enCours && aRendre;
         // Le thème ne grise pas un contenu composé (icône + texte) : sans ça, ils ont l'air cliquables.
         var eleve = Environment.IsPrivilegedProcess;
-        TexteAdmin.Text = (eleve ? Tr("KeyBrad tourne en ce moment en administrateur. ") : "")
-            + Tr("Utile seulement pour un jeu lancé lui-même en administrateur : sans cela, Windows bloque les touches que KeyBrad lui envoie. ")
-            + Tr("Windows demandera votre accord à chaque lancement ; au démarrage de Windows, KeyBrad part donc sans ces droits. Les programmes et commandes que KeyBrad lance gardent des droits ordinaires.");
+        TexteAdmin.Text = (eleve ? Tr("PlagniDeck tourne en ce moment en administrateur. ") : "")
+            + Tr("Utile seulement pour un jeu lancé lui-même en administrateur : sans cela, Windows bloque les touches que PlagniDeck lui envoie. ")
+            + Tr("Windows demandera votre accord à chaque lancement ; au démarrage de Windows, PlagniDeck part donc sans ces droits. Les programmes et commandes que PlagniDeck lance gardent des droits ordinaires.");
         BoutonRelancer.Visibility = CaseAdmin.IsChecked == true && !eleve ? Visibility.Visible : Visibility.Collapsed;
         foreach (var b in new[] { BoutonReserver, BoutonRendre }) b.Opacity = b.IsEnabled ? 1 : .4;
     }
@@ -220,13 +220,13 @@ TexteChoix.Text = TrF($"1 sur 2. {refus}");
             {
                 ResultatPilote.Fait when !reserver => Tr("Le clavier est rendu : il écrit de nouveau normalement."),
                 ResultatPilote.Fait when PiloteClavier.AnnexesActives(_atelier.Reglages.Clavier).Count > 0 => Tr("Le clavier est réservé, mais Windows a gardé ses claviers annexes : au-delà de six touches tenues, les suivantes s'y écriront."),
-                ResultatPilote.Fait when _atelier.ClavierLu => Tr("Le clavier est réservé et KeyBrad le lit."),
-                ResultatPilote.Fait => Tr("Le clavier est réservé, mais KeyBrad ne le lit pas encore. Débranchez-le puis rebranchez-le sur la même prise."),
+                ResultatPilote.Fait when _atelier.ClavierLu => Tr("Le clavier est réservé et PlagniDeck le lit."),
+                ResultatPilote.Fait => Tr("Le clavier est réservé, mais PlagniDeck ne le lit pas encore. Débranchez-le puis rebranchez-le sur la même prise."),
                 ResultatPilote.EchecEtRetabli => Tr("La réservation a échoué et le clavier a été remis comme avant."),
                 ResultatPilote.RedemarrageNecessaire => Tr("Windows demande un redémarrage pour terminer."),
                 ResultatPilote.PiloteIntrouvable => Tr("Le pilote WinUSB de Windows est introuvable. Rien n'a été changé."),
-                ResultatPilote.Refuse when Raison(Journal()[Math.Min(debut, Journal().Length)..]) is { } raison => TrF($"KeyBrad a refusé : {raison} Rien n'a été changé."),
-                ResultatPilote.Refuse => Tr("KeyBrad a refusé : ce clavier ne convient pas, il est débranché, ou celui que vous gardez pour écrire n'est plus là. Rien n'a été changé."),
+                ResultatPilote.Refuse when Raison(Journal()[Math.Min(debut, Journal().Length)..]) is { } raison => TrF($"PlagniDeck a refusé : {raison} Rien n'a été changé."),
+                ResultatPilote.Refuse => Tr("PlagniDeck a refusé : ce clavier ne convient pas, il est débranché, ou celui que vous gardez pour écrire n'est plus là. Rien n'a été changé."),
                 _ => TrF($"L'opération a échoué. Détail dans {Path.Combine(Stockage.DossierParDefaut, "pilote.log")}"),
             }, r is not ResultatPilote.Fait);
         }
@@ -283,7 +283,7 @@ TexteChoix.Text = TrF($"1 sur 2. {refus}");
         TexteDemarrage.Text = echec is not null ? Tr("Windows a refusé ce réglage : ") + echec : etat switch
         {
             EtatDemarrage.CoupeParWindows => Tr("Désactivé dans Windows, par le Gestionnaire des tâches ou les Paramètres. C'est là qu'il faut le réactiver."),
-            EtatDemarrage.AutreCopie => Tr("Windows lance une autre copie de KeyBrad, dans un autre dossier. Cochez pour lancer celle-ci à la place."),
+            EtatDemarrage.AutreCopie => Tr("Windows lance une autre copie de PlagniDeck, dans un autre dossier. Cochez pour lancer celle-ci à la place."),
             _ => Tr("Sans fenêtre : seulement l'icône près de l'horloge, avec le dernier profil utilisé."),
         };
         BoutonDemarrage.Visibility = etat == EtatDemarrage.CoupeParWindows ? Visibility.Visible : Visibility.Collapsed;
@@ -322,7 +322,7 @@ TexteChoix.Text = TrF($"1 sur 2. {refus}");
     {
         _atelier.EnregistrerMaintenant();
         if (Programme.RelancerEleve(_atelier.Dossier)) Application.Current.Shutdown();
-        else MessageBox.Show(this, Tr("Vous avez refusé la demande de Windows. KeyBrad continue avec des droits ordinaires."), "KeyBrad");
+        else MessageBox.Show(this, Tr("Vous avez refusé la demande de Windows. PlagniDeck continue avec des droits ordinaires."), "PlagniDeck");
     }
 
     private void ChangerPlan(object s, RoutedEventArgs e)

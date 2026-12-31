@@ -1,12 +1,14 @@
-# KeyBrad
+# PlagniDeck
 
 [Français](README.fr.md)
 
 **Turn a second, ordinary USB keyboard into an action pad on Windows.** Each key can send a shortcut, type text, send an image, play a sound, open an app, control your music, or run several of these in a row. The keyboard you type on does not change.
 
-![KeyBrad open on the F5 key, which plays a sound, then sends a shortcut](docs/images/touche-en.webp)
+![PlagniDeck open on the F5 key, which plays a sound, then sends a shortcut](docs/images/touche-en.webp)
 
-[Download for Windows](https://plagnito.com/en/keybrad) · [Help](https://docu.plagnito.com/keybrad-en) · No account, no telemetry
+[Download for Windows](https://plagnito.com/en/plagnideck) · [Help](https://docu.plagnito.com/plagnideck-en) · No account, no telemetry
+
+PlagniDeck was called **KeyBrad** up to version 0.35. It is the same app: your settings are kept, and the program file keeps its old name.
 
 > **You need two keyboards.** Always keep one for typing, including your password on the Windows sign-in screen.
 
@@ -21,26 +23,26 @@
 - **Three presses per key**: tap, long and double, each with its own actions.
 - **A cheat sheet**: one key shows the keyboard and its actions over your game, without taking the mouse or keyboard from it.
 - **A soundboard**: one key, one sound, that your friends hear with your voice in Discord or in a game. You can import your Voicemod sounds. You give a sound to a key of a profile, from the soundboard or from the key, and it plays whether the soundboard is on screen or not. Favorites, categories and search keep them tidy.
-- **Any keyboard shape**: press its keys one by one and KeyBrad draws it.
+- **Any keyboard shape**: press its keys one by one and PlagniDeck draws it.
 
 ## What it changes on your computer
 
 A program that reads a keyboard should tell you exactly what it does.
 
-- When you reserve a keyboard, KeyBrad gives its main keys to **WinUSB**, a Microsoft driver already in Windows. It installs no driver of its own and adds no certificate.
+- When you reserve a keyboard, PlagniDeck gives its main keys to **WinUSB**, a Microsoft driver already in Windows. It installs no driver of its own and adds no certificate.
 - Administrator rights are requested only for that step, by a small separate program: [`src/KeyBrad.Pilote`](src/KeyBrad.Pilote).
 - It keeps no history of your keystrokes and sends none. It contacts only `plagnito.com`, for updates and for the preset catalogue when you open it.
-- The **Soundboard** extension, off by default, listens to your microphone while it is enabled and sends your voice and the sounds into **VB-CABLE**, a free virtual audio cable by VB-Audio. KeyBrad does not include it: on request, it downloads it from vb-audio.com and runs its installer only if VB-Audio signed it.
+- The **Soundboard** extension, off by default, listens to your microphone while it is enabled and sends your voice and the sounds into **VB-CABLE**, a free virtual audio cable by VB-Audio. PlagniDeck does not include it: on request, it downloads it from vb-audio.com and runs its installer only if VB-Audio signed it.
 - You can undo everything: in the app, from the Start menu, by uninstalling, or [by hand](RETOUR-EN-ARRIERE.md#give-the-keyboard-back-to-windows).
 
-The installer has no paid certificate, so Windows shows "Unknown publisher". Updates carry their own signature, which KeyBrad checks before opening them.
+The installer has no paid certificate, so Windows shows "Unknown publisher". Updates carry their own signature, which PlagniDeck checks before opening them.
 
 ## Limits
 
 - Keyboards that share a wireless receiver with a mouse, and Corsair keyboards, are refused.
 - Six keys at a time, besides Shift, Ctrl, Alt and Windows.
 - Anti-cheat systems may ignore simulated keys, or forbid them. Check the rules of your game.
-- The soundboard needs KeyBrad to stay open: when it closes, others no longer hear your voice through "CABLE Output". Sounds that Voicemod protects cannot be imported, and imported ones lose their names.
+- The soundboard needs PlagniDeck to stay open: when it closes, others no longer hear your voice through "CABLE Output". Sounds that Voicemod protects cannot be imported, and imported ones lose their names.
 - Letters are drawn as US or British QWERTY, German QWERTZ or French AZERTY; other languages can rename each key by hand.
 
 ## Building it
@@ -58,10 +60,10 @@ The tests change nothing on your computer. The code and its comments are in Fren
 
 Copyright (C) 2026 Plagnito.
 
-KeyBrad is free software, under the [GNU General Public License, version 3](LICENSE) or any later version. You can use, study, change and share it. If you distribute a modified version, share its source code under the same license. It comes with no warranty.
+PlagniDeck is free software, under the [GNU General Public License, version 3](LICENSE) or any later version. You can use, study, change and share it. If you distribute a modified version, share its source code under the same license. It comes with no warranty.
 
 Please give modified versions another name, so that nobody mistakes them for this one.
 
 The files in [`presets`](presets) are under [CC0](presets/LICENSE): reuse them however you like.
 
-KeyBrad is not affiliated with Microsoft, Elgato, Discord, OBS Studio, VideoLAN or SCS Software.
+PlagniDeck is not affiliated with Microsoft, Elgato, Discord, OBS Studio, VideoLAN or SCS Software.

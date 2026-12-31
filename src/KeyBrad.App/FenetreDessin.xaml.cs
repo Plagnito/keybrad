@@ -237,7 +237,7 @@ public partial class FenetreDessin : Window
 
     private void Fermer(object s, RoutedEventArgs e)
     {
-        if (_editeur.PeutAnnuler && MessageBox.Show(this, Tr("Abandonner ce dessin ? Les changements seront perdus."), "KeyBrad", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        if (_editeur.PeutAnnuler && MessageBox.Show(this, Tr("Abandonner ce dessin ? Les changements seront perdus."), "PlagniDeck", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         Close();
     }
 }

@@ -52,11 +52,11 @@ public partial class App : Application
         if (Quitter is not null)
             _attenteFin = ThreadPool.RegisterWaitForSingleObject(Quitter, (_, _) => Dispatcher.BeginInvoke(() => Shutdown()), null, Timeout.Infinite, true);
         if (Avis is not null) _atelier.Dire("", Avis, AvisErreur);
-        if (ApresMaj) Bulle(Tr("KeyBrad a été mis à jour"), TrF($"Version {SuiviMaj.Courante}. Vos profils et vos claviers sont inchangés."), Ouvrir);
+        if (ApresMaj) Bulle(Tr("PlagniDeck a été mis à jour"), TrF($"Version {SuiviMaj.Courante}. Vos profils et vos claviers sont inchangés."), Ouvrir);
         // Avec les droits administrateur elle se pose seule : rien à demander.
         _atelier.Maj.NouvellePrete += v =>
         {
-            if (!Environment.IsPrivilegedProcess) Bulle(TrF($"KeyBrad {v} est prêt"), Tr("Cliquez ici pour l'installer. Windows demandera votre accord."), () => _ = _atelier.Maj.Installer());
+            if (!Environment.IsPrivilegedProcess) Bulle(TrF($"PlagniDeck {v} est prêt"), Tr("Cliquez ici pour l'installer. Windows demandera votre accord."), () => _ = _atelier.Maj.Installer());
         };
         if (!Reduit) Repondre();
         _ = Reprendre(_atelier);
@@ -86,7 +86,7 @@ public partial class App : Application
         bool Occupe()
         {
             if (!System.Windows.Interop.ComponentDispatcher.IsThreadModal && a.Verification is null) return false;
-            Bulle(Tr("KeyBrad est déjà occupé"), Tr("Terminez ce qui est ouvert dans KeyBrad, puis cliquez de nouveau sur le site."), Ouvrir);
+            Bulle(Tr("PlagniDeck est déjà occupé"), Tr("Terminez ce qui est ouvert dans PlagniDeck, puis cliquez de nouveau sur le site."), Ouvrir);
             return true;
         }
         if (Occupe()) return;
@@ -130,7 +130,7 @@ public partial class App : Application
             _atelier.FinirVerification();
             if (_dejaDit || Dispatcher.HasShutdownStarted) return;
             _dejaDit = true;
-            Bulle(Tr("KeyBrad reste actif"), Tr("Vos touches continuent d'agir. Clic droit sur l'icône pour quitter."), Ouvrir);
+            Bulle(Tr("PlagniDeck reste actif"), Tr("Vos touches continuent d'agir. Clic droit sur l'icône pour quitter."), Ouvrir);
         };
         n.Show();
         n.Activate();
@@ -152,7 +152,7 @@ public partial class App : Application
         {
             x.Cancel = false;
             menu.Items.Clear();
-            menu.Items.Add(new Forms.ToolStripMenuItem(Tr("Ouvrir KeyBrad"), null, (_, _) => Ouvrir()) { Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold) });
+            menu.Items.Add(new Forms.ToolStripMenuItem(Tr("Ouvrir PlagniDeck"), null, (_, _) => Ouvrir()) { Font = new System.Drawing.Font(menu.Font, System.Drawing.FontStyle.Bold) });
             menu.Items.Add(new Forms.ToolStripSeparator());
             foreach (var p in a.Profils)
                 menu.Items.Add(new Forms.ToolStripMenuItem(Tr("Profil ") + p.Nom.Replace("&", "&&"), null, (_, _) => a.ProfilActif = p) { Checked = p == a.ProfilActif });
@@ -171,7 +171,7 @@ public partial class App : Application
         _icone = new Forms.NotifyIcon
         {
             Icon = new System.Drawing.Icon(flux, Forms.SystemInformation.SmallIconSize),
-            Text = "KeyBrad",
+            Text = "PlagniDeck",
             ContextMenuStrip = menu,
             Visible = true,
         };
@@ -179,7 +179,7 @@ public partial class App : Application
         _icone.BalloonTipClicked += (_, _) => _auClic?.Invoke();
         void Dire()
         {
-            var t = Tr("KeyBrad : ") + a.EtatClavier;
+            var t = Tr("PlagniDeck : ") + a.EtatClavier;
             _icone.Text = t.Length > 63 ? t[..63] : t;
         }
         a.PropertyChanged += (_, x) => { if (x.PropertyName == nameof(Atelier.EtatClavier)) Dire(); };
@@ -208,7 +208,7 @@ public partial class App : Application
     private void Imprevu(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         _atelier?.Moteur.ToutRelacher(); // avant tout le reste : aucune touche ne doit rester enfoncée
-        MessageBox.Show(Tr("KeyBrad a rencontré un problème et continue si possible.\n\n") + e.Exception.Message, "KeyBrad", MessageBoxButton.OK, MessageBoxImage.Warning);
+        MessageBox.Show(Tr("PlagniDeck a rencontré un problème et continue si possible.\n\n") + e.Exception.Message, "PlagniDeck", MessageBoxButton.OK, MessageBoxImage.Warning);
         e.Handled = _atelier is not null;
     }
 
