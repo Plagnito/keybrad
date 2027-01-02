@@ -37,6 +37,12 @@ public static class Programme
 
         var nomUnique = "Local\\KeyBrad." + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(dossier.ToLowerInvariant())))[..16];
         if (args.Contains("--quitter")) return Quitter(nomUnique);
+        // Rouvert par un installeur lancé en administrateur : ses droits ne nous reviennent pas. L'Explorateur ouvre avec ceux de la session.
+        if (args.Contains("--sans-droits") && Environment.IsPrivilegedProcess && !VeutAdministrateur(dossier))
+        {
+            Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"\"{Environment.ProcessPath}\"")?.Dispose();
+            return 0;
+        }
         if (Lien.Lire(Valeur("--lien")) is { } lien)
             try { lien.Deposer(dossier); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* KeyBrad s'ouvre quand même */ }
         // Droits donnés à l'utilisateur lui-même : sinon un lancement ordinaire ne pourrait pas

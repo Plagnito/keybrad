@@ -108,20 +108,38 @@ Root: HKLM; Subkey: "Software\Classes\keybrad\shell\open\command"; ValueType: st
 [Run]
 ; En utilisateur ordinaire : KeyBrad ne doit pas hériter des droits de l'installeur.
 Filename: "{app}\KeyBrad.exe"; Description: "{cm:Ouvrir}"; Flags: nowait postinstall skipifsilent runasoriginaluser
-; Mise à jour lancée par KeyBrad : on le rouvre, sans fenêtre.
-Filename: "{app}\KeyBrad.exe"; Parameters: "--apres-maj{code:SuiteArguments}"; Flags: nowait runasoriginaluser; Check: EstMaj
+; Mise à jour lancée par KeyBrad, ou silencieuse (winget) alors qu'il tournait : on le rouvre, sans fenêtre.
+Filename: "{app}\KeyBrad.exe"; Parameters: "--apres-maj{code:SuiteArguments}"; Flags: nowait runasoriginaluser; Check: ARouvrir
 
 [Code]
 const
   CleRun = 'Software\Microsoft\Windows\CurrentVersion\Run';
 
 var
-  Fini: Boolean;
+  Fini, Tournait: Boolean;
   Place: String;
 
 function EstMaj: Boolean;
 begin
   Result := ExpandConstant('{param:MAJ|0}') = '1';
+end;
+
+{ Une première installation silencieuse n'ouvre rien ; une installation ordinaire a sa case « Ouvrir ». }
+function ARouvrir: Boolean;
+begin
+  Result := EstMaj or (WizardSilent and Tournait);
+end;
+
+{ Windows refuse d'ouvrir en écriture un programme qui tourne. Marche aussi pour les versions déjà installées, qui ne savent pas le dire. }
+function EnCours(Fichier: String): Boolean;
+begin
+  Result := False;
+  if not FileExists(Fichier) then Exit;
+  try
+    TFileStream.Create(Fichier, fmOpenReadWrite or fmShareDenyNone).Free;
+  except
+    Result := True;
+  end;
 end;
 
 function DossierReglages: String;
@@ -136,8 +154,10 @@ end;
 function SuiteArguments(Rien: String): String;
 begin
   Result := '';
+  { winget lancé en administrateur : pas d'utilisateur ordinaire à qui passer la main, KeyBrad s'en charge. }
+  if not EstMaj then Result := ' --sans-droits';
 #ifdef Essai
-  Result := ' --donnees "' + DossierReglages + '"';
+  Result := Result + ' --donnees "' + DossierReglages + '"';
 #endif
 end;
 
@@ -151,7 +171,7 @@ procedure DeinitializeSetup;
 var
   Code: Integer;
 begin
-  if EstMaj and not Fini and (Place <> '') and FileExists(Place + '\KeyBrad.exe') then
+  if (EstMaj or Tournait) and not Fini and (Place <> '') and FileExists(Place + '\KeyBrad.exe') then
     ExecAsOriginalUser(Place + '\KeyBrad.exe', '--demarrage' + SuiteArguments(''), '', SW_SHOWNORMAL, ewNoWait, Code);
 end;
 
@@ -162,7 +182,8 @@ var
   Arguments: String;
 begin
   Result := True;
-  if not FileExists(ExpandConstant('{app}\KeyBrad.exe')) then Exit;
+  { Sans lui demander quand il ne tourne pas : abîmé par une installation interrompue, il ne répondrait pas et bloquerait la réparation. }
+  if not EnCours(ExpandConstant('{app}\KeyBrad.exe')) then Exit;
   Arguments := '--quitter';
 #ifdef Essai
   Arguments := Arguments + ' --donnees "' + DossierReglages + '"';
@@ -174,6 +195,7 @@ function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
   Place := ExpandConstant('{app}');
+  Tournait := Tournait or EnCours(Place + '\KeyBrad.exe');
   if not FermerKeyBrad then
     Result := CustomMessage('EncoreOuvert');
 end;
